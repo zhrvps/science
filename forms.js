@@ -102,6 +102,10 @@
     const add=(s,from,pts)=>{const [x,y]=pts[pts.length-1];let to=pick(s,x,y,from);if(!to){to=ns+(++s.n);s.N[to]={x,y}}
       const p=pts.slice();p[0]=[s.N[from].x,s.N[from].y];p[p.length-1]=[s.N[to].x,s.N[to].y];s.E.push({a:from,b:to,p:thin(p,p.every(q=>Math.abs((p[p.length-1][0]-p[0][0])*(p[0][1]-q[1])-(p[0][0]-q[0])*(p[p.length-1][1]-p[0][1]))/(dist(p[0],...p[p.length-1])||1)<9)?99:3.5),g:s.g=(s.g||0)+1})};
 
+    /* what you see is what counts: a wire that runs through a dot is joined there */
+    const weld=s=>{for(let again=1,n=0;again&&n<40;n++){again=0;const deg={};s.E.forEach(e=>{deg[e.a]=(deg[e.a]||0)+1;deg[e.b]=(deg[e.b]||0)+1});
+      for(const k in s.N){if(!(/^[abc]\d/.test(k)||deg[k]>2))continue;const {x,y}=s.N[k],i=s.E.findIndex(e=>e.a!==k&&e.b!==k&&nearEdge({E:[e]},x,y,4.5));if(i<0)continue;
+        const h=nearEdge({E:[s.E[i]]},x,y,4.5),e=s.E[i];s.E.splice(i,1,{a:e.a,b:k,p:[...e.p.slice(0,h.k),[x,y]],fix:e.fix,g:e.g},{a:k,b:e.b,p:[[x,y],...e.p.slice(h.k)],fix:e.fix,g:e.g});again=1;break}}};
     /* ---- the electricity ---- */
     const solve=(s,closed)=>{const up={},root=k=>{while(up[k]!==undefined)k=up[k];return k},join=(a,b)=>{a=root(a);b=root(b);if(a!==b)up[a]=b},ri=.03;
       s.E.forEach(e=>join(e.a,e.b));if(closed&&f.contact)join(...f.contact);f.parts.forEach((q,i)=>{if(q.k==="switch"&&closed)join("a"+i,"b"+i);if(q.k==="lamp")join("b"+i,"c"+i)});
@@ -153,8 +157,8 @@
       draw()});
     const up=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;
       if(d.h){const e=S.E[d.h.i];if(!e.fix){keep();S.E=S.E.filter(z=>z.g!==e.g);tidy();hug=seen=false}}
-      else if(d.b!==undefined){if(!d.on&&K_(d.b).tap&&ev.type==="pointerup"){keep();S.B[d.b].f=1-S.B[d.b].f;hug=seen=false}}
-      else if(d.pts){const len=d.pts.reduce((a,p,i)=>i?a+dist(p,...d.pts[i-1]):0,0);if(ev.type==="pointercancel"||len<16)S=JSON.parse(hist.pop());else add(S,d.from,d.pts)}
+      else if(d.b!==undefined){if(d.on)weld(S);else if(K_(d.b).tap&&ev.type==="pointerup"){keep();S.B[d.b].f=1-S.B[d.b].f;hug=seen=false}}
+      else if(d.pts){const len=d.pts.reduce((a,p,i)=>i?a+dist(p,...d.pts[i-1]):0,0);if(ev.type==="pointercancel"||len<16)S=JSON.parse(hist.pop());else{add(S,d.from,d.pts);weld(S)}}
       draw()};
     svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
     /* loose points that no wire uses any more */
