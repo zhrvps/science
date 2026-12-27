@@ -107,8 +107,6 @@ tr.les td div{font-size:12px}
   </header>
   <div class="filters">
     <label for="who">Learner</label><select id="who"></select>
-    <label for="range">Period</label>
-    <select id="range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
     <button class="btn" id="reload">Refresh</button>
   </div>
   <p class="note" id="note">Loading…</p>
@@ -116,9 +114,10 @@ tr.les td div{font-size:12px}
     <p class="lgd"><span class="bad">Needs practice</span><span class="mid">Nearly there</span><span class="good2">Good</span><span class="new">Just started (too early to tell)</span><span class="off">Not started</span></p>
     <div class="tgrid" id="topics"></div>
     <details class="how"><summary class="note">What do the colours mean?</summary><p class="note"><b>OK</b> = his last answer was right without hints, and the question is not on his tricky list. The colour looks only at the questions he has done: <b>Good</b> 85% or more are OK, <b>Nearly there</b> 60% or more, <b>Needs practice</b> below that. <b>Just started</b> = fewer than half are done, so it is too early to tell. The questions are from his own exam papers (he got them wrong, was not sure or did not do them), and there are new questions.</p></details></section>
-  <section class="kpis" id="kpis"></section>
   <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Tap a question to open it, then choose who is right in the blue box. Not sure? Ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
   <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">One line for each day. Tap a day to see its questions, then tap a question to see what he wrote. Multiple-choice questions are not listed here. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself. The page itself checks boxes, graphs and ticks.</p><div id="written"></div></section>
+  <section class="filters" style="justify-content:space-between;margin-top:10px"><h2 style="margin:0">Practice time</h2><span><label for="range">Period</label> <select id="range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></span></section>
+  <section class="kpis" id="kpis"></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
