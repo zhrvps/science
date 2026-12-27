@@ -379,7 +379,7 @@ function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
   const rv=graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
        :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
        :!ok?`<p class="tip">${all?"You needed hints, so this question will come back later. Try to get every point on your first try.":"This question is now on your tricky list. It will come back in later rounds."}</p>`:rvTip();
-  $("#fb").innerHTML=`<div class="fb ${ok||all?"ok":"no"}">${head}</div><div id="why"><div class="fb plain">${e.oi&&!e.pick?optPic(e,e.syn):""}<p>${esc(e.meaning)}</p>${cerHTML(e)}${w?"":kwHTML(e)}${whyHTML(e,o)}${hisHTML(e,o,ok)}${rv}</div>
+  $("#fb").innerHTML=`<div class="fb ${ok||all?"ok":"no"}">${head}</div><div id="why"><div class="fb plain">${e.oi&&(!e.pick||isF(e))?optPic(e,e.syn):""}<p>${esc(e.meaning)}</p>${cerHTML(e)}${w?"":kwHTML(e)}${whyHTML(e,o)}${hisHTML(e,o,ok)}${rv}</div>
       <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div></div>`;
   window.flagQ&&flagQ(e,STORE||CHAPTER);
   $("#next").focus({preventScroll:true});
@@ -434,7 +434,7 @@ function formQ(e){
   box.addEventListener("pointerdown",()=>{Q.typing=true});box.addEventListener("input",()=>{Q.typing=true});
   box.innerHTML=`<div id="whint" class="wbox0"></div><div id="wform"></div><p class="hint" id="wmsg" role="status"></p><div class="row" id="wrow"><button class="btn" type="button" id="wdone">Check my answer</button><button class="btn ghost" type="button" id="wskip">I don’t know</button></div>`;
   const ui=FORMS[f.type]($("#wform"),f);let first=null,last=null,busy=false;
-  const full=`<p class="ask">Full answer</p><p class="model">${esc(e.syn)}</p>`;
+  const full=`<p class="ask">Full answer</p><p class="model">${esc(capOf(e,e.syn))}</p>`;
   const end=(m,off)=>{const n=m?m.points.filter(p=>p.r==="yes").length:0,all=!!m&&n===e.kw.length;ui.lock(!all);$("#wrow").remove();$("#wmsg").remove();$("#whint").innerHTML="";
     const d=document.createElement("div");d.className="wbox0";d.innerHTML=`${m?`<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}`:""}${full}${m&&f.type==="table"?`<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`:""}${m?"":kwHTML(e)}`;box.appendChild(d);
     answer(all&&first===null?e.syn:null,n,all)};
@@ -443,13 +443,13 @@ function formQ(e){
     $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;d.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
   $("#wskip").onclick=()=>{if(!busy)end(last)};
   $("#wdone").onclick=async()=>{if(busy)return;const v=ui.get(),msg=t=>{$("#wmsg").textContent=t};if(v.missing)return msg(v.missing);
-    if(v.text===first)return msg("Change your answer first. Use the hints.");
+    if((v.key||v.text)===first)return msg("Change your answer first. Use the hints.");
     let m;Q.typing=true;
     if(v.res)m={points:v.res,mistake:"",tip:""};
     else{busy=true;$("#wdone").disabled=true;$("#wdone").textContent="Marking…";msg("");m=null;try{m=PREVIEW?null:await aiMark(e,v.text)}catch(x){}busy=false;if(!here())return;if(!m){self(v);return}}
     const t=first===null?1:2;saveWritten(e,{at:Date.now(),t:v.text,ticks:m.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),try:t,...(v.res?{auto:1}:{ai:{r:m.points.map(p=>p.r),n:m.points.map(p=>p.note),m:m.mistake||""}})});
     if(t===2||f.once||m.points.every(p=>p.r==="yes")){end(m);return}
-    first=v.text;last=m;msg("");ui.mark(m.points);$("#wdone").disabled=false;$("#wdone").textContent="Check again";$("#wskip").textContent="Show the full answer";
+    first=v.key||v.text;last=m;msg("");ui.mark(m.points);$("#wdone").disabled=false;$("#wdone").textContent="Check again";$("#wskip").textContent="Show the full answer";
     $("#whint").innerHTML=`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,{points:m.points},false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}`;box.scrollIntoView({block:"nearest"})};
 }
 /* written answers: one row per question, the last 10 attempts */
