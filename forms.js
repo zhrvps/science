@@ -85,9 +85,9 @@
      f.nodes, f.wires, f.sources, f.loads, f.contact: the part of the circuit that is already there.
      f.parts: things that can be moved: bulb (symbol), lamp (side view: tip and side), battery (tap to turn round), switch, box. ---- */
   const KIND={bulb:{t:[[-36,0],[36,0]],r:10,hit:(x,y)=>Math.hypot(x,y)<24,m:[44,24,44,40]},lamp:{t:[[0,64],[17,40],[-17,40]],r:10,hit:(x,y)=>Math.abs(x)<29&&y>-30&&y<56,m:[34,34,34,72]},
-    battery:{t:[[-50,0],[50,0]],hit:(x,y)=>Math.abs(x)<44&&Math.abs(y)<22,m:[58,24,58,24],tap:1},switch:{t:[[0,-28],[0,28]],hit:(x,y)=>Math.abs(x)<20&&Math.abs(y)<20,m:[34,36,24,36]},box:{t:[[-38,0],[38,0]],r:100,hit:(x,y)=>Math.abs(x)<26&&Math.abs(y)<24,m:[46,28,70,28]}};
+    battery:{t:[[-50,0],[50,0]],hit:(x,y)=>Math.abs(x)<44&&Math.abs(y)<22,m:[58,24,58,24],tap:1},switch:{t:[[0,-28],[0,28]],hit:(x,y)=>Math.abs(x)<20&&Math.abs(y)<20,m:[34,36,24,36]},ball:{t:[[-26,0],[26,0]],hit:(x,y)=>Math.abs(x)<17&&y>-42&&y<16,m:[34,50,34,34]},box:{t:[[-38,0],[38,0]],r:100,hit:(x,y)=>Math.abs(x)<26&&Math.abs(y)<24,m:[46,28,70,28]}};
   F.circuit=(el,f)=>{
-    const V=3,FULL=.97*V,ns="N",K_=i=>KIND[f.parts[i].k],isB=i=>/bulb|lamp/.test(f.parts[i].k),lights=f.parts.map((_,i)=>i).filter(isB),box=f.parts.findIndex(q=>q.k==="box");let S,hist=[],hug=false,seen=false,off=false,right=null,showing=false,drag=null;
+    const V=3,FULL=.97*V,ns="N",K_=i=>KIND[f.parts[i].k],isB=i=>/bulb|lamp/.test(f.parts[i].k),lights=f.parts.map((_,i)=>i).filter(isB),box=f.parts.findIndex(q=>q.k==="box"),load=box>=0||(f.loads||[]).length>0;let S,hist=[],hug=false,seen=false,off=false,right=null,showing=false,drag=null;
     const place=s=>s.B.forEach((b,i)=>K_(i).t.forEach(([dx,dy],j)=>{s.N["abc"[j]+i]={x:b.x+dx,y:b.y+dy,t:1}}));
     const fresh=()=>{const s={n:0,N:{},E:[],B:f.parts.map(b=>({x:b.x,y:b.y,f:b.f||0}))};
       for(const k in f.nodes)s.N[k]={x:f.nodes[k][0],y:f.nodes[k][1],t:1};
@@ -108,7 +108,7 @@
         const h=nearEdge({E:[s.E[i]]},x,y,4.5),e=s.E[i];s.E.splice(i,1,{a:e.a,b:k,p:[...e.p.slice(0,h.k),[x,y]],fix:e.fix,g:e.g},{a:k,b:e.b,p:[[x,y],...e.p.slice(h.k)],fix:e.fix,g:e.g});again=1;break}}};
     /* ---- the electricity ---- */
     const solve=(s,closed)=>{const up={},root=k=>{while(up[k]!==undefined)k=up[k];return k},join=(a,b)=>{a=root(a);b=root(b);if(a!==b)up[a]=b},ri=.03;
-      s.E.forEach(e=>join(e.a,e.b));if(closed&&f.contact)join(...f.contact);f.parts.forEach((q,i)=>{if(q.k==="switch"&&closed)join("a"+i,"b"+i);if(q.k==="lamp")join("b"+i,"c"+i)});
+      s.E.forEach(e=>join(e.a,e.b));if(closed&&f.contact)join(...f.contact);f.parts.forEach((q,i)=>{if((q.k==="switch"&&closed)||(q.k==="ball"&&closed&&(closed===true||closed.includes(i))))join("a"+i,"b"+i);if(q.k==="lamp")join("b"+i,"c"+i)});
       const src=(f.sources||[]).map(([m,q,v])=>[root(m),root(q),v]);f.parts.forEach((q,i)=>{if(q.k==="battery")src.push([root((s.B[i].f?"b":"a")+i),root((s.B[i].f?"a":"b")+i),1.5])});
       const L=[...(f.loads||[]).map(([a,b,r])=>["L",a,b,r]),...f.parts.map((q,i)=>[i,"a"+i,"b"+i,KIND[q.k].r]).filter(x=>x[3])].map(([i,a,b,r])=>[i,root(a),root(b),r]);
       const K=[...new Set([...L.flatMap(x=>[x[1],x[2]]),...src.flatMap(x=>[x[0],x[1]])])],n=K.length,M=K.map((_,i)=>K.map((_,j)=>i===j?1e-7:0).concat(0)),ix=k=>K.indexOf(k);
@@ -134,11 +134,12 @@
           else h+=`<circle cx="${b.x}" cy="${b.y-2}" r="27" fill="${fill}" ${st}/><rect x="${b.x-17}" y="${b.y+22}" width="34" height="32" fill="#fff" ${st}/><path d="M${b.x-10},${b.y+55}H${b.x+10}L${b.x+5},${b.y+64}H${b.x-5}Z" fill="${I}"/>`+T(b.x+34,b.y-14,name,14,"start")}
         if(k==="battery"){const l=b.f?"+":"−",q=b.f?"−":"+",nx=b.f?b.x-46:b.x+37;h+=`<path d="M${b.x-50},${b.y}H${b.x+50}" stroke="${I}" stroke-width="3.5"/><rect x="${b.x-37}" y="${b.y-18}" width="74" height="36" rx="6" fill="#fff" ${st}/><rect x="${nx}" y="${b.y-8}" width="9" height="16" fill="${I}"/>`+T(b.x-22,b.y+7,l,22)+T(b.x+22,b.y+7,q,22)}
         if(k==="switch")h+=`<path d="M${b.x},${b.y+28}L${hug?b.x:b.x-24},${b.y-(hug?28:16)}" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`+T(b.x+12,b.y+5,name,14,"start");
+        if(k==="ball")h+=(hug||!seen?`<circle cx="${b.x}" cy="${b.y-26}" r="15" fill="#8a94a6" ${st}/>`:"")+`<path d="M${b.x-26},${b.y}H${b.x-12}M${b.x+12},${b.y}H${b.x+26}" stroke="${I}" stroke-width="3.5"/><rect x="${b.x-12}" y="${b.y-11}" width="9" height="22" fill="#fff" ${st}/><rect x="${b.x+3}" y="${b.y-11}" width="9" height="22" fill="#fff" ${st}/>`+T(b.x,b.y+29,name);
         if(k==="box"){h+=`<path d="M${b.x-38},${b.y}H${b.x+38}" stroke="${I}" stroke-width="3.5"/><rect x="${b.x-23}" y="${b.y-22}" width="46" height="44" fill="#fff" ${st}/>`+T(b.x,b.y+7,name,20);if(seen&&loud(R))h+=`<path d="M${b.x+30},${b.y-20}q7,8 2,16M${b.x+40},${b.y-26}q12,14 4,24" fill="none" stroke="#1E8A4C" stroke-width="3.5" stroke-linecap="round"/>`}});
       for(const k in s.N){const n=s.N[k],bulb=/^[abc]\d/.test(k);if(bulb||deg[k]>2||(n.t&&f.dots.includes(k)))h+=`<circle cx="${n.x}" cy="${n.y}" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;else if(!n.t&&deg[k]===1)h+=`<circle cx="${n.x}" cy="${n.y}" r="6" fill="#fff" stroke="#C23B3B" stroke-width="3"/>`}
       if(seen&&f.deco==="toy"&&loud(R))h+=sound;if(seen&&R.short)h+=`<text x="${bx+bw/2}" y="${by+bh-8}" font-size="17" font-weight="700" text-anchor="middle" fill="#C23B3B">Short circuit! Too much current flows.</text>`;
       svg.innerHTML=h;B("hug").textContent=hug?f.release:f.press;if(seen)B("hug").hidden=false;B("hug").style.visibility=seen?"":"hidden";   /* keeps its place, so that the page does not jump while he draws */
-      if(seen)B("now").textContent=`${hug?f.pressed:f.released}: ${lights.map(i=>`${f.parts[i].name} is ${level(R,i)}`).join(", ")}; ${loud(R)?f.loadOn:f.loadOff}.`;
+      if(seen)B("now").textContent=`${hug?f.pressed:f.released}: ${lights.map(i=>`${f.parts[i].name} is ${level(R,i)}`).join(", ")}${load?`; ${loud(R)?f.loadOn:f.loadOff}`:""}.`;
       else B("now").textContent=drag&&drag.pts?"Let go on a dot or a wire to join it.":""};
     const at=ev=>{const r=svg.getBoundingClientRect();return [Math.max(bx+6,Math.min(bx+bw-6,bx+(ev.clientX-r.left)/r.width*bw)),Math.max(by+6,Math.min(by+bh-6,by+(ev.clientY-r.top)/r.height*bh))]};
     const keep=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
@@ -168,7 +169,7 @@
     B("hug").onclick=()=>{hug=!hug;draw()};B("swap").onclick=()=>{showing=!showing;B("swap").textContent=showing?"Show my drawing":"Show a right answer";draw()};
     S=fresh();draw();
     return {get(){if(!S.E.some(e=>!e.fix))return {missing:"Draw the wires first."};const O=solve(S,false),C=solve(S,true);
-        const say=R=>lights.map(i=>`${f.parts[i].name} ${level(R,i)}`).join(", ")+`, ${loud(R)?f.loadOn:f.loadOff}`;
+        const say=R=>lights.map(i=>`${f.parts[i].name} ${level(R,i)}`).join(", ")+(load?`, ${loud(R)?f.loadOn:f.loadOff}`:"");
         return {key:JSON.stringify([S.E,S.B]),text:`Drew ${new Set(S.E.filter(e=>!e.fix).map(e=>e.g)).size} wires. ${f.pressed}: ${say(C)}. ${f.released}: ${say(O)}.${C.short||O.short?" Short circuit.":""}`,res:CHECK[f.check](O,C,V,S,solve)}},
       mark(){seen=true;hug=true;draw()},
       lock(show){off=true;seen=true;hug=true;B("undo").hidden=B("clear").hidden=true;if(show){right=fresh();right.B=f.show.parts.map(([x,y,z])=>({x,y,f:z||0}));place(right);f.show.wires.forEach(p=>add(right,pick(right,...p[0]),p.map(q=>[...q])));B("swap").hidden=false;B("swap").textContent="Show a right answer"}draw()}}};
@@ -179,6 +180,13 @@
         return {r:ok?"yes":"no",label:`Bulb ${i+1}`,note:ok?"It lights up only when the toy is hugged, and it is as bright as possible.":O.same[i]?SAME:bad0?"It cannot light up while there is a short circuit.":o>=.05?"Follow the current when nobody hugs the toy. Is this bulb on or off?":C.same[i]?"Both ends are on the same side of the battery when Ada hugs the toy. Will any current flow through this bulb?":c<.05?"No current flows through it. Is there a complete path through this bulb?":"It lights up, but it could be brighter. Do the two bulbs share one path?"}});
       const bad=bad0?SHORT:O.v.L>=.5?"The voice plays even when nobody hugs the toy.":C.v.L<.97*V?"The voice recorder does not get enough electricity now.":"";
       res.push({r:bad?"no":"yes",label:"Voice recorder",note:bad||"It still works as before."});return res},
+    /* ACS Junior 2025 P5 Q41a. parts: 0 and 1 lamps A and B, 2 and 3 steel balls on their contacts, 4 and 5 batteries */
+    balls(O,C,V,S,solve){const z=(i,plus)=>C.root((S.B[i].f?(plus?"a":"b"):(plus?"b":"a"))+i),p4=z(4,1),m4=z(4,0),p5=z(5,1),m5=z(5,0),line=(p4===m5&&m4!==p5)||(p5===m4&&m5!==p4),face=(p4===p5)!==(m4===m5);
+      const turn=face?(()=>{const s=JSON.parse(JSON.stringify(S));s.B[5].f=1-s.B[5].f;return s})():S,o=solve(turn,false),c=solve(turn,true),only=[solve(turn,[2]),solve(turn,[3])],bad=o.short||c.short,on=i=>!bad&&c.v[i]>.97*V;
+      const R=(ok,label,good,no)=>({r:ok?"yes":"no",label,note:ok?good:no}),bulb=i=>R(on(i),`Bulb ${"AB"[i]}`,"It has its own path, so it stays lit if the other bulb fuses.",c.same[i]?"Both wires touch the same part of the bulb. Which two parts of a bulb must be joined?":bad?"It cannot light up while there is a short circuit.":c.v[i]<.05?"No current flows through it. Is there a complete path through this bulb?":c.v[0]>.05&&c.v[1]>.05&&c.v[0]+c.v[1]<1.05*V&&line?"It shares one path with the other bulb. What happens if the other bulb fuses?":"It gets too little electricity. Look at how the batteries are joined.");
+      const any=c.v[0]>.05||c.v[1]>.05,dark=o.v[0]<.05&&o.v[1]<.05&&!o.short,used=only.every(q=>q.v[0]<.97*V||q.v[1]<.97*V);
+      return [R(line&&!bad,"Batteries","They are joined + to −.",bad?SHORT:face?"Look at the signs where the two batteries meet. Do they push the current the same way?":"Are both batteries in the circuit, joined one after the other?"),bulb(0),bulb(1),
+        R(on(0)&&on(1)&&dark&&used,"Steel balls","The bulbs light up only when the steel balls are on the metal contacts.",!any?"First make a complete circuit. Then check what the steel balls do.":!dark?"Take the steel balls away: is a bulb still lit? The current must go through the metal contacts.":!used?"One pair of metal contacts does nothing. Use both pairs.":"First give each bulb its own path.")]},
     /* Henry Park 2025 P6 Q39a. parts: 0 lamp M, 1 sound box S, 2 switch, 3 and 4 batteries */
     car(O,C,V,S,solve){const z=(i,plus)=>C.root((S.B[i].f?(plus?"a":"b"):(plus?"b":"a"))+i),p3=z(3,1),m3=z(3,0),p4=z(4,1),m4=z(4,0);
       const line=(p3===m4&&m3!==p4)||(p4===m3&&m4!==p3),face=(p3===p4)!==(m3===m4);
