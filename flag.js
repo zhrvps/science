@@ -66,7 +66,7 @@
     const isOn=()=>mine[key]&&mine[key].status==="open";
     function closed(msg){
       const d=mine[key],done=d&&(d.status==="keep"||d.status==="fix"||d.status==="done");
-      box.innerHTML=(done?`<p class="flagmsg">You flagged this before. ${d.status==="keep"?"It was checked: the answer is right.":d.status==="fix"?"It was checked: it will be fixed.":"It was checked and fixed."}${d.reply?` “${esc(d.reply)}”`:""}</p>`:"")
+      box.innerHTML=(done?`<p class="flagmsg">You flagged this before. ${d.status==="keep"?"It was checked: the answer on the website is right.":d.status==="fix"?"It was checked: you are right. The question will be fixed.":"It was checked and fixed."}${d.reply?` “${esc(d.reply)}”`:""}</p>`:"")
         +`<button type="button" class="flagbtn${isOn()?" on":""}" id="flagBtn">${isOn()?"🚩 Flagged for review · change":"🚩 Is this answer wrong? Flag it"}</button>${msg?`<p class="flagmsg" role="status" style="margin-top:6px">${msg}</p>`:""}`;
       box.querySelector("#flagBtn").onclick=open}
     function open(){

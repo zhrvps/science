@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Science Dashboard</title>
 <script src="login.js?v=879a9401"></script>
+<script src="pics.js?v=273c717b"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap">
 <style>
 /* Layout: parent's report — filters, headline numbers, daily chart, then the activity log and chapter progress. */
@@ -56,6 +57,11 @@ tr.day td{background:var(--paper);font-weight:700}
 :focus-visible{outline:3px solid var(--en);outline-offset:2px}
 .fl{border-top:1px solid var(--line);padding:12px 0}.fl:first-child{border-top:0}.fl p{margin:4px 0}.fl .fq{font-weight:700;white-space:pre-line}.fl .fp{font-size:14px;color:var(--muted);white-space:pre-line}.fl ul{margin:4px 0;padding-left:20px}.fl .say{background:var(--blue-soft);border-radius:8px;padding:6px 10px}
 .fl .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fl input{flex:1 1 220px;min-width:0;font:inherit;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.pic{display:block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;margin:8px 0;max-width:100%;cursor:zoom-in}.pic img{display:block;max-width:100%;height:auto}
+.pic.big{width:100%;cursor:zoom-out}.pic.big img{width:100%!important}
+.pic.fail::after{content:"The picture did not load. Tap to try again.";display:block;margin-top:8px;font-weight:700;color:var(--bad)}
+.opic{display:block;max-width:220px;width:100%;background:#fff;border-radius:8px;margin:4px 0}
+.fl h3{margin:12px 0 2px;font:700 15px/1.3 var(--display);color:var(--en)}
 .tb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:4px 10px;align-items:center;padding:6px 0}
 .tb .tl{font-weight:600}.tb .tv{text-align:right;font-variant-numeric:tabular-nums}.tb .td{grid-column:2/-1;margin:0}
 .tbar{height:12px;background:var(--grid);border-radius:6px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--en);border-radius:6px}
@@ -83,7 +89,7 @@ tr.les td div{font-size:12px}
   </div>
   <p class="note" id="note">Loading…</p>
   <section class="kpis" id="kpis"></section>
-  <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Decide on each one here, or ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
+  <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Press “Website is right” to keep the answer on the site, or “Child is right” if the site needs fixing. Not sure? Ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
   <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Typed answers to open-ended questions, newest first. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself. The page itself checks boxes, graphs and ticks.</p><div id="written"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
@@ -134,7 +140,7 @@ async function load(){
     if(learners.includes(prev))sel.value=prev;else if(child)sel.value=child;
     const latest=ROWS.reduce((a,x)=>x.updated_at>a?x.updated_at:a,"");
     $("#note").textContent=latest?`Last activity saved ${new Date(latest).toLocaleString("en-SG",{dateStyle:"medium",timeStyle:"short"})}.`:"No practice saved yet.";
-    render();
+    render();loadFlagPages();
   }catch(e){$("#note").className="note err";$("#note").textContent="Couldn’t load data ("+e.message+"). Check the internet connection and press Refresh."}
 }
 const TABS=[["quiz","Quiz"],["learn","Flashcards"],["list","Question list"],["progress","Progress page"]];
@@ -149,22 +155,46 @@ const sessRow=k=>{const all=[];Object.values(byDayRef[k]||{}).forEach(c=>(c.sess
 let byDayRef={};
 /* flagged questions: rows of the reserved chapter 901, written by flag.js on the practice pages */
 const FLAG_CH=901;let FLAGS=[],FOPEN=false;
-const FSTAT={keep:"Answer is right",fix:"Needs fixing",done:"Fixed"};
+const FSTAT={keep:"Website is right",fix:"Child is right, needs fixing",done:"Fixed"};
+/* the full question (pictures, answer, explanation) is read from the practice page itself, so it is always the version he sees */
+const FPAGE={};window.PICV=n=>{for(const f in FPAGE){const p=FPAGE[f].im&&FPAGE[f].im[n];if(p)return p.v}};   // for pics.js
+const pageOf=ch=>ch<200?"topic.html":`s${String(ch-200).padStart(2,"0")}.html`;
+async function loadFlagPages(){
+  const need=[...new Set(FLAGS.filter(x=>x.data&&x.data.status!=="removed").map(x=>pageOf(x.data.ch)))].filter(f=>!FPAGE[f]||FPAGE[f].err);if(!need.length)return;
+  await Promise.all(need.map(async f=>{try{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw 0;const t=await r.text(),g=n=>JSON.parse(t.match(new RegExp("\\nconst "+n+"=(.*);\\n"))[1]);
+    const q={};g("ENTRIES").forEach(e=>q[e.w+"|"+e.a]=e);FPAGE[f]={im:g("IMGS"),q}}catch(e){FPAGE[f]={err:1}}}));
+  renderFlags()}
+const half=n=>n===0.5?"½":String(n).replace(".5","½");
+const flagPic=(n,p)=>`<button type="button" class="pic" aria-label="Make the picture bigger"><img data-p="${esc(n)}" width="${p.w||0}" height="${p.h||0}" style="width:${Math.round((p.w||0)/2.4)}px;aspect-ratio:${p.w||1}/${p.h||1}" alt="${esc(p.alt||"Picture from the question")}"></button>`;
+function flagFull(d,learner){
+  const P=FPAGE[pageOf(d.ch)],e=P&&P.q&&P.q[d.k],own=e&&e.bk==="B"&&(!e.nowrite||e.form),cap=o=>(e.cap&&e.cap[o])||o;
+  const old=`<p class="fq">${esc(d.q)}</p><ul>${(d.opts||[]).map(v=>`<li>${esc(v)}${v===d.ans?' <b class="good">← answer on the site</b>':""}${v===d.picked&&v!==d.ans?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>`;
+  if(!P)return old+`<p class="note">Loading the full question…</p>`;
+  if(P.err)return old+`<p class="note err">The full question did not load. Press Refresh.</p>`;
+  if(!e)return old+`<p class="note">This question is no longer on the site (removed or changed), so there is no picture here.</p>`;
+  const wr=WRITTEN.filter(x=>x.learner===learner&&x.data.k===d.k).flatMap(x=>x.data.h);
+  const q=e.s.split("\n").map(l=>{const m=l.match(/^\[\[(.+)\]\]$/);return m?flagPic(m[1],P.im[m[1]]||{}):`<p class="fq">${esc(l)}</p>`}).join("")+(e.form?`<p class="fq">${esc(e.form.ask)}</p>`:"");
+  const opt=o=>(e.oi&&e.oi[o]?`<img class="opic" src="${esc(e.oi[o])}" alt="">`:"")+esc(cap(o));
+  return q+(own?`<h3>What he wrote on the site</h3>${wr.length?wr.map((a,i)=>`<p>${i+1}. “${esc(a.t)}”${a.ai?` <span class="note">AI marked ${(a.ticks||[]).length} of ${(e.kw||[]).length}${a.ai.m?": "+esc(a.ai.m):""}</span>`:""}</p>`).join(""):`<p class="note">Nothing saved.</p>`}
+    <h3>Answer on the site</h3><p class="good"><b>${opt(e.a)}</b></p>`
+    :`<ul>${e.o.map(o=>`<li>${opt(o)}${o===e.a?' <b class="good">← answer on the site</b>':""}${o===d.picked&&o!==e.a?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>`)
+    +(e.kw?`<p class="note">Must have: ${e.kw.map(esc).join(" · ")}</p>`:"")+`<h3>Explanation on the site</h3><p>${esc(e.wm)}</p>`
+    +(e.src?`<h3>In the exam</h3><p>${e.his?`${/^You /.test(e.his)?"":"He answered: "}“${esc(e.his)}”`:"No answer recorded."}${e.mark?` (${half(e.mark[0])} out of ${half(e.mark[1])})`:""}</p>`:"")}
 function renderFlags(){
   const who=$("#who").value,mine=FLAGS.filter(x=>x.learner===who&&x.data&&x.data.status!=="removed").sort((a,b)=>(b.data.at||0)-(a.data.at||0));
   const open=mine.filter(x=>x.data.status==="open"),rest=mine.filter(x=>x.data.status!=="open");
   $("#flagPanel").hidden=!mine.length;$("#flagHead").textContent=`Flagged questions: ${open.length} to review`;
   const item=x=>{const d=x.data,i=FLAGS.indexOf(x),o=d.status==="open";
     return `<div class="fl" data-i="${i}"><p class="note">${esc(setName(d.ch,d.k))}${d.tag?" · "+esc(d.tag):""} · ${new Date(d.at).toLocaleDateString("en-SG",{day:"numeric",month:"short"})}</p>
-    ${d.psg?`<details><summary class="note">Show the passage</summary><p class="fp">${esc(d.psg)}</p></details>`:""}<p class="fq">${esc(d.q)}</p>
-    <ul>${(d.opts||[]).map(v=>`<li>${esc(v)}${v===d.ans?' <b class="good">← answer on the site</b>':""}${v===d.picked&&v!==d.ans?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>
-    <p class="say"><b>${esc(d.reason)}</b>${d.note?`: “${esc(d.note)}”`:""}</p>
-    ${o?`<div class="act"><input maxlength="300" placeholder="Reply (optional). It shows when the question comes up again."><button class="btn" data-st="keep">Answer is right</button><button class="btn" data-st="fix">Needs fixing</button></div>`
+    ${d.psg?`<details><summary class="note">Show the passage</summary><p class="fp">${esc(d.psg)}</p></details>`:""}${flagFull(d,x.learner)}
+    <h3>Why he flagged it</h3><p class="say"><b>${esc(d.reason)}</b>${d.note?`: “${esc(d.note)}”`:""}</p>
+    ${o?`<div class="act"><input maxlength="300" placeholder="Reply (optional). It shows when the question comes up again."><button class="btn" data-st="keep">Website is right</button><button class="btn" data-st="fix">Child is right</button></div>`
       :`<p><b>${FSTAT[d.status]||esc(d.status)}</b>${d.reply?`: “${esc(d.reply)}”`:""} ${d.status==="fix"?'<button class="btn" data-st="done" style="padding:5px 10px;font-size:13px">Mark as fixed</button> ':""}<button class="btn" data-st="open" style="padding:5px 10px;font-size:13px">Review again</button></p>`}<p class="note err" hidden></p></div>`};
   $("#flags").innerHTML=(open.map(item).join("")||`<p class="note">Nothing to review now.</p>`)+(rest.length?`<details id="flDone"${FOPEN?" open":""}><summary class="note">Already reviewed: ${rest.length}${rest.some(x=>x.data.status==="fix")?` (${rest.filter(x=>x.data.status==="fix").length} waiting to be fixed)`:""}</summary>${rest.map(item).join("")}</details>`:"");
   const dd=$("#flDone");if(dd)dd.addEventListener("toggle",()=>{FOPEN=dd.open});
 }
 $("#flags").addEventListener("click",async ev=>{
+  const pc=ev.target.closest(".pic");if(pc){pc.classList.toggle("big");return}
   const b=ev.target.closest("button[data-st]");if(!b)return;const el=b.closest(".fl"),x=FLAGS[+el.dataset.i],inp=el.querySelector("input");
   const data={...x.data,status:b.dataset.st,reply:inp?inp.value.trim():x.data.reply||"",reviewed:Date.now()};
   el.querySelectorAll("button").forEach(z=>z.disabled=true);
