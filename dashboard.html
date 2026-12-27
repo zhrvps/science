@@ -84,7 +84,7 @@ tr.les td div{font-size:12px}
   <p class="note" id="note">Loading…</p>
   <section class="kpis" id="kpis"></section>
   <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Decide on each one here, or ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
-  <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Typed answers to open-ended questions, newest first. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself.</p><div id="written"></div></section>
+  <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Typed answers to open-ended questions, newest first. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself. The page itself checks boxes, graphs and ticks.</p><div id="written"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
@@ -176,8 +176,8 @@ let WRITTEN=[],WALL=false;
 function renderWritten(){
   const who=$("#who").value,L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach((a,i)=>L.push({...a,d:x.data,ch:x.chapter,no:i+1})));
   L.sort((a,b)=>b.at-a.at);const show=WALL?L:L.slice(0,10);
-  $("#written").innerHTML=show.length?show.map(a=>{const kw=a.d.kw||[],T=new Set(a.ticks||[]);return `<div class="fl"><p class="note">${new Date(a.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(setName(a.ch,a.d.k))} · ${esc(a.d.src?`${a.d.src} · Q${a.d.n}`:`Question ${a.d.n}`)}${a.ai?(a.try===2?" · after hints":" · first try"):a.no>1?` · answer ${a.no}`:""}</p>
-    <p class="say" style="white-space:pre-wrap">${esc(a.t)}</p><p class="note">${a.ai?"AI marked:":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${a.ai&&a.ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${a.ai&&a.ai.m?`<p class="note">Mistake: ${esc(a.ai.m)}</p>`:""}</div>`}).join("")+(L.length>show.length?`<button class="btn" id="wmore">Show all ${L.length}</button>`:""):`<p class="note">Nothing written yet.</p>`;
+  $("#written").innerHTML=show.length?show.map(a=>{const kw=a.d.kw||[],T=new Set(a.ticks||[]);return `<div class="fl"><p class="note">${new Date(a.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(setName(a.ch,a.d.k))} · ${esc(a.d.src?`${a.d.src} · Q${a.d.n}`:`Question ${a.d.n}`)}${a.ai||a.auto?(a.try===2?" · after hints":" · first try"):a.no>1?` · answer ${a.no}`:""}</p>
+    <p class="say" style="white-space:pre-wrap">${esc(a.t)}</p><p class="note">${a.ai?"AI marked:":a.auto?"Checked by the page:":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${a.ai&&a.ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${a.ai&&a.ai.m?`<p class="note">Mistake: ${esc(a.ai.m)}</p>`:""}</div>`}).join("")+(L.length>show.length?`<button class="btn" id="wmore">Show all ${L.length}</button>`:""):`<p class="note">Nothing written yet.</p>`;
   const b=$("#wmore");if(b)b.onclick=()=>{WALL=true;renderWritten()};
 }
 function render(){
