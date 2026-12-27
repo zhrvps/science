@@ -80,7 +80,7 @@ tr.day td{background:var(--paper);font-weight:700}
 .tile{--c:var(--muted);font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border-radius:14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
 .tile>b{font:700 18px/1.2 var(--display);overflow-wrap:anywhere}.tile .lv{font:700 14px/1.2 var(--display);color:var(--c);margin-bottom:auto}.tile .tn{font-size:13px;color:var(--muted)}.tile .tp3{width:100%;margin:3px 0 1px}
 .tile[aria-expanded=true]{box-shadow:0 0 0 2px var(--c)}
-.bad{--c:var(--bad)}.mid{--c:var(--mid)}.good2{--c:var(--good)}.new{--c:var(--en)}.tile.off{border-color:var(--line);background:var(--surface)}
+.bad{--c:var(--bad)}.mid{--c:var(--mid)}.good2{--c:var(--good)}.new{--c:var(--muted)}.tile.off{border-color:var(--line);background:var(--surface)}
 .tdet{grid-column:1/-1;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper)}.tdet h3{margin:0 0 4px;font:700 17px/1.3 var(--display)}.tdet ul{margin:4px 0;padding-left:20px}.tdet table+h3{margin-top:14px}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:13px;color:var(--muted)}.lgd span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c,var(--line));margin-right:6px;vertical-align:-1px}
 .how{margin-top:10px}.how summary{cursor:pointer}
@@ -113,7 +113,7 @@ tr.les td div{font-size:12px}
   </div>
   <p class="note" id="note">Loading…</p>
   <section class="panel" id="tpPanel"><h2>How well he knows each topic</h2><p class="note" id="tpSub" style="margin-top:-4px"></p>
-    <p class="lgd"><span class="bad">Needs practice</span><span class="mid">Nearly there</span><span class="good2">Good</span><span class="new">Just started</span><span class="off">Not started</span></p>
+    <p class="lgd"><span class="bad">Needs practice</span><span class="mid">Nearly there</span><span class="good2">Good</span><span class="new">Just started (too early to tell)</span><span class="off">Not started</span></p>
     <div class="tgrid" id="topics"></div>
     <details class="how"><summary class="note">What do the colours mean?</summary><p class="note"><b>OK</b> = his last answer was right without hints, and the question is not on his tricky list. The colour looks only at the questions he has done: <b>Good</b> 85% or more are OK, <b>Nearly there</b> 60% or more, <b>Needs practice</b> below that. <b>Just started</b> = fewer than half are done, so it is too early to tell. These are questions from his own exam papers that he got wrong or was not sure about.</p></details></section>
   <section class="kpis" id="kpis"></section>
@@ -269,7 +269,7 @@ $("#written").addEventListener("click",ev=>{if(ev.target.id==="wmore"){WDAYS+=14
 function topicStat({n,d}){
   const T=new Set(d.tricky),I=d.items.map(i=>{const f=infoOf(i.k)||[];return {k:i.k,n:i.n||0,o:i.o||0,last:(i.s||0)>0,t:i.t||0,r:i.r||0,d:i.d||0,bk:f[2],ex:f[3],tr:T.has(i.k)}});
   const seen=I.length,ok=I.filter(i=>i.last&&!i.tr).length,p=seen?ok/seen:0,fixed=I.filter(i=>(i.n>i.o||i.r)&&!i.tr&&i.last),wait=fixed.filter(i=>i.r===1);
-  const lv=!seen?["off","Not started",4]:seen<n/2?["new","Just started",2]:p>=.85?["good2","Good",3]:p>=.6?["mid","Nearly there",1]:["bad","Needs practice",0];
+  const lv=!seen?["off","Not started",4]:seen<n/2?["new","Just started",3]:p>=.85?["good2","Good",2]:p>=.6?["mid","Nearly there",1]:["bad","Needs practice",0];
   return {I,seen,ok,lv,look:I.filter(i=>i.tr||!i.last).sort((a,b)=>(a.o/a.n)-(b.o/b.n)),fixed,wait,passed:fixed.length-wait.length,next:Math.min(...wait.map(i=>i.d)),t:Math.max(0,...I.map(i=>i.t))}}
 const TOPEN={},TGRID={};   // the open topic of each grid; the tiles of each grid
 function topicDetail(x){const s=x.s,I=s.I,of=(L,f)=>`${L.filter(f).length} of ${L.length}`,A=I.filter(i=>i.bk==="A"),B=I.filter(i=>i.bk==="B"),day=t=>new Date(t).toLocaleDateString("en-SG",{day:"numeric",month:"short"});
@@ -280,7 +280,7 @@ function topicDetail(x){const s=x.s,I=s.I,of=(L,f)=>`${L.filter(f).length} of ${
     ["Last practised",day(s.t)],x.time?["Time",`${fmt(x.time.seconds)} · ${x.time.q} answers`]:0].filter(Boolean);
   return `<div class="tdet"><h3>${esc(x.t)}: ${s.seen} of ${x.n} done</h3><table class="tt"><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
     ${s.look.length?`<h3>To practise again (${s.look.length})</h3><ul>${s.look.map(i=>`<li>${esc(i.k.split("|")[0])} <span class="note">right ${i.o} of ${i.n} time${i.n===1?"":"s"}</span></li>`).join("")}</ul>`:""}</div>`}
-/* weakest first: needs practice, nearly there, just started, good, not started */
+/* weakest first: needs practice, nearly there, good, then the ones that are too early to tell */
 function drawGrid(id){const L=TGRID[id];
   $("#"+id).innerHTML=L.map((x,i)=>{const s=x.s,w=v=>(v/x.n*100).toFixed(1)+"%",on=TOPEN[id]===x.t;
     return `<button type="button" class="tile ${s.lv[0]}" data-i="${i}" aria-expanded="${on}"><b>${esc(x.t)}</b><span class="lv">${s.lv[1]}</span>
