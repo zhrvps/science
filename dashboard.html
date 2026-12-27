@@ -75,6 +75,8 @@ tr.day td{background:var(--paper);font-weight:700}
 @media (max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
 .dec{padding:12px 14px;background:var(--blue-soft)}.dec p{margin:0}.dec .act .btn{background:var(--en);color:var(--surface);padding:11px 16px}.dec .btn.ghost{background:var(--surface)!important;color:var(--en)!important}
 .dec .ok{font-weight:700;color:var(--good)}
+.wq{margin-bottom:8px}.wq>summary{padding:9px 12px}.wq>summary b{font-size:16px}.wf{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:15px;cursor:pointer}.wf input{width:18px;height:18px;flex:none}
+.fc>summary .note b{font:inherit;font-weight:700}
 .fsec{margin:18px 0 8px;font:700 17px/1.2 var(--display)}
 .fl h3,.fc h3{margin:12px 0 2px;font:700 15px/1.3 var(--display);color:var(--en)}
 .tb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:4px 10px;align-items:center;padding:6px 0}
@@ -105,7 +107,7 @@ tr.les td div{font-size:12px}
   <p class="note" id="note">Loading…</p>
   <section class="kpis" id="kpis"></section>
   <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Tap a question to open it, then choose who is right in the blue box. Not sure? Ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
-  <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Typed answers to open-ended questions, newest first. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself. The page itself checks boxes, graphs and ticks.</p><div id="written"></div></section>
+  <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">One line for each day. Tap a day to see its questions, then tap a question to see what he wrote. Multiple-choice questions are not listed here. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself. The page itself checks boxes, graphs and ticks.</p><div id="written"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
@@ -231,14 +233,27 @@ $("#flags").addEventListener("click",async ev=>{
     if(!r.ok)throw new Error("error "+r.status);x.data=data;FEDIT.delete(id);FSAID[id]=`✓ Saved for ${fTitle(data)}`;redraw()}
   catch(e){el.querySelectorAll("button").forEach(z=>z.disabled=false);const m=el.querySelector(".err");m.hidden=false;m.textContent="Couldn’t save ("+e.message+"). Try again."}
 });
-let WRITTEN=[],WALL=false;
+let WRITTEN=[],WDAYS=7;const WOPEN=new Set(),WONLY=new Set();   // WOPEN: opened days and questions; WONLY: days that show only questions to look at
+const WST={first:["done","Right first time"],later:["fix","Right after hints"],no:["open","Not all right"]};
+const wFull=a=>(a.kw||[]).length>0&&new Set(a.ticks||[]).size>=a.kw.length;
+/* one entry per question and day, with all the answers of that day */
+function writtenDays(){
+  const who=$("#who").value,D={};
+  WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach(a=>{const day=ymd(new Date(a.at)),k=x.chapter+"|"+x.data.k,q=(D[day]||(D[day]={}))[k]||(D[day][k]={d:x.data,ch:x.chapter,L:[]});q.L.push({...a,kw:x.data.kw||[]})}));
+  return Object.keys(D).sort().reverse().map(day=>({day,Q:Object.entries(D[day]).map(([k,q])=>{q.L.sort((a,b)=>a.at-b.at);
+    return {...q,id:day+"|"+k,st:wFull(q.L[0])&&q.L[0].try!==2?"first":q.L.some(wFull)?"later":"no"}}).sort((a,b)=>b.L[b.L.length-1].at-a.L[a.L.length-1].at)}))}
+const wAns=a=>{const kw=a.kw,T=new Set(a.ticks||[]);return `<p class="note">${new Date(a.at).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"})}${a.ai||a.auto?(a.try===2?" · after hints":" · first try"):""}</p>
+  <p class="say" style="white-space:pre-wrap">${esc(a.t)}</p><p class="note">${a.ai?"AI marked:":a.auto?"Checked by the page:":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${a.ai&&a.ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${a.ai&&a.ai.m?`<p class="note">Mistake: ${esc(a.ai.m)}</p>`:""}`};
 function renderWritten(){
-  const who=$("#who").value,L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach((a,i)=>L.push({...a,d:x.data,ch:x.chapter,no:i+1})));
-  L.sort((a,b)=>b.at-a.at);const show=WALL?L:L.slice(0,10);
-  $("#written").innerHTML=show.length?show.map(a=>{const kw=a.d.kw||[],T=new Set(a.ticks||[]);return `<div class="fl card"><p class="note">${new Date(a.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(setName(a.ch,a.d.k))} · ${esc(a.d.src?`${a.d.src} · Q${a.d.n}`:`Question ${a.d.n}`)}${a.ai||a.auto?(a.try===2?" · after hints":" · first try"):a.no>1?` · answer ${a.no}`:""}</p>
-    <p class="say" style="white-space:pre-wrap">${esc(a.t)}</p><p class="note">${a.ai?"AI marked:":a.auto?"Checked by the page:":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${a.ai&&a.ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${a.ai&&a.ai.m?`<p class="note">Mistake: ${esc(a.ai.m)}</p>`:""}</div>`}).join("")+(L.length>show.length?`<button class="btn" id="wmore">Show all ${L.length}</button>`:""):`<p class="note">Nothing written yet.</p>`;
-  const b=$("#wmore");if(b)b.onclick=()=>{WALL=true;renderWritten()};
-}
+  const A=writtenDays(),show=A.slice(0,WDAYS);
+  $("#written").innerHTML=show.length?show.map(({day,Q})=>{const n=s=>Q.filter(q=>q.st===s).length,only=WONLY.has(day),L=only?Q.filter(q=>q.st!=="first"):Q;
+    return `<details class="fc wd" data-w="${day}"${WOPEN.has(day)?" open":""}><summary><b>${nice(day)}</b><span>${Q.length} question${Q.length===1?"":"s"}</span><span class="note">${[["first","good","right first time"],["later","","right after hints"],["no","badc","not all right"]].filter(([k])=>n(k)).map(([k,c,l])=>`<b class="${c}">${n(k)} ${l}</b>`).join(" · ")}</span></summary>
+    <div class="in">${n("first")&&n("first")<Q.length?`<label class="wf"><input type="checkbox" data-only="${day}"${only?" checked":""}> Hide questions he got right first time</label>`:""}
+    ${L.map(q=>`<details class="fc wq" data-w="${esc(q.id)}"${WOPEN.has(q.id)?" open":""}><summary><b>${esc(q.d.src?`${q.d.src} · Q${q.d.n}`:`${setName(q.ch,q.d.k)} · Question ${q.d.n}`)}</b><span class="bdg ${WST[q.st][0]}">${WST[q.st][1]}</span></summary><div class="in">${q.L.map(wAns).join("")}</div></details>`).join("")}</div></details>`}).join("")
+    +(A.length>show.length?`<button class="btn" id="wmore">Show earlier days</button>`:""):`<p class="note">Nothing written yet.</p>`}
+$("#written").addEventListener("toggle",ev=>{const c=ev.target;if(!c.dataset||!c.dataset.w||!c.isConnected)return;c.open?WOPEN.add(c.dataset.w):WOPEN.delete(c.dataset.w)},true);
+$("#written").addEventListener("change",ev=>{const d=ev.target.dataset.only;if(!d)return;ev.target.checked?WONLY.add(d):WONLY.delete(d);renderWritten();const c=document.querySelector(`#written [data-only="${d}"]`);if(c)c.focus({preventScroll:true})});
+$("#written").addEventListener("click",ev=>{if(ev.target.id==="wmore"){WDAYS+=14;renderWritten()}});
 function render(){
   renderWritten();
   const who=$("#who").value,days=+$("#range").value,subj="en";
