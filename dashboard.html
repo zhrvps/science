@@ -12,11 +12,11 @@
 /* Layout: parent's report — filters, headline numbers, daily chart, then the activity log and chapter progress. */
 :root{
   --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB; --grid:#E8ECF4;
-  --en:#2350C8; --zh:#C2552B; --hl:#FFE066; --good:#1E8A4C; --bad:#C23B3B; --blue-soft:#E3EAFB;
+  --en:#2350C8; --zh:#C2552B; --hl:#FFE066; --good:#1E8A4C; --bad:#C23B3B; --mid:#A86400; --blue-soft:#E3EAFB;
   --display:"Baloo 2","Noto Sans SC","Trebuchet MS",system-ui,sans-serif; --body:"Atkinson Hyperlegible","Noto Sans SC",Verdana,system-ui,sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{--paper:#0F1626;--surface:#172238;--ink:#E8EDF7;--muted:#9AA6C0;--line:#2B3954;--grid:#223049;--en:#7FA2FF;--zh:#F08A5D;--hl:#8A6F00;--good:#5BD08A;--bad:#FF8A80;--blue-soft:#1F2D4D;color-scheme:dark}}
+@media (prefers-color-scheme: dark){:root{--paper:#0F1626;--surface:#172238;--ink:#E8EDF7;--muted:#9AA6C0;--line:#2B3954;--grid:#223049;--en:#7FA2FF;--zh:#F08A5D;--hl:#8A6F00;--good:#5BD08A;--bad:#FF8A80;--mid:#E8B04A;--blue-soft:#1F2D4D;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -73,8 +73,17 @@ tr.day td{background:var(--paper);font-weight:700}
 .dec .ok{font-weight:700;color:var(--good)}
 .wq{margin-bottom:8px}.wq>summary{padding:9px 12px}.wq>summary b{font-size:16px}.wf{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:15px;cursor:pointer}.wf input{width:18px;height:18px;flex:none}
 .fc>summary .note b{font:inherit;font-weight:700}
-.tp3{grid-column:1/-1;display:flex;height:12px;margin:6px 0 4px;background:var(--grid);border-radius:6px;overflow:hidden}.tp3 i{display:block;height:100%}.tpw{color:var(--zh)}
+.tp3{grid-column:1/-1;display:flex;height:12px;margin:6px 0 4px;background:var(--grid);border-radius:6px;overflow:hidden}.tp3 i{display:block;height:100%}.tpw{color:var(--bad)}
 .tt th{text-transform:none;letter-spacing:0;font-size:14px;white-space:normal;border-bottom:1px solid var(--line);padding:7px 8px 7px 0;width:45%}.tt td{padding:7px 0}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-auto-flow:dense}
+@media (max-width:860px){.tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:560px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.tile{--c:var(--muted);font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border-radius:14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.tile>b{font:700 18px/1.2 var(--display);overflow-wrap:anywhere}.tile .lv{font:700 14px/1.2 var(--display);color:var(--c);margin-bottom:auto}.tile .tn{font-size:13px;color:var(--muted)}.tile .tp3{width:100%;margin:3px 0 1px}
+.tile[aria-expanded=true]{box-shadow:0 0 0 2px var(--c)}
+.bad{--c:var(--bad)}.mid{--c:var(--mid)}.good2{--c:var(--good)}.new{--c:var(--en)}.tile.off{border-color:var(--line);background:var(--surface)}
+.tdet{grid-column:1/-1;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper)}.tdet h3{margin:0 0 4px;font:700 17px/1.3 var(--display)}.tdet ul{margin:4px 0;padding-left:20px}.tdet table+h3{margin-top:14px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:13px;color:var(--muted)}.lgd span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c,var(--line));margin-right:6px;vertical-align:-1px}
+.how{margin-top:10px}.how summary{cursor:pointer}
 .fsec{margin:18px 0 8px;font:700 17px/1.2 var(--display)}
 .fl h3,.fc h3{margin:12px 0 2px;font:700 15px/1.3 var(--display);color:var(--en)}
 .tb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:4px 10px;align-items:center;padding:6px 0}
@@ -103,13 +112,17 @@ tr.les td div{font-size:12px}
     <button class="btn" id="reload">Refresh</button>
   </div>
   <p class="note" id="note">Loading…</p>
+  <section class="panel" id="tpPanel"><h2>How well he knows each topic</h2><p class="note" id="tpSub" style="margin-top:-4px"></p>
+    <p class="lgd"><span class="bad">Needs practice</span><span class="mid">Nearly there</span><span class="good2">Good</span><span class="new">Just started</span><span class="off">Not started</span></p>
+    <div class="tgrid" id="topics"></div>
+    <details class="how"><summary class="note">What do the colours mean?</summary><p class="note"><b>OK</b> = his last answer was right without hints, and the question is not on his tricky list. The colour looks only at the questions he has done: <b>Good</b> 85% or more are OK, <b>Nearly there</b> 60% or more, <b>Needs practice</b> below that. <b>Just started</b> = fewer than half are done, so it is too early to tell. These are questions from his own exam papers that he got wrong or was not sure about.</p></details></section>
   <section class="kpis" id="kpis"></section>
   <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Tap a question to open it, then choose who is right in the blue box. Not sure? Ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
   <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">One line for each day. Tap a day to see its questions, then tap a question to see what he wrote. Multiple-choice questions are not listed here. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself. The page itself checks boxes, graphs and ticks.</p><div id="written"></div></section>
   <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
-  <section class="panel"><h2>How well he knows each topic</h2><p class="note" style="margin-top:-4px">Tap a topic for details. <b>OK</b> = his last answer was right without hints, and the question is not on his tricky list. The label looks at the questions he has done: <b>Good</b> 85% or more are OK, <b>Nearly there</b> 60% or more, <b>Needs practice</b> below that, <b>Just started</b> when fewer than half are done.</p><div id="chapters"></div></section>
+  <section class="panel"><h2>Skills Practice</h2><p class="note" id="skSub" style="margin-top:-4px"></p><div class="tgrid" id="skills"></div></section>
 </div>
 <script>
 const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
@@ -256,20 +269,25 @@ $("#written").addEventListener("click",ev=>{if(ev.target.id==="wmore"){WDAYS+=14
 function topicStat({n,d}){
   const T=new Set(d.tricky),I=d.items.map(i=>{const f=infoOf(i.k)||[];return {k:i.k,n:i.n||0,o:i.o||0,last:(i.s||0)>0,t:i.t||0,r:i.r||0,d:i.d||0,bk:f[2],ex:f[3],tr:T.has(i.k)}});
   const seen=I.length,ok=I.filter(i=>i.last&&!i.tr).length,p=seen?ok/seen:0,fixed=I.filter(i=>(i.n>i.o||i.r)&&!i.tr&&i.last),wait=fixed.filter(i=>i.r===1);
-  const lv=!seen?["","Not started"]:seen<n/2?["fix","Just started"]:p>=.85?["done","Good"]:p>=.6?["fix","Nearly there"]:["open","Needs practice"];
+  const lv=!seen?["off","Not started",4]:seen<n/2?["new","Just started",2]:p>=.85?["good2","Good",3]:p>=.6?["mid","Nearly there",1]:["bad","Needs practice",0];
   return {I,seen,ok,lv,look:I.filter(i=>i.tr||!i.last).sort((a,b)=>(a.o/a.n)-(b.o/b.n)),fixed,wait,passed:fixed.length-wait.length,next:Math.min(...wait.map(i=>i.d)),t:Math.max(0,...I.map(i=>i.t))}}
-const TOPEN=new Set();
-function topicCard(x){const s=x.s,I=s.I,of=(L,f)=>`${L.filter(f).length} of ${L.length}`,A=I.filter(i=>i.bk==="A"),B=I.filter(i=>i.bk==="B"),day=t=>new Date(t).toLocaleDateString("en-SG",{day:"numeric",month:"short"}),w=v=>(v/x.n*100).toFixed(1)+"%";
+const TOPEN={},TGRID={};   // the open topic of each grid; the tiles of each grid
+function topicDetail(x){const s=x.s,I=s.I,of=(L,f)=>`${L.filter(f).length} of ${L.length}`,A=I.filter(i=>i.bk==="A"),B=I.filter(i=>i.bk==="B"),day=t=>new Date(t).toLocaleDateString("en-SG",{day:"numeric",month:"short"});
+  if(!s.seen)return `<div class="tdet" id="tdet"><h3>${esc(x.t)}</h3><p class="note">Not started yet: ${x.n} questions.</p></div>`;
   const rows=[x.exam?["All right in the exam papers",of(I,i=>i.ex)]:0,["Never wrong on the site",of(I,i=>i.n===i.o)],["Last answer right",of(I,i=>i.last)],
     A.length&&B.length?["Last answer right, by type",`multiple choice ${of(A,i=>i.last)} · written ${of(B,i=>i.last)}`]:0,
     s.fixed.length?["Memory check after 3 days",`${s.passed} passed · ${s.wait.length} waiting${s.wait.length?` (${s.next<=Date.now()?"ready now":"from "+day(s.next)})`:""}`]:0,
     ["Last practised",day(s.t)],x.time?["Time",`${fmt(x.time.seconds)} · ${x.time.q} answers`]:0].filter(Boolean);
-  return `<details class="fc tc" data-t="${esc(x.t)}"${TOPEN.has(x.t)?" open":""}><summary><b>${esc(x.t)}</b><span class="bdg ${s.lv[0]}">${s.lv[1]}</span>
-    <span class="tp3" role="img" aria-label="${s.ok} OK, ${s.seen-s.ok} to practise, ${x.n-s.seen} not done"><i style="width:${w(s.ok)};background:var(--good)"></i><i style="width:${w(s.seen-s.ok)};background:var(--zh)"></i></span>
-    <span class="note">${s.seen} of ${x.n} done · <b class="good">${s.ok} OK</b>${s.seen-s.ok?` · <b class="tpw">${s.seen-s.ok} to practise again</b>`:""}</span></summary>
-    <div class="in"><table class="tt"><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
-    ${s.look.length?`<h3>To practise again</h3><ul>${s.look.map(i=>`<li>${esc(i.k.split("|")[0])} <span class="note">right ${i.o} of ${i.n} time${i.n===1?"":"s"}</span></li>`).join("")}</ul>`:""}</div></details>`}
-$("#chapters").addEventListener("toggle",ev=>{const c=ev.target;if(!c.dataset||!c.dataset.t||!c.isConnected)return;c.open?TOPEN.add(c.dataset.t):TOPEN.delete(c.dataset.t)},true);
+  return `<div class="tdet"><h3>${esc(x.t)}: ${s.seen} of ${x.n} done</h3><table class="tt"><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
+    ${s.look.length?`<h3>To practise again (${s.look.length})</h3><ul>${s.look.map(i=>`<li>${esc(i.k.split("|")[0])} <span class="note">right ${i.o} of ${i.n} time${i.n===1?"":"s"}</span></li>`).join("")}</ul>`:""}</div>`}
+/* weakest first: needs practice, nearly there, just started, good, not started */
+function drawGrid(id){const L=TGRID[id];
+  $("#"+id).innerHTML=L.map((x,i)=>{const s=x.s,w=v=>(v/x.n*100).toFixed(1)+"%",on=TOPEN[id]===x.t;
+    return `<button type="button" class="tile ${s.lv[0]}" data-i="${i}" aria-expanded="${on}"><b>${esc(x.t)}</b><span class="lv">${s.lv[1]}</span>
+      <span class="tn">${s.seen?`${s.ok} of ${s.seen} OK${s.seen-s.ok?` · <b class="tpw">${s.seen-s.ok} to redo</b>`:""}`:`${x.n} questions`}</span>
+      <span class="tp3" role="img" aria-label="${s.ok} OK, ${s.seen-s.ok} to practise again, ${x.n-s.seen} not done"><i style="width:${w(s.ok)};background:var(--good)"></i><i style="width:${w(s.seen-s.ok)};background:var(--bad)"></i></span>
+      ${s.seen?`<span class="tn">${s.seen} of ${x.n} done</span>`:""}</button>${on?topicDetail(x):""}`}).join("")}
+["topics","skills"].forEach(id=>$("#"+id).addEventListener("click",ev=>{const b=ev.target.closest(".tile");if(!b)return;const i=+b.dataset.i,t=TGRID[id][i].t;TOPEN[id]=TOPEN[id]===t?null:t;drawGrid(id);const n=$(`#${id} .tile[data-i="${i}"]`);n.focus({preventScroll:true});const d=$(`#${id} .tdet`);if(d)d.scrollIntoView({block:"nearest"})}));
 function render(){
   renderWritten();
   const who=$("#who").value,days=+$("#range").value,subj="en";
@@ -328,10 +346,10 @@ function render(){
   const sumT=f=>Object.keys(allTime).filter(c=>f(+c)).reduce((a,c)=>({s:a.s+allTime[c].seconds,q:a.q+allTime[c].q}),{s:0,q:0});
   const T1=TOPICS.map(([t,n])=>({t,n,d:mainRow?pickPart(mainRow.data,i=>i[1]===t):{items:[],tricky:[]},exam:1}));
   const T2=SETS.filter(c=>c.n>=200).map(c=>{const x=learnerRows.filter(z=>z.chapter===c.n&&z.data).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];return {t:c.t,n:c.total,d:x?{items:x.data.items||[],tricky:x.data.tricky||[]}:{items:[],tricky:[]},time:allTime[c.n]}});
-  const block=(title,sub,L)=>{L.forEach(x=>x.s=topicStat(x));const on=L.filter(x=>x.s.seen).sort((a,b)=>a.s.ok/a.s.seen-b.s.ok/b.s.seen||(a.t<b.t?-1:1)),off=L.filter(x=>!x.s.seen);
-    return `<p class="fsec">${title}</p><p class="note">${sub}</p>${on.map(topicCard).join("")}${off.length?`<p class="note"><b>Not started (${off.length}):</b> ${off.map(x=>`${esc(x.t)} (${x.n})`).join(" · ")}</p>`:""}`};
-  const a1=sumT(c=>c<200),a2=sumT(c=>c>=200);
-  $("#chapters").innerHTML=block("Practise by Topic",`Questions from his own exam papers, weakest topic first. ${fmt(a1.s)} · ${a1.q} answers in all.`,T1)+block("Skills Practice",`New questions. ${fmt(a2.s)} · ${a2.q} answers in all.`,T2);
+  const grid=(id,L)=>{L.forEach(x=>x.s=topicStat(x));TGRID[id]=L.sort((a,b)=>a.s.lv[2]-b.s.lv[2]||(a.s.seen?a.s.ok/a.s.seen-b.s.ok/b.s.seen:0)||(a.t<b.t?-1:1));drawGrid(id);return L.reduce((a,x)=>[a[0]+x.s.seen,a[1]+x.n,a[2]+x.s.ok],[0,0,0])};
+  const a1=sumT(c=>c<200),a2=sumT(c=>c>=200),g1=grid("topics",T1),g2=grid("skills",T2);
+  $("#tpSub").textContent=`Weakest first. Tap a topic for details. In all: ${g1[0]} of ${g1[1]} questions done, ${g1[2]} OK · ${fmt(a1.s)}.`;
+  $("#skSub").textContent=`New questions, not from his papers. Tap a skill for details. In all: ${g2[0]} of ${g2[1]} questions done, ${g2[2]} OK · ${fmt(a2.s)}.`;
 }
 ["#who","#range"].forEach(s=>$(s).addEventListener("change",render));$("#who").addEventListener("change",()=>renderFlags(true));
 let rz,RW=innerWidth;addEventListener("resize",()=>{if(innerWidth===RW)return;RW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{if(ROWS.length)render()},200)});
