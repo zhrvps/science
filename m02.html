@@ -1,0 +1,867 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><script src="login.js"></script><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>M2 · P6 Prelim 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one workbook column — chapter box header, mode switch, then a single practice card. */
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB;
+  --blue:#2350C8; --blue-soft:#E3EAFB; --hl:#FFE066;
+  --good:#1E8A4C; --good-soft:#DDF3E5; --bad:#C23B3B; --bad-soft:#FBE3E1;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:18px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 52%, var(--hl) 52%);color:inherit;padding:0 2px}
+
+/* header */
+.head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.head > div:not(.chbox){flex:1 1 200px}
+.chbox{flex:none;min-width:76px;padding:0 8px;height:68px;border:4px solid var(--ink);display:grid;place-items:center;
+  font:800 40px/1 var(--display);letter-spacing:-.02em}
+.head h1{margin:0;font:800 clamp(30px,6vw,42px)/1 var(--display);text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.rule{border:2px solid var(--ink);padding:10px 14px;background:var(--surface);font-size:17px}
+
+/* controls */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--blue-soft);padding:5px;border-radius:12px}
+.modes button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font:700 16px/1.15 var(--display);color:var(--blue)}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{font-size:14px;color:var(--muted)}
+select,input[type=search]{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+select{max-width:100%}
+.grow{flex:1 1 220px}
+
+/* card */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.sentence{font-size:20px;line-height:1.55;margin:0}
+.sentence .blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--blue);color:transparent}
+.sentence .target{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.ask{font:700 22px/1.25 var(--display);margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:19px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font:700 14px/1 var(--display)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{margin:0;font:800 22px/1.2 var(--display)}
+.fb.ok h3{color:var(--good)} .fb.no h3{color:var(--bad)}
+.fb p{margin:0}
+.tip{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px}
+.tip b{color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 18px/1 var(--display);background:var(--blue);color:var(--surface)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.say{border:0;background:var(--blue-soft);color:var(--blue);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.say svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* flashcard */
+.flash{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;cursor:pointer;background:transparent;width:100%}
+.flash .big{font:800 clamp(34px,8vw,52px)/1.05 var(--display);margin:0;overflow-wrap:anywhere}
+.flash .eq{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.flash .syn{font:800 clamp(26px,6vw,38px)/1.1 var(--display);color:var(--blue);margin:0}
+.flash .mean{margin:0;max-width:52ch}
+
+/* results + list */
+.score{font:800 56px/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.missed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.missed li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .pair{font-size:18px}
+.wl .pair b{font-family:var(--display);font-size:20px}
+.wl .pair span{color:var(--blue);font-weight:700}
+.wl .m{grid-column:1/-1;font-size:15px;color:var(--muted)}
+.star{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 8px;border-radius:8px}
+.star[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .lab{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .val{font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .det{font-size:14px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:has(+ tr td[colspan]) td{border-bottom:0}
+.tbl td:first-child:not([colspan]){white-space:nowrap}
+.tbl td.n,.tbl th.n{text-align:right}
+.head p.who{margin:6px 0 0;font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.who a,.who button{color:var(--blue);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.status{margin:-6px 0 0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink)}
+.savenote{margin:-10px 0 0;font-size:13px;color:var(--muted)}
+.savenote.saved,.savenote.ready{color:var(--good)}
+.savenote.error{color:var(--bad)}
+.src{font-size:13px;color:var(--muted);margin:0}
+#m-progress[aria-pressed="true"]{background:var(--blue);color:var(--surface)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+.opts.one{grid-template-columns:1fr}
+.opts.one .opt{font-size:17px;line-height:1.35}
+.qtag{margin:0;font-size:14px;color:var(--muted)}
+.qtag b{color:var(--bad);text-transform:none;letter-spacing:0}
+.sentence .blank.show{color:inherit}
+.fq{font-size:20px;line-height:1.5;margin:0;text-align:left}
+.psg{margin:4px 0 12px;padding:12px 14px;border-left:4px solid var(--blue);background:rgba(37,99,235,.06);border-radius:8px;font-size:16px;line-height:1.55;text-align:left;white-space:pre-line}
+.psg b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.flash .psg{font-size:14px}
+.sciq{font-size:18px;line-height:1.5;text-align:left;display:flex;flex-direction:column;gap:10px}
+.sciq .ln{display:block}
+.sciq .ln .blank{color:transparent;border-bottom:3px solid var(--blue)}
+.pic{display:block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;max-width:100%;align-self:flex-start;cursor:zoom-in}
+.pic img{display:block;max-width:100%;height:auto}
+.pic.fail{cursor:pointer}
+.pic.fail::after{content:"The picture did not load. Tap to try again.";display:block;margin-top:8px;font:700 16px/1.4 var(--display);color:var(--bad)}
+.opic{display:block;width:100%;max-width:400px;height:auto;background:#fff;border-radius:8px}
+.opts.pics .opt{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}
+.opts.pics .opic{align-self:center}
+.whys .opic,.fb .opic,.m .opic{max-width:240px;border:1px solid var(--line);margin:4px 0 6px}
+.opts[hidden]{display:none}
+.wbox{border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.wbox p{margin:0}
+.wbox textarea{font:inherit;font-size:18px;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.mytext{white-space:pre-wrap;background:var(--blue-soft);border-radius:8px;padding:10px 12px}
+.model{background:var(--good-soft);border-radius:8px;padding:10px 12px}
+.aip{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.aip li{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
+.aip .ic{flex:none;font:700 20px/1.3 var(--display);width:20px;text-align:center}
+.aip .yes .ic{color:var(--good)} .aip .no .ic{color:var(--bad)} .aip .partly .ic{color:var(--blue)}
+.slip{background:var(--bad-soft);border-radius:8px;padding:10px 12px}
+.mk{color:var(--muted);font-weight:400}
+.whys summary{cursor:pointer;font-weight:700;padding:6px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:2px 0 0}
+#why .fb{margin-top:12px}
+.fb.plain{background:var(--paper);border:1px solid var(--line);gap:12px}
+.cer,.kws,.whys{display:flex;flex-direction:column;gap:6px}
+.cer p{padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.cer span{display:block;font-size:13px;font-weight:700;color:var(--blue)}
+.kws ul{margin:0;padding-left:22px}
+.whys p{font-size:16px;padding:8px 0;border-top:1px solid var(--line)}
+.whys i{color:var(--muted);font-style:normal}
+.whys .mine i{color:var(--bad)}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(10,15,28,.88);display:flex;flex-direction:column}
+.zbar{display:flex;justify-content:flex-end;gap:10px;padding:12px;padding-top:max(12px,env(safe-area-inset-top,0px))}
+.zpan{flex:1;overflow:auto;display:flex;padding:12px;min-height:0}
+.zpan img{display:block;margin:auto;background:#fff;border-radius:6px;flex:none;cursor:zoom-in}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="chbox" aria-label="Chapter">M2</div>
+    <div style="min-width:0"><h1 id="title"></h1><p id="sub"></p><p id="who" class="who" hidden></p></div>
+    <button class="btn ghost" id="m-progress" data-mode="progress" style="flex:none">Progress</button>
+  </header>
+  <div class="rule" id="rule"></div>
+
+  <nav class="modes" aria-label="Practice mode">
+    <button id="m-quiz" data-mode="quiz">Quiz</button>
+    <button id="m-reverse" data-mode="reverse">Find the word</button>
+    <button id="m-learn" data-mode="learn">Flashcards</button>
+    <button id="m-list" data-mode="list">Word list</button>
+  </nav>
+
+  <div class="bar" id="bar">
+    <label for="set">Practise</label>
+    <select id="set" class="grow"></select>
+    <span id="typeBox" style="display:flex;flex:1 1 240px;gap:10px;align-items:center;min-width:0" hidden><label for="type">Topic</label><select id="type" class="grow"></select></span>
+    <span id="kindBox" style="display:flex;flex:1 1 240px;gap:10px;align-items:center;min-width:0" hidden><label for="kind">Type</label><select id="kind" class="grow"></select></span>
+  </div>
+  <p class="status" id="status"></p>
+  <p class="savenote checking" id="saveNote">Checking where progress is saved…</p>
+
+  <main id="stage" class="card" aria-live="polite"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script src="flag.js"></script>
+<script src="pics.js"></script>
+<script>
+const CHAPTER={"num": 102, "key": "sci-m02", "title": "P6 Prelim 2026", "label": "My Mistakes", "unit": "questions", "itemWord": "question", "typeFilter": true, "pages": "M2", "round": 20, "mixTricky": 6, "noReverse": true, "listLabel": "Question list", "missHead": "Questions to look at again", "rule": "Questions and science words from your papers that you got wrong, circled, left empty or changed. In open-ended questions, choose the best answer first, then write it yourself.", "footer": "Questions from papers that you have done.", "pairWord": "", "cardHint": "Think of the answer, then tap to check.", "swapLabel": "", "joiner": "", "rules": {}, "store": {"key": "sci-m01", "num": 101},"forwardPrompt":()=>``,"reversePrompt":()=>``,"relation":()=>``};
+const IMGS={"a26sn-8": {"w": 920, "h": 547, "v": "64040db5", "alt": "Line graph: Amount of carbon dioxide (units) against Time (years). A straight line starts above zero and rises."}, "a26sn-10": {"w": 1276, "h": 653, "v": "af1ebb41", "alt": "Classification chart 'life cycle of animals'. 3 stages: young does not look like adult (K), young looks like adult (L). 4 stages: young does not look like adult (M)."}, "a26sn-17": {"w": 936, "h": 379, "v": "12513cbc", "alt": "Two tilted flasks containing substance P. At the start the surface of P is slanted. After one hour the surface of P is level."}, "a26sn-32a": {"w": 955, "h": 465, "v": "a9f0d853", "alt": "An eye looks down into a container of water from X with a block at the bottom. h is the height of the water."}, "a26sn-32b": {"w": 1886, "h": 153, "v": "6fbbb86f", "alt": "Table. Part of the river X, Y, Z; h (cm) 15, 4, 26."}, "a26sn-34b": {"w": 797, "h": 380, "v": "5caf6a6b", "alt": "Food web. A to B, A to C, B to C, B to D, B to F, D to E, F to G, G to E. FP is written above A."}, "a26sn-35a": {"w": 1742, "h": 562, "v": "b76a8884", "alt": "Diagram 1: a torch at distance d from a beaker with a water plant under a funnel and an upturned test tube full of water. Diagram 2: a column of gas at the top of the test tube, labelled height of gas column."}, "a26sn-38b": {"w": 1517, "h": 350, "v": "6e03e375", "alt": "A metal frame bridge resting on supports, with a gap at each end."}, "a26sn-39": {"w": 1320, "h": 360, "v": "f0d58ab7", "alt": "A plastic bowl covered by a plastic sheet. A glass stands in the middle of the bowl with muddy water around it."}, "a26sn-40a": {"w": 1420, "h": 600, "v": "b8565f30", "alt": "Circuit: two batteries, a bulb and two metal rods dipped in liquid W in a beaker."}, "a26sn-40b": {"w": 1430, "h": 567, "v": "55543254", "alt": "Table of brightness of bulb. W very bright, X dim, Y bright, Z very dim."}, "a26sn-42a": {"w": 1685, "h": 384, "v": "91266575", "alt": "Three ramps. Ramp A has no raised strips, ramp B has a few raised strips, ramp C has many raised strips."}, "a26sn-42b": {"w": 1988, "h": 317, "v": "fb8d9fae", "alt": "Table of time taken (s) for 1st, 2nd and 3rd try. Ramp A 6, 8, 7. Ramp B 9, 10, 10. Ramp C 14, 13, 15."}, "a26sn-42c": {"w": 1377, "h": 557, "v": "e108dbb5", "alt": "A road with a zebra crossing and raised strips before it, next to Pamela's house."}, "a26at-6": {"w": 823, "h": 799, "v": "0f9d7dd3", "alt": "A plant in a pot with one fruit on an upper branch. A is on the branch just below the fruit, B and D are on the main stem (D near the bottom), C is on a lower side branch with leaves."}, "a26at-17a": {"w": 1961, "h": 732, "v": "dfeb0a83", "alt": "Three beakers, set-ups A, B and C, each with water at 80°C and a round dish holding 200 ml of water on top."}, "a26at-17b": {"w": 1584, "h": 432, "v": "e736ae7f", "alt": "Time taken for first water droplet to fall (s): A 100, B 35, C 60."}, "a26at-22a": {"w": 1728, "h": 784, "v": "63fe46ec", "alt": "A circuit card with steel paper clips F (top), G and H (right), J (bottom), K and L (left), and a circuit tester with a battery and a bulb."}, "a26at-22b": {"w": 1844, "h": 296, "v": "68477aaa", "alt": "Did the bulb light up? K and G: Yes. J and F: No. G and J: Yes. K and F: No."}, "a26at-22c": {"w": 1809, "h": 1200, "v": "bf4ceabb", "alt": "Four wire arrangements. (1) L to G, G to J. (2) F to J, K to J. (3) K to G, F to H. (4) K to J, J to G."}, "a26at-23": {"w": 1469, "h": 561, "v": "c8d55cf8", "alt": "Two hands holding magnets A (left) and B (right) on a flat surface, with their south poles (S) facing each other."}, "a26at-24": {"w": 1500, "h": 1562, "v": "7a5c14e5", "alt": "Two set-ups of springs X, Y and Z hanging from a ceiling with loads of different shapes between and below them. In both, X is 5 cm, Y is 3 cm and Z is 2 cm long."}, "a26at-26a": {"w": 1543, "h": 716, "v": "5559d03d", "alt": "Graph of height of Chloe's shadow (cm) against points A to E. The shadow from lamp X gets longer from A to E. The shadow from lamp Y gets shorter from A to D, then longer from D to E."}, "a26at-26b": {"w": 1944, "h": 1562, "v": "cda7e049", "alt": "Lamp positions. (1) X at A, Y at C. (2) X at A, Y at D. (3) Y at C, X at E. (4) Y at A, X at D."}, "a26at-28": {"w": 1617, "h": 463, "v": "7543d2fb", "alt": "A ramp with a magnet at the top at B and a toy car lower down at A."}, "a26at-34a": {"w": 1241, "h": 305, "v": "7f36be72", "alt": "Paper P unfolded, paper Q folded once, paper R folded twice."}, "a26at-34b": {"w": 1586, "h": 310, "v": "0a7ac3ac", "alt": "Time taken for paper to fall to ground (s): P 12, Q 9, R 5."}, "a26at-36": {"w": 644, "h": 545, "v": "238389b3", "alt": "A milk tin tilted above a cup of coffee."}, "a26at-37": {"w": 1368, "h": 612, "v": "f32e46ae", "alt": "A bus with containers for growing plants on its roof."}, "a26at-38a": {"w": 1382, "h": 632, "v": "083a6814", "alt": "Object A (1 kg) and object D (4 kg), the same size and shape, above a sand pit."}, "a26at-38b": {"w": 1985, "h": 276, "v": "af5e53fa", "alt": "Depth of dent formed in the sand pit (cm): object A 2.3, object D 3.1."}, "a26aj-8": {"w": 1760, "h": 763, "v": "e1fd6250", "alt": "Cross section of a pond with land on both sides. Plant A: tall, narrow, rooted at the left edge. Plant B: floating on the water. Plant C: leaves and flower on the water surface with long stalks. Plant D: on land at the right. Plant E: completely under water near A."}, "a26aj-9": {"w": 1747, "h": 825, "v": "b0153ced", "alt": "Bird X: wide, flat feet with a large, strong claw and a smaller toe. Bird Y: muscular and powerful feet with sharp, curved claws."}, "a26aj-16": {"w": 1761, "h": 667, "v": "93a3a0a2", "alt": "Circuit A: 2 batteries, two bulbs in parallel, one is X. Circuit B: 2 batteries, one bulb on one branch and two bulbs in series on another, one of them is X. Circuit C: 3 batteries, three bulbs in parallel, one is X."}, "a26aj-31": {"w": 1622, "h": 369, "v": "cbcc8b84", "alt": "Table: blood transported per minute to the muscular system. Resting 750 units, jogging 12 500 units."}, "a26aj-32a": {"w": 765, "h": 300, "v": "2d767d99", "alt": "Table: leaf A, top surface only coated with oil; leaf B, underside only; leaf C, no coating."}, "a26aj-32b": {"w": 931, "h": 329, "v": "307345db", "alt": "Table: average number of bubbles produced per minute. A 15, B 6, C 20."}, "a26aj-33": {"w": 1325, "h": 816, "v": "ebc99245", "alt": "Food web: G to B, A to B, B to C, A to C, C to D, A to D, D to E."}, "a26aj-39": {"w": 1373, "h": 380, "v": "72973ae0", "alt": "A box at the top of a ramp."}, "a26tn-8": {"w": 1781, "h": 686, "v": "74df26b2", "alt": "Map of factories W, X, Y and Z with plant A shown as dots. Arrow: direction of wind is from right to left. W is at the upper left, X at the top, Y in the middle right, Z at the lower left. No dots to the left of W or Z; dots to the left of X and Y."}, "a26tn-14": {"w": 1360, "h": 658, "v": "b965366c", "alt": "Plant H with labels: hairy stem, bell-shaped flower with inner reflective petals, hairy leaves."}, "a26tn-21a": {"w": 1440, "h": 736, "v": "38eacc05", "alt": "Set-up: sea water in a container on a tripod stand heated by one Bunsen burner; a slanted metal plate above; fresh water drips into a second container on another tripod stand."}, "a26tn-21b": {"w": 1661, "h": 1665, "v": "68796813", "alt": "Four set-ups. (1) glass plate, narrow container, one burner. (2) metal plate, wide container, one burner. (3) glass plate, narrow container, two burners. (4) metal plate, wide container, two burners."}, "a26tn-30a": {"w": 1829, "h": 585, "v": "f8bad6ef", "alt": "Diagram 1: a block slides down a slope past point X. Bar graph of amount of energy (units) at X: kinetic E, potential E, heat about half of E."}, "a26tn-30b": {"w": 1877, "h": 1648, "v": "81f761cd", "alt": "Four bar graphs of energy at X. (1) kinetic above E, potential below E, heat small. (2) kinetic above E, potential E, heat very small. (3) kinetic above E, potential above E, no heat. (4) kinetic a little below E, potential E, heat large."}, "a26tn-32": {"w": 897, "h": 499, "v": "70a1a5db", "alt": "Fruit A with two wing-like structures. Label: wing-like structure."}, "a26tn-40": {"w": 1858, "h": 770, "v": "e7b44006", "alt": "Soap dispenser with a hand pressing the pump head; labels nozzle and a drop of liquid soap. Close-up: piston connected to spring, compressed spring."}, "a26tn-41a": {"w": 1838, "h": 451, "v": "f09a9cfa", "alt": "A solid with substance X outside and substance Y inside, 45 mm wide and 40 mm high. Table of melting point (°C): X 45, Y 62."}, "a26tn-41b": {"w": 1632, "h": 835, "v": "49ebfd4e", "alt": "Apparatus: electric hot plate (250 mm), beaker (marked 20 to 80 cm³, 50 mm wide, 70 mm high), thermometer, measuring cylinder (marked 20 to 100 cm³, 30 mm wide)."}};
+const ENTRIES=[{"w": "CHIJ St Nicholas P6 Prelim 2026 Q8", "a": "A and C only", "wm": "The graph shows that carbon dioxide is increasing. Cars burn fuel and give out carbon dioxide (A). Burning trees gives out carbon dioxide, and there are fewer trees left to take it in (C).", "am": "", "s": "The graph below shows how the amount of carbon dioxide on Earth changed over time.\n[[a26sn-8]]\nWhich of the following could have caused the change in the amount of carbon dioxide?\nA Driving cars\nB Global warming\nC Burning down trees\nD Taking long showers", "t": "mcq", "o": ["D only", "A and C only", "B and D only", "A, B and C only"], "why": {"D only": "Long showers use a lot of water. Taking a shower does not itself give out carbon dioxide, and A and C are missing.", "B and D only": "Global warming is a result of too much carbon dioxide, not its cause. Taking a shower does not itself give out carbon dioxide.", "A, B and C only": "A and C are correct, but B is not. Global warming is the effect of more carbon dioxide, not the cause."}, "n": "8", "topic": "Environment", "bk": "A", "sec": "Environment", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "unsure", "his": "A and C only", "fix": true}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q10", "a": "K: frog, L: cockroach, M: butterfly", "wm": "K has 3 stages and the young does not look like the adult: frog (the tadpole looks different). L has 3 stages and the young looks like the adult: cockroach. M has 4 stages: butterfly.", "am": "", "s": "Study the classification table below.\n[[a26sn-10]]\nWhich of the following represents K, L and M?", "t": "mcq", "o": ["K: chicken, L: mealworm beetle, M: mosquito", "K: grasshopper, L: chicken, M: grasshopper", "K: frog, L: cockroach, M: butterfly", "K: butterfly, L: mosquito, M: frog"], "why": {"K: chicken, L: mealworm beetle, M: mosquito": "A chick looks like its parents, so a chicken is not K. A mealworm beetle has 4 stages, so it cannot be L.", "K: grasshopper, L: chicken, M: grasshopper": "A young grasshopper looks like the adult, so it is not K. A grasshopper has 3 stages, so it cannot be M.", "K: butterfly, L: mosquito, M: frog": "A butterfly and a mosquito have 4 stages, and a frog has 3 stages."}, "n": "10", "topic": "Life cycles", "bk": "A", "sec": "Life cycles", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "changed", "his": "K: grasshopper, L: chicken, M: grasshopper"}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q17", "a": "Substance P has no definite shape.", "wm": "At the start, the surface of P is slanted like the flask, so P keeps its own shape: it is a solid. After one hour, the surface is level: P has melted into a liquid. A liquid has no definite shape.", "am": "", "s": "A flask containing substance P was left in the classroom for an hour.\n[[a26sn-17]]\nWhich of the following statements about substance P is true after one hour?", "t": "mcq", "o": ["Substance P increased in mass.", "Substance P has no definite shape.", "Substance P has no definite volume.", "Substance P did not change in state."], "why": {"Substance P increased in mass.": "Nothing was added to the flask. Melting does not change the mass.", "Substance P has no definite volume.": "P is now a liquid. A liquid has a definite volume.", "Substance P did not change in state.": "P did change state. It melted from a solid into a liquid, so its surface became level."}, "n": "17", "topic": "Matter", "bk": "A", "sec": "Matter", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "Substance P increased in mass."}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q32a", "a": "Z. h was the greatest, so its water is the clearest. Plants get the most light to photosynthesise.", "wm": "A greater h means you can see through more water, so the water is clearer. Clear water lets more light reach the submerged plants. With more light, they can photosynthesise more and make more food.", "am": "", "s": "Water was taken from three parts X, Y and Z of a river. A block was placed at the bottom of the container. Water from X was then poured into the container until the block could no longer be seen. The height of water, h, was recorded as shown below.\n[[a26sn-32a]]\nThe experiment was repeated with water collected from Y and Z. The results are recorded in the table below.\n[[a26sn-32b]]\nBased on the results, which part of the river X, Y or Z would have the greatest number of submerged plants growing? Explain your answer.", "t": "mcq", "o": ["Z. h was the highest for water in Z. More light can reach plants growing deeper in the river.", "Y. h was the smallest for Y, so its water has the most food in it for the submerged plants.", "Z. h was the greatest, so its water is the clearest. Plants get the most light to photosynthesise.", "Z. Z had the most water, so the submerged plants have more water to use for photosynthesis."], "why": {"Z. h was the highest for water in Z. More light can reach plants growing deeper in the river.": "This is your answer from the paper. Your choice and data are right. Add the two links: a greater h means the water in Z is the clearest, and the plants need the light to photosynthesise.", "Y. h was the smallest for Y, so its water has the most food in it for the submerged plants.": "A small h means the block was hidden very quickly, so the water at Y is the least clear. Less light gets through. Plants make their own food.", "Z. Z had the most water, so the submerged plants have more water to use for photosynthesis.": "h does not show how much water is in the river. It shows how clear the water is. Submerged plants already have plenty of water; light is what matters here."}, "n": "32a", "topic": "Photosynthesis", "bk": "B", "sec": "Photosynthesis", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "Z. h was the highest for water in Z. More light can reach plants growing deeper in the river.", "mark": [1.5, 2], "cer": {"c": "Submerged plants need light to photosynthesise, and more light passes through clearer water.", "e": "h was the greatest for water from Z (26 cm), compared with X (15 cm) and Y (4 cm).", "r": "Water at Z is the clearest, so the most light reaches the plants there. Z would have the most submerged plants."}, "kw": ["Z", "water is clearest (greatest h)", "most light reaches the plants", "for photosynthesis"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q34b", "a": "D will increase. Fewer C feed on B, so there is more B for D to feed on as food.", "wm": "C eats B. With fewer C, less B is eaten, so there is more B. D eats B, so D has more food and its population increases.", "am": "", "s": "Study the food web below.\n[[a26sn-34b]]\nWhat would happen to the population of D when the population of C decreases?", "t": "mcq", "o": ["D will increase. Fewer C feed on B, so there is more B for D to feed on as food.", "When C decreases, less C is able to feed on B, so there is more B for D to feed on as food.", "D will decrease. There are fewer C, so there is less food for D and fewer D can survive.", "D will stay the same. D does not feed on C, so a change in C cannot affect D at all."], "why": {"When C decreases, less C is able to feed on B, so there is more B for D to feed on as food.": "This is your answer from the paper. Your reason is right, but you did not answer the question. Add: “the population of D will increase”.", "D will decrease. There are fewer C, so there is less food for D and fewer D can survive.": "D does not eat C. The arrows show that D eats B, and there is now more B.", "D will stay the same. D does not feed on C, so a change in C cannot affect D at all.": "C and D both eat B. A change in C changes the amount of B, so D is affected."}, "n": "34b", "topic": "Environment", "bk": "B", "sec": "Environment", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "When C decreases, less C is able to feed on B, so there is more B for D to feed on as food.", "mark": [1, 2], "cer": {"c": "Animals that eat the same food affect one another.", "e": "C and D both feed on B.", "r": "Fewer C means more B is left for D, so the population of D increases."}, "kw": ["D increases", "fewer C feed on B", "more B (food) for D"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q35b", "a": "Count the gas bubbles the plant produces in a minute.", "wm": "Photosynthesis gives out oxygen, which you see as bubbles. A rate tells how fast something happens, so count the bubbles in a fixed time, such as one minute.", "am": "", "s": "Wayne wanted to find out how the distance between the torch and water plant, d, affects the rate of photosynthesis as shown in diagram 1.\nAfter 2 hours, he observed some changes to the height of gas column as shown in diagram 2.\n[[a26sn-35a]]\nBesides the height of gas column, state another way he could measure the rate of photosynthesis of the water plant.", "t": "mcq", "o": ["Count the number of gas bubbles produced by the plant.", "Measure the distance between the torch and the plant.", "Measure the temperature of the water in the beaker.", "Count the gas bubbles the plant produces in a minute."], "why": {"Count the number of gas bubbles produced by the plant.": "This is your answer from the paper. Counting bubbles is a good idea. Add “in one minute” (a fixed time), because a rate is how much happens in a certain time.", "Measure the distance between the torch and the plant.": "d is the variable that Wayne changes. It does not show how fast the plant photosynthesises.", "Measure the temperature of the water in the beaker.": "The temperature of the water does not show how much oxygen the plant gives out."}, "n": "35b", "topic": "Photosynthesis", "bk": "B", "sec": "Photosynthesis", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "Count the number of gas bubbles produced by the plant.", "mark": [0.5, 1], "cer": {"c": "Plants give out oxygen when they photosynthesise. A rate is measured over a fixed time.", "e": "The water plant gives out gas that collects in the test tube.", "r": "Count the number of gas bubbles the plant produces per minute."}, "kw": ["number of bubbles", "in a fixed time or per minute"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q38b", "a": "On a hot day, the bridge gains heat and expands. The gaps give it space, so it will not break.", "wm": "Say the cause as well as the effect: on a hot day the bridge gains heat and expands. The gaps give it room to expand, so it does not bend or break.", "am": "", "s": "Study the diagram of a bridge below.\n[[a26sn-38b]]\nGive a reason why it is necessary for the bridge to have gaps at both ends of the bridge.", "t": "mcq", "o": ["So the bridge will not break when it expands as the gaps give it enough space to expand.", "On a hot day, the bridge gains heat and expands. The gaps give it space, so it will not break.", "On a cold day, the bridge gains heat and contracts. The gaps give it space, so it will not break.", "The gaps let air cool the bridge, so it never gains heat and will not expand or break."], "why": {"So the bridge will not break when it expands as the gaps give it enough space to expand.": "This is your answer from the paper. You explained the space well. Add what makes the bridge expand: “on a hot day, the bridge gains heat”.", "On a cold day, the bridge gains heat and contracts. The gaps give it space, so it will not break.": "On a cold day the bridge loses heat, and it gets smaller. It does not need extra space to contract.", "The gaps let air cool the bridge, so it never gains heat and will not expand or break.": "Gaps at the two ends cannot stop the bridge from gaining heat on a hot day."}, "n": "38b", "topic": "Heat", "bk": "B", "sec": "Heat", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "So the bridge will not break when it expands as the gaps give it enough space to expand.", "mark": [0.5, 1], "cer": {"c": "Metal expands when it gains heat.", "e": "The bridge has gaps at both ends.", "r": "On a hot day the bridge expands into the gaps, so it will not break."}, "kw": ["gains heat or hot day", "expands", "gaps give space, so it will not bend or break"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q39b", "a": "Ice cubes. The sheet becomes cooler, so the warmer water vapour loses heat to it and condenses faster. More water is collected.", "wm": "Ice makes the sheet cooler. The warmer water vapour under the sheet loses heat to it and condenses faster, so more water drips into the glass.", "am": "", "s": "The set-up below was placed outdoors on a hot sunny day. After 3 hours, a liquid was collected in the glass. The liquid was water.\n[[a26sn-39]]\nSuggest what could be added to the plastic sheet to increase the amount of liquid collected in the glass. Explain your answer.", "t": "mcq", "o": ["Ice cubes. It will decrease the temperature of the sheet so the temperature difference is higher. More condensation would take place faster.", "A thick cloth. It will keep the sheet warm so the temperature difference is smaller. Water vapour would condense on the sheet faster.", "Ice cubes. The sheet becomes cooler, so the warmer water vapour loses heat to it and condenses faster. More water is collected.", "Ice cubes. The ice will melt into water, and this water will drip into the glass. So more water is collected in the glass."], "why": {"Ice cubes. It will decrease the temperature of the sheet so the temperature difference is higher. More condensation would take place faster.": "This is your answer from the paper. Your idea about the temperature difference is right. Add what condenses: “the warmer water vapour condenses faster on the cooler sheet”.", "A thick cloth. It will keep the sheet warm so the temperature difference is smaller. Water vapour would condense on the sheet faster.": "A warmer sheet gives a smaller temperature difference, so water vapour condenses more slowly, not faster.", "Ice cubes. The ice will melt into water, and this water will drip into the glass. So more water is collected in the glass.": "The ice is on top of the sheet. When it melts, the water stays on top and does not go into the glass."}, "n": "39b", "topic": "Water", "bk": "B", "sec": "Water", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "Ice cubes. It will decrease the temperature of the sheet so the temperature difference is higher. More condensation would take place faster.", "mark": [1.5, 2], "cer": {"c": "Water vapour condenses faster on a cooler surface.", "e": "The water in the bowl evaporates, and the water vapour reaches the plastic sheet.", "r": "Ice cools the sheet, so the water vapour condenses faster and more water is collected."}, "kw": ["ice", "sheet is cooler, or greater temperature difference", "water vapour condenses faster"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q40b", "a": "Salt water is the best conductor here. If lightning strikes the sea, electricity can pass through it to the swimmer.", "wm": "The bulb was very bright with W, so salt water is the best conductor of the four liquids. When lightning strikes the sea, the electricity can flow through the sea water to the person.", "am": "", "s": "The set-up below was used to investigate the electrical conductivity of some liquids.\n[[a26sn-40a]]\nWhen liquid W was poured into the beaker, the brightness of the bulb was observed and recorded. The experiment was repeated using liquids X, Y and Z.\n[[a26sn-40b]]\nLiquid W is salt water. Explain why it would be dangerous to swim in the sea during a lightning storm.", "t": "mcq", "o": ["Salt water is the best conductor here. If lightning strikes the sea, electricity can pass through it to the swimmer.", "Sea contains salt water and it was the best conductor of electricity. A person can get electrocuted more easily.", "Salt water made the bulb brightest, so sea water produces electricity. It can electrocute a swimmer in a storm.", "Salt water is a poor conductor here. If lightning strikes the sea, the electricity stays in one spot near the swimmer."], "why": {"Sea contains salt water and it was the best conductor of electricity. A person can get electrocuted more easily.": "This is your answer from the paper. The conductor idea is right. Add the lightning: “if lightning strikes the sea, electricity passes through the sea water to the swimmer”.", "Salt water made the bulb brightest, so sea water produces electricity. It can electrocute a swimmer in a storm.": "Salt water does not produce electricity. It only lets electricity pass through. The electricity comes from the lightning.", "Salt water is a poor conductor here. If lightning strikes the sea, the electricity stays in one spot near the swimmer.": "The bulb was very bright with salt water, so it is a good conductor, not a poor one."}, "n": "40b", "topic": "Electrical systems", "bk": "B", "sec": "Electrical systems", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "Sea contains salt water and it was the best conductor of electricity. A person can get electrocuted more easily.", "mark": [1.5, 2], "cer": {"c": "A good conductor of electricity lets electric current pass through it easily.", "e": "The bulb was very bright when salt water was used.", "r": "If lightning strikes the sea, the current passes through the sea water to the swimmer, who can be electrocuted."}, "kw": ["salt water is the best (a good) conductor", "lightning strikes the sea", "electricity passes through the water to the swimmer"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q41a", "a": "It is energy stored in an object due to its height.", "wm": "Gravitational potential energy is stored energy. An object has it because of its height above the ground. The higher it is, the more it has.", "am": "", "s": "What is gravitational potential energy?", "t": "mcq", "o": ["It is the height of an object above the ground.", "It is a form of energy.", "It is the energy an object has as it moves down.", "It is energy stored in an object due to its height."], "why": {"It is the height of an object above the ground.": "Height is not energy. Height only affects how much gravitational potential energy an object has.", "It is a form of energy.": "This is your answer from the paper. It is true, but it fits every kind of energy. Add that it is stored, and that it is due to the object's height above the ground.", "It is the energy an object has as it moves down.": "The energy of a moving object is kinetic energy."}, "n": "41a", "topic": "Energy conversion", "bk": "B", "sec": "Energy conversion", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "It is a form of energy.", "mark": [0, 1], "cer": {"c": "Gravitational potential energy is a form of stored energy.", "e": "An object that is higher above the ground has more of it.", "r": "It is the energy stored in an object because of its height above the ground."}, "kw": ["stored energy or potential energy", "due to height above the ground"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q42b", "a": "With more strips, the car took longer. Strips increase friction, so cars slow down before the crossing.", "wm": "First use the results: the more raised strips, the longer the car took. Then explain with forces: the strips increase friction, which slows cars before the zebra crossing.", "am": "", "s": "Pamela prepared three ramps made of similar materials as shown below. Some raised strips made of a rough material are pasted on two of the ramps.\n[[a26sn-42a]]\nShe released a toy car from the top of each ramp. The time taken for the car to reach the bottom of the ramp was recorded in the table below.\n[[a26sn-42b]]\nThe road outside Pamela's house has similar raised strips as shown below.\n[[a26sn-42c]]\nUsing the experimental results, explain in terms of forces how the raised strips can help improve the safety for people crossing the road.", "t": "mcq", "o": ["More frictional force is acting between the strips and the tyres of the car, slowing down the car.", "With more strips, the car took longer. Strips increase friction, so cars slow down before the crossing.", "With more strips, the car took less time. Strips reduce friction, so cars can pass the crossing sooner.", "With more strips, the car took longer. Strips increase gravity, so cars slow down before the crossing."], "why": {"More frictional force is acting between the strips and the tyres of the car, slowing down the car.": "This is your answer from the paper. Your force explanation is right. Add the results, as the question asks: “with more raised strips, the car took longer to reach the bottom”.", "With more strips, the car took less time. Strips reduce friction, so cars can pass the crossing sooner.": "The times got longer, not shorter. The rough strips increase friction.", "With more strips, the car took longer. Strips increase gravity, so cars slow down before the crossing.": "Raised strips do not change the gravitational force on a car. They increase friction."}, "n": "42b", "topic": "Forces", "bk": "B", "sec": "Forces", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "More frictional force is acting between the strips and the tyres of the car, slowing down the car.", "mark": [1, 2], "cer": {"c": "Friction is a force that opposes motion. A rough surface gives more friction.", "e": "The car took 6 to 8 s with no strips, 9 to 10 s with a few strips and 13 to 15 s with many strips.", "r": "The strips increase friction, so cars slow down before the zebra crossing and people can cross more safely."}, "kw": ["more strips, longer time", "strips increase friction", "car slows down before the crossing"]}, {"w": "Ai Tong P6 Prelim 2026 Q1", "a": "X: flowering plant, Y: fungi", "wm": "Only a flowering plant produces pollen grains, so X is a flowering plant. It also makes its own food. Fungi do not produce pollen and cannot make their own food, so Y can be fungi.", "am": "", "s": "X and Y are organisms.\n• X produces pollen grains, but Y does not.\n• X makes its own food, but Y does not.\nWhat could X and Y be?", "t": "mcq", "o": ["X: fern, Y: fungi", "X: fungi, Y: flowering plant", "X: flowering plant, Y: fern", "X: flowering plant, Y: fungi"], "why": {"X: fern, Y: fungi": "A fern is a non-flowering plant. It reproduces by spores and does not produce pollen grains.", "X: fungi, Y: flowering plant": "Fungi do not produce pollen grains and cannot make food, so fungi cannot be X.", "X: flowering plant, Y: fern": "A fern is a plant, so it makes its own food. Y must be an organism that does not."}, "n": "1", "topic": "Living & non-living things", "bk": "A", "sec": "Living & non-living things", "src": "Ai Tong · P6 Prelim 2026", "st": "blank"}, {"w": "Ai Tong P6 Prelim 2026 Q3", "a": "B and D only", "wm": "There is very little wind, so the flowers are most likely pollinated by animals such as insects. B: large petals attract them, and rough pollen sticks to their bodies. D: a sticky stigma holds the pollen brought by the animal.", "am": "", "s": "A certain plant grows in a dense forest where very little wind reaches it. Which of the following sets of characteristics would most likely be found in the flowers of this plant?\nA  Petals are smaller, scentless and dull coloured.\nB  Petals are large, and pollen grains are heavy with a rough surface.\nC  Stigma is large with feathery branches for catching pollen grains.\nD  Stigma is sticky so that pollen grains that land on it cannot be easily shaken off.", "t": "mcq", "o": ["A and C only", "B and D only", "A, C and D only", "B, C and D only"], "why": {"A and C only": "A and C describe wind-pollinated flowers: small dull petals with no scent, and a large feathery stigma. This plant gets very little wind.", "A, C and D only": "D is correct, but A and C describe wind-pollinated flowers. B is missing.", "B, C and D only": "B and D are correct, but C is not. A large feathery stigma catches pollen blown by the wind."}, "n": "3", "topic": "Reproduction", "bk": "A", "sec": "Reproduction", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "A and C only", "fix": true}, {"w": "Ai Tong P6 Prelim 2026 Q6", "a": "Fruit becomes the biggest: A, plant wilts the fastest: D", "wm": "Cut at A: the food made by the leaves above A cannot leave that branch, so more food goes to the fruit. Cut at D: food from all the leaves cannot reach the roots. The roots die and cannot take in water, so the plant wilts.", "am": "", "s": "The diagram below shows a plant with a fruit.\n[[a26at-6]]\nPositions A, B, C and D are locations where the food-carrying tube can be removed from the plant by cutting away the outer ring of its stem.\nWhich of the following correctly shows where the food-carrying tubes have been removed from the plant, resulting in the observations made?", "t": "mcq", "o": ["Fruit becomes the biggest: A, plant wilts the fastest: B", "Fruit becomes the biggest: A, plant wilts the fastest: D", "Fruit becomes the biggest: D, plant wilts the fastest: B", "Fruit becomes the biggest: D, plant wilts the fastest: C"], "why": {"Fruit becomes the biggest: A, plant wilts the fastest: B": "A is right for the fruit. But a cut at B still lets food from the leaves below B, on the side branch at C, reach the roots. A cut at D stops all the food.", "Fruit becomes the biggest: D, plant wilts the fastest: B": "A cut at D does not trap the food near the fruit. A cut at B also does not stop all the food from reaching the roots.", "Fruit becomes the biggest: D, plant wilts the fastest: C": "A cut at D does not trap the food near the fruit. A cut at C only affects the small side branch, so the roots still get food."}, "n": "6", "topic": "Plant transport", "bk": "A", "sec": "Plant transport", "src": "Ai Tong · P6 Prelim 2026", "st": "blank"}, {"w": "Ai Tong P6 Prelim 2026 Q17", "a": "A: 40 °C, B: 5 °C, C: 25 °C", "wm": "A colder dish makes water vapour lose heat and condense faster, so the first droplet falls sooner. B took the shortest time (35 s), so it was the coldest: 5 °C. C took 60 s: 25 °C. A took the longest (100 s), so it was the warmest: 40 °C.", "am": "", "s": "Eugene set up an experiment as shown below. 200 ml of water at different temperatures was poured into identical round dishes placed over the beakers. He observed water droplets forming at the bottom of the dishes. He recorded the time taken for the first water droplet to fall from each dish.\n[[a26at-17a]]\nThe table below shows the results of his experiment.\n[[a26at-17b]]\nWhich one of the following most likely shows the temperature of the water in the round dish in set-ups A, B and C at the start of the experiment?", "t": "mcq", "o": ["A: 40 °C, B: 20 °C, C: 5 °C", "A: 20 °C, B: 5 °C, C: 40 °C", "A: 5 °C, B: 25 °C, C: 40 °C", "A: 40 °C, B: 5 °C, C: 25 °C"], "why": {"A: 40 °C, B: 20 °C, C: 5 °C": "This makes C the coldest. But B was the fastest, so B must have the coldest water.", "A: 20 °C, B: 5 °C, C: 40 °C": "This makes C the warmest. But A took the longest time, so A must have the warmest water.", "A: 5 °C, B: 25 °C, C: 40 °C": "This makes A the coldest. But A took the longest time, so its water was the warmest."}, "n": "17", "topic": "Water", "bk": "A", "sec": "Water", "src": "Ai Tong · P6 Prelim 2026", "st": "changed", "his": "A: 20 °C, B: 5 °C, C: 40 °C"}, {"w": "Ai Tong P6 Prelim 2026 Q22", "a": "Arrangement (4)", "wm": "The bulb lights up only when the two clips are joined by wires. K and G light up, and G and J light up, so K, G and J are all joined. F is not joined to J or K. Only arrangement (4) shows this.", "am": "", "s": "Maia was given a circuit card as shown below. She did not know how the copper wires were connected inside the card and had to use a circuit tester to find out.\n[[a26at-22a]]\nShe recorded her results in the table below.\n[[a26at-22b]]\nBased on her results, which one of the following is the correct arrangement of wires in the circuit card?\n[[a26at-22c]]", "t": "mcq", "o": ["Arrangement (1)", "Arrangement (2)", "Arrangement (3)", "Arrangement (4)"], "why": {"Arrangement (1)": "K has no wire, so K and G would not light up the bulb.", "Arrangement (2)": "G has no wire, so K and G would not light up the bulb. J and F are joined, so they would light it up, but the result was No.", "Arrangement (3)": "J has no wire, so G and J would not light up the bulb."}, "n": "22", "topic": "Electrical systems", "bk": "A", "sec": "Electrical systems", "src": "Ai Tong · P6 Prelim 2026", "st": "blank", "fix": true}, {"w": "Ai Tong P6 Prelim 2026 Q23", "a": "Friction on A: → (right), magnetic force on B: → (right)", "wm": "Like poles repel. A is pushed to the left, away from B. Friction acts against the movement, so friction on A is to the right. B is pushed away from A, so the magnetic force on B is to the right.", "am": "", "s": "Two magnets A and B were placed close together with their south poles as shown.\n[[a26at-23]]\nWhen A is released, it moved along the surface of the floor. Which of the following shows the direction of the frictional force acting on A and the direction of magnetic force acting on B?", "t": "mcq", "o": ["Friction on A: → (right), magnetic force on B: → (right)", "Friction on A: → (right), magnetic force on B: ← (left)", "Friction on A: ← (left), magnetic force on B: → (right)", "Friction on A: ← (left), magnetic force on B: ← (left)"], "why": {"Friction on A: → (right), magnetic force on B: ← (left)": "Friction on A is right. But two south poles repel, so B is pushed away from A, to the right, not pulled to the left.", "Friction on A: ← (left), magnetic force on B: → (right)": "A moves to the left, and friction acts in the opposite direction, so it cannot point to the left.", "Friction on A: ← (left), magnetic force on B: ← (left)": "Both arrows are the wrong way round. Friction on A is to the right, and B is pushed to the right."}, "n": "23", "topic": "Forces", "bk": "A", "sec": "Forces", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "Friction on A: → (right), magnetic force on B: ← (left)"}, {"w": "Ai Tong P6 Prelim 2026 Q24", "a": "A and D only", "wm": "Each spring has the same length in both set-ups, even when the loads are swapped, so the loads have the same mass (A). Y holds 2 loads and Z holds 1 load, so Y is stretched more and exerts more elastic spring force (D).", "am": "", "s": "Tom hung three identical springs, X, Y and Z from a ceiling. Each spring was attached to loads of different shapes and sizes. The diagram below shows the new length of each spring.\n[[a26at-24]]\nBased on the information given, which statements about the set-ups are correct?\nA  The loads are all of the same mass.\nB  Spring X is more elastic than spring Z.\nC  Least elastic spring force acted on spring X.\nD  Spring Y exerts more elastic spring force than spring Z.", "t": "mcq", "o": ["A and D only", "B and C only", "A, B and D only", "B, C and D only"], "why": {"B and C only": "B is wrong because the springs are identical. C is wrong because X holds all 3 loads, so it has the most elastic spring force.", "A, B and D only": "A and D are correct, but B is not. The springs are identical. X is longer only because it holds more loads.", "B, C and D only": "B and C are wrong. The springs are identical, and X holds the most loads."}, "n": "24", "topic": "Forces", "bk": "A", "sec": "Forces", "src": "Ai Tong · P6 Prelim 2026", "st": "unsure", "his": "A and D only", "fix": true}, {"w": "Ai Tong P6 Prelim 2026 Q26", "a": "Positions (2)", "wm": "A shadow from a street lamp is shortest when you are nearest to the lamp. It gets longer as you walk away. The shadow from X is shortest at A, so X is at A. The shadow from Y is shortest at D, so Y is at D.", "am": "", "s": "Two street lamps, X and Y, were placed at different positions along a straight road. Chloe noticed two shadows of herself as she walked from points A to E. The graph below shows the length of her shadows cast by the two different lamps.\n[[a26at-26a]]\nWhich of the following correctly shows the positions of lamps X and Y?\n[[a26at-26b]]", "t": "mcq", "o": ["Positions (1)", "Positions (2)", "Positions (3)", "Positions (4)"], "why": {"Positions (1)": "Y at C would make Y's shadow shortest at C. The graph shows it is shortest at D.", "Positions (3)": "X at E would make X's shadow shortest at E. The graph shows it is shortest at A.", "Positions (4)": "X and Y are swapped. The shadow from X is shortest at A, so X must be at A, and Y at D."}, "n": "26", "topic": "Light", "bk": "A", "sec": "Light", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "Positions (4)", "fix": true}, {"w": "Ai Tong P6 Prelim 2026 Q28", "a": "Kinetic energy: increase, potential energy: increase", "wm": "The car is speeding up, so its kinetic energy increases. It is going higher up the ramp, so its gravitational potential energy increases too. The magnet pulls the car and makes both possible.", "am": "", "s": "A metal toy car was speeding up a ramp from A due to the attractive force of a magnet.\n[[a26at-28]]\nWhich of the following shows the change in kinetic energy and gravitational potential energy of the toy car as it moved from A to B?", "t": "mcq", "o": ["Kinetic energy: decrease, potential energy: decrease", "Kinetic energy: decrease, potential energy: increase", "Kinetic energy: increase, potential energy: decrease", "Kinetic energy: increase, potential energy: increase"], "why": {"Kinetic energy: decrease, potential energy: decrease": "The car moves faster and goes higher, so neither energy decreases.", "Kinetic energy: decrease, potential energy: increase": "Potential energy does increase. But the question says the car was speeding up, so its kinetic energy increases too.", "Kinetic energy: increase, potential energy: decrease": "Kinetic energy does increase. But the car goes higher, so its potential energy increases."}, "n": "28", "topic": "Energy conversion", "bk": "A", "sec": "Energy conversion", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "Kinetic energy: decrease, potential energy: increase"}, {"w": "Ai Tong P6 Prelim 2026 Q34a", "a": "As the surface area of the paper increases, the time taken for the paper to reach the ground increases.", "wm": "P has the largest surface area and took the longest time (12 s). R has the smallest surface area and took the shortest time (5 s). So a bigger surface area means a longer time to fall.", "am": "", "s": "Zelda conducted an experiment using three identical pieces of paper, P, Q and R. Paper P was not folded while papers Q and R were folded as shown.\n[[a26at-34a]]\nZelda dropped each piece of paper from the same height and measured the time taken for the piece of paper to reach the ground.\nThe table below shows his results.\n[[a26at-34b]]\nWhat is the relationship between the surface area of the paper and the time taken for the paper to reach the ground?", "t": "mcq", "o": ["As the surface area of the paper decreases, the time taken for the paper to reach the ground increases.", "As the surface area of the paper increases, the time taken for the paper to reach the ground increases.", "As the number of folds in the paper increases, the time taken for the paper to reach the ground increases.", "The surface area of the paper does not affect the time taken for the paper to reach the ground."], "why": {"As the surface area of the paper decreases, the time taken for the paper to reach the ground increases.": "This is your answer from the paper. The sentence pattern is good, but the direction is the wrong way round. Write: “As the surface area of the paper increases, the time taken to reach the ground increases.”", "As the number of folds in the paper increases, the time taken for the paper to reach the ground increases.": "This is wrong. More folds gave a shorter time: R had the most folds and took only 5 s. The question also asks about surface area.", "The surface area of the paper does not affect the time taken for the paper to reach the ground.": "The table shows that the times are different: 12 s, 9 s and 5 s."}, "n": "34a", "topic": "Forces", "bk": "B", "sec": "Forces", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "As the surface area of the paper decreases, the time taken for the paper to reach the ground increases.", "mark": [0, 1], "cer": {"c": "A bigger surface area meets more air resistance (friction with air), so an object falls more slowly.", "e": "P, the largest, took 12 s. Q took 9 s. R, the smallest, took 5 s.", "r": "As the surface area of the paper increases, the time taken to reach the ground increases."}, "kw": ["surface area increases", "time taken increases (or: smaller area, less time)"]}, {"w": "Ai Tong P6 Prelim 2026 Q35a", "a": "Two or more different populations of organisms living together in a particular habitat.", "wm": "A community is made of different populations. It includes all living things, such as plants, animals and fungi, that live together in one habitat.", "am": "", "s": "State what a community is.", "t": "mcq", "o": ["A group of organisms of the same kind living together and reproducing in a particular habitat.", "A place where different organisms live and can get food, water and shelter from their surroundings.", "A group of different types of animals living together.", "Two or more different populations of organisms living together in a particular habitat."], "why": {"A group of organisms of the same kind living together and reproducing in a particular habitat.": "This is a population: organisms of one kind only. A community has two or more populations.", "A place where different organisms live and can get food, water and shelter from their surroundings.": "This is a habitat: the place. A community is the living things in that place.", "A group of different types of animals living together.": "This is your answer from the paper. A community is not only animals. Write “two or more different populations of organisms” and add “in a particular habitat”."}, "n": "35a", "topic": "Environment", "bk": "B", "sec": "Environment", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "A group of different types of animals living together.", "mark": [0, 1], "cer": {"c": "A population is a group of the same kind of organism. A community is made of different populations.", "e": "The question asks what a community is, so name the populations and the place.", "r": "It is two or more different populations of organisms living together in a particular habitat."}, "kw": ["two or more different populations", "organisms (not only animals)", "living together in a habitat"]}, {"w": "Ai Tong P6 Prelim 2026 Q36a", "a": "Air can only enter the tin slowly through the small opening to take the place of the milk and push it out, so the milk flows out slowly.", "wm": "Air takes up space. For milk to leave the tin, air must get in to take its place. The opening is small, so air gets in slowly, and the milk can only come out slowly.", "am": "", "s": "Kaili wanted to add milk to her coffee as shown below. She noticed that the milk flowed out of the tin slowly.\n[[a26at-36]]\nExplain why the milk flowed out slowly.", "t": "mcq", "o": ["Milk is a liquid with no definite shape, so it takes time to change its shape and can only pass through a small opening slowly.", "Air can only enter the tin slowly through the small opening to take the place of the milk and push it out, so the milk flows out slowly.", "The air outside enters tin slowly which blocks the milk from flowing out quickly.", "Air inside the tin takes up space and pushes the milk back into the tin, so only a little milk can flow out at a time."], "why": {"Milk is a liquid with no definite shape, so it takes time to change its shape and can only pass through a small opening slowly.": "Having no definite shape lets a liquid change shape easily. It does not explain the slow flow. The answer must talk about air.", "The air outside enters tin slowly which blocks the milk from flowing out quickly.": "This is your answer from the paper. You are right that air enters slowly. But the air does not block the milk. It helps: write that the air takes the place of the milk and pushes it out.", "Air inside the tin takes up space and pushes the milk back into the tin, so only a little milk can flow out at a time.": "Air in the tin does not push the milk back. More air is needed in the tin for the milk to come out."}, "n": "36a", "topic": "Matter", "bk": "B", "sec": "Matter", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "The air outside enters tin slowly which blocks the milk from flowing out quickly.", "mark": [0.5, 1], "cer": {"c": "Air takes up space.", "e": "The tin has only a small opening, so air can only get in slowly.", "r": "The air enters slowly to take the place of the milk and push it out, so the milk flows out slowly."}, "kw": ["air enters the tin slowly", "air takes the place of the milk, or pushes the milk out"]}, {"w": "Ai Tong P6 Prelim 2026 Q37a", "a": "Decrease. The plants block sunlight from reaching the roof of the bus, so less heat is transferred into the bus.", "wm": "Say what happens, then why. The plants shade the roof from the Sun. The roof gains less heat, so less heat passes into the bus and it is cooler inside.", "am": "", "s": "Mr Samad and his team conducted an experiment to find out how growing plants on a bus would affect the temperature inside the bus. He fixed some containers of plants on top of a bus as shown below.\n[[a26at-37]]\nExplain how growing plants on a bus would affect the temperature inside the bus.", "t": "mcq", "o": ["Decrease. The plants block sunlight from reaching the roof of the bus, so less heat is transferred into the bus.", "Decrease. The plants block heat from being conducted into the bus.", "Increase. The plants trap the heat from the Sun on the roof of the bus, so more heat is transferred into the bus.", "Decrease. The plants take in the heat from inside the bus to make food, so less heat stays in the bus."], "why": {"Decrease. The plants block heat from being conducted into the bus.": "This is your answer from the paper. “Decrease” is right. Add: “The plants block sunlight from reaching the roof, so less heat is transferred into the bus.”", "Increase. The plants trap the heat from the Sun on the roof of the bus, so more heat is transferred into the bus.": "The plants shade the roof, so the bus gains less heat, not more.", "Decrease. The plants take in the heat from inside the bus to make food, so less heat stays in the bus.": "Plants make food using light energy. They do not take heat from inside the bus to make food."}, "n": "37a", "topic": "Heat", "bk": "B", "sec": "Heat", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "Decrease. The plants block heat from being conducted into the bus.", "mark": [1, 2], "cer": {"c": "An object heats up less when sunlight is blocked from it, and less heat is transferred to the inside.", "e": "The plants cover the top of the bus.", "r": "The plants block sunlight from the roof, so less heat is transferred into the bus and the temperature decreases."}, "kw": ["temperature decreases", "plants block sunlight from the roof", "less heat is transferred into the bus"]}, {"w": "Ai Tong P6 Prelim 2026 Q37c", "a": "The stems can bend without breaking when the wind pushes against them as the bus moves.", "wm": "A moving bus makes a strong wind on its roof. A flexible stem bends with the force of the wind and does not break.", "am": "", "s": "Mr Samad and his team conducted an experiment to find out how growing plants on a bus would affect the temperature inside the bus. He fixed some containers of plants on top of a bus as shown below.\n[[a26at-37]]\nThe plants used in the experiment had flexible stems.\nHow does this characteristic help the plants survive better on a moving bus?", "t": "mcq", "o": ["The stems can bend towards the Sun while the bus is moving, so the plants can get more light.", "The stems can hold the soil tightly while the bus is moving, so the plants will not be blown away.", "The stems can bend without breaking when the wind pushes against them as the bus moves.", "The stems will be able to bend easily while the bus is moving."], "why": {"The stems can bend towards the Sun while the bus is moving, so the plants can get more light.": "Flexible means able to bend without breaking. The question is about a moving bus, where the problem is the wind, not light.", "The stems can hold the soil tightly while the bus is moving, so the plants will not be blown away.": "It is the roots that hold the soil, not the stems.", "The stems will be able to bend easily while the bus is moving.": "This is your answer from the paper. Add why bending helps: the stems do not break when the wind pushes them."}, "n": "37c", "topic": "Environment", "bk": "B", "sec": "Environment", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "The stems will be able to bend easily while the bus is moving.", "mark": [0.5, 1], "cer": {"c": "A flexible part can bend without breaking.", "e": "A moving bus makes a strong wind push on the plants.", "r": "The stems bend without breaking, so the plants survive."}, "kw": ["bend without breaking", "force of the wind when the bus moves"]}, {"w": "Ai Tong P6 Prelim 2026 Q38a", "a": "D has more mass, so it has more potential energy. This is converted to more kinetic energy as it falls, and more kinetic energy goes to the sand.", "wm": "Start with the cause: D has more mass than A. So D has more potential energy at the start. It changes to more kinetic energy as D falls, and more kinetic energy is passed to the sand.", "am": "", "s": "Sam has objects A and D, which are the same size and shape but are made of different materials. He dropped objects A and D onto a sand pit and recorded the depths of the dents formed in the sand.\n[[a26at-38a]]\n[[a26at-38b]]\nSam observed that a greater dent was created when object D was dropped. Explain his observation using energy conversion.", "t": "mcq", "o": ["It had more gravitational potential energy, so more energy was converted to kinetic energy and converted to kinetic energy of the sand.", "D has more mass, so it has more kinetic energy before it is dropped. This is converted to more potential energy as it falls, which goes to the sand.", "D has more mass, so there is a greater gravitational force on it. It pushes down on the sand with a greater force, so the dent is deeper.", "D has more mass, so it has more potential energy. This is converted to more kinetic energy as it falls, and more kinetic energy goes to the sand."], "why": {"It had more gravitational potential energy, so more energy was converted to kinetic energy and converted to kinetic energy of the sand.": "This is your answer from the paper. Your energy chain is good. Add the cause at the start: “Object D has more mass than A.”", "D has more mass, so it has more kinetic energy before it is dropped. This is converted to more potential energy as it falls, which goes to the sand.": "The energy change is the wrong way round. Before it is dropped, D is not moving. It has potential energy, which changes to kinetic energy.", "D has more mass, so there is a greater gravitational force on it. It pushes down on the sand with a greater force, so the dent is deeper.": "This may sound right, but it does not use energy conversion, which the question asks for."}, "n": "38a", "topic": "Energy conversion", "bk": "B", "sec": "Energy conversion", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "It had more gravitational potential energy, so more energy was converted to kinetic energy and converted to kinetic energy of the sand.", "mark": [1.5, 2], "cer": {"c": "An object with more mass at the same height has more potential energy. This changes to kinetic energy as it falls.", "e": "D is 4 kg and A is 1 kg. D made a 3.1 cm dent and A made a 2.3 cm dent.", "r": "D has more potential energy, converted to more kinetic energy, so more kinetic energy goes to the sand and the dent is deeper."}, "kw": ["D has more mass", "more potential energy converted to more kinetic energy", "more kinetic energy transferred to the sand"]}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q8", "a": "B and C", "wm": "E is under the water and needs light to make food. B floats on the water and the leaves of C lie on the water. When there are more of them, they cover the surface and block light from E.", "am": "", "s": "The diagram shows the cross section of a pond.\n[[a26aj-8]]\nThe population of plant E decreased due to an increase in the population of other plants.\nWhich plants most likely caused the decrease in the population of plant E?", "t": "mcq", "o": ["A only", "A and D", "B and C", "B, C and D"], "why": {"A only": "A grows tall and narrow from the side of the pond. It does not cover much of the water surface.", "A and D": "D grows on land, and A is narrow. Neither covers the water surface.", "B, C and D": "B and C block light, but D grows on land and cannot block light from E."}, "n": "8", "topic": "Environment", "bk": "A", "sec": "Environment", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "changed", "his": "A only", "fix": true}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q9", "a": "Bird X: To walk on soft ground, Bird Y: To catch and hold prey", "wm": "X has wide, flat feet. They spread its weight over a larger area, so it does not sink into soft ground. Y has powerful feet with sharp, curved claws to catch and hold prey.", "am": "", "s": "Zaiyn observed two birds, X and Y, in the park and recorded the characteristics of their feet, as shown in the diagram.\n[[a26aj-9]]\nWhich of the following correctly describes the purpose of the adaptations of the feet of birds X and Y?", "t": "mcq", "o": ["Bird X: To perch on branches, Bird Y: To swim in water", "Bird X: To swim in water, Bird Y: To perch on branches", "Bird X: To walk on soft ground, Bird Y: To catch and hold prey", "Bird X: To catch and hold prey, Bird Y: To walk on soft ground"], "why": {"Bird X: To perch on branches, Bird Y: To swim in water": "X has flat feet that are not made for gripping branches. Y has no webbed feet for swimming.", "Bird X: To swim in water, Bird Y: To perch on branches": "X has no webbed feet, so its feet are not for swimming. Y's sharp, curved claws and powerful feet are best for catching prey.", "Bird X: To catch and hold prey, Bird Y: To walk on soft ground": "This is the wrong way round. The sharp, curved claws for catching prey belong to Y."}, "n": "9", "topic": "Environment", "bk": "A", "sec": "Environment", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "Bird X: To swim in water, Bird Y: To perch on branches"}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q16", "a": "B, A, C", "wm": "Count the batteries and see if X shares its path. B: X is in series with another bulb, with 2 batteries. A: X has its own path, with 2 batteries. C: X has its own path, with 3 batteries. So B is least bright and C is brightest.", "am": "", "s": "Circuits A, B and C have identical batteries and bulbs in working condition.\n[[a26aj-16]]\nArrange circuits A, B and C, based on the brightness of bulb X in each circuit, from the least bright to the brightest.", "t": "mcq", "o": ["B, C, A", "B, A, C", "C, A, B", "C, B, A"], "why": {"B, C, A": "C has 3 batteries and X has its own path, so C is brighter than A.", "C, A, B": "This is nearly the wrong way round. C has the most batteries, so it is the brightest. B is the least bright.", "C, B, A": "C has the most batteries, so it is the brightest, not the least bright."}, "n": "16", "topic": "Electrical systems", "bk": "A", "sec": "Electrical systems", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "C, A, B"}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q31a", "a": "Respiration is the process where energy is released from food.", "wm": "Respiration is how living things get energy: energy is released from food. It usually uses oxygen and gives out carbon dioxide and water.", "am": "", "s": "What is respiration?", "t": "mcq", "o": ["Respiration is the process where food and water is taken in to release energy.", "Respiration is the process where air is taken in and given out by the lungs.", "Respiration is the process where energy is released from food.", "Respiration is the process where food is broken down into simpler substances."], "why": {"Respiration is the process where food and water is taken in to release energy.": "This is your answer from the paper. “Release energy” is right. But taking in food and water is not respiration. Write: energy is released from food.", "Respiration is the process where air is taken in and given out by the lungs.": "That is breathing. Respiration releases energy from food.", "Respiration is the process where food is broken down into simpler substances.": "That is digestion."}, "n": "31a", "topic": "Human systems", "bk": "B", "sec": "Human systems", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "The process where food and water is taken in to release energy.", "mark": [0.5, 1], "cer": {"c": "Living things need energy to stay alive.", "e": "The energy is stored in food.", "r": "Respiration is the process in which energy is released from food."}, "kw": ["energy is released", "from food"]}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q31c", "a": "His muscles respire faster to release more energy. More blood brings more oxygen and food to them and removes more carbon dioxide.", "wm": "Say that the muscles respire faster to release more energy. Then say what the blood does: it brings more oxygen and food, and removes more carbon dioxide.", "am": "", "s": "The table shows the amount of blood transported per minute to Jayden’s muscular system when he was resting and jogging.\n[[a26aj-31]]\nBased on the table, explain why the amount of blood transported per minute to the muscular system increases when Jayden was jogging than when resting.", "t": "mcq", "o": ["His muscles respire faster to release more energy. More blood brings more oxygen and food to them and removes more carbon dioxide.", "His muscles need more energy when jogging, more blood with oxygen and food, faster for them to release energy and carbon dioxide away.", "His muscles make more blood when jogging to get more energy. The blood brings more carbon dioxide to them and removes more oxygen.", "His heart beats faster when jogging, so the blood flows faster. The faster blood makes the energy that his muscles need to move."], "why": {"His muscles need more energy when jogging, more blood with oxygen and food, faster for them to release energy and carbon dioxide away.": "This is like your answer from the paper. Add “the muscles respire faster”, and finish the last part: the blood carries the carbon dioxide away from the muscles.", "His muscles make more blood when jogging to get more energy. The blood brings more carbon dioxide to them and removes more oxygen.": "Muscles do not make blood. Blood brings oxygen and removes carbon dioxide, not the other way round.", "His heart beats faster when jogging, so the blood flows faster. The faster blood makes the energy that his muscles need to move.": "Blood does not make energy. Energy is released from food during respiration."}, "n": "31c", "topic": "Human systems", "bk": "B", "sec": "Human systems", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "When jogging, his muscular system needs more energy, more blood containing oxygen and digested food, faster it to release energy and carbon dioxide away.", "mark": [1.5, 2], "cer": {"c": "Respiration releases energy from food using oxygen, and produces carbon dioxide.", "e": "Blood to the muscles rises from 750 units when resting to 12 500 units when jogging.", "r": "The muscles respire faster, so more blood is needed to bring oxygen and food and to remove carbon dioxide."}, "kw": ["muscles respire faster", "release more energy", "more oxygen and food supplied", "more carbon dioxide removed"]}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q32d", "a": "The underside has more stomata. Coating it blocks more stomata, so less carbon dioxide is taken in and there is less photosynthesis.", "wm": "B made fewer bubbles than A (6 and 15). So the underside has more tiny openings (stomata). With more of them blocked, less carbon dioxide gets in, the leaf photosynthesises less and makes less oxygen.", "am": "", "s": "Joseph wanted to find out how coating different part of leaves with oil affect the number of bubbles produced per minute.\n[[a26aj-32a]]\nHe then placed each leaf in a beaker of water under a lamp in a dark room. Joseph observed and counted the number of bubbles produced by each leaf every minute for five minutes. He recorded his results in the table as shown.\n[[a26aj-32b]]\nThe bubbles contain oxygen produced during photosynthesis.\nBased on the results, what can you conclude about the difference in the number of bubbles produced by leaves A and B? Explain your answer.", "t": "mcq", "o": ["The underside has more stomata. Coating it blocks more stomata, so less oxygen is taken in and the leaf respires less.", "The top side has more stomata. Coating it blocks more stomata, so more carbon dioxide is taken in for photosynthesis.", "The underside has less stomata. Coating it blocks less stomata, so less light reaches the leaf for photosynthesis.", "The underside has more stomata. Coating it blocks more stomata, so less carbon dioxide is taken in and there is less photosynthesis."], "why": {"The underside has more stomata. Coating it blocks more stomata, so less oxygen is taken in and the leaf respires less.": "The bubbles come from photosynthesis, not respiration. Photosynthesis needs carbon dioxide.", "The top side has more stomata. Coating it blocks more stomata, so more carbon dioxide is taken in for photosynthesis.": "B made fewer bubbles, so the underside has more stomata, not the top. Blocking stomata cannot let more gas in.", "The underside has less stomata. Coating it blocks less stomata, so less light reaches the leaf for photosynthesis.": "A blocked side with fewer stomata would give more bubbles, not fewer. The oil affects gas exchange here."}, "n": "32d", "topic": "Photosynthesis", "bk": "B", "sec": "Photosynthesis", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "There are less stomata on the top side of the leaf. Coating the top side of A blocked less stomata so gaseous exchange took place faster and produced more O2.", "mark": [1.5, 2], "cer": {"c": "Carbon dioxide enters a leaf through the stomata and is needed for photosynthesis.", "e": "B (underside coated) made 6 bubbles per minute, but A (top coated) made 15.", "r": "The underside has more stomata. Coating it lets in less carbon dioxide, so there is less photosynthesis."}, "kw": ["underside has more stomata", "less carbon dioxide taken in", "less photosynthesis"]}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q33a", "a": "(i) A, G (ii) B, C, D", "wm": "A and G have only arrows going out, so they are producers. B, C and D each have arrows going in (they eat) and going out (they are eaten), so they are both prey and predator.", "am": "", "s": "The diagram shows a food web in a field community.\n[[a26aj-33]]\nIdentify the following organisms:\n(i) Food producer(s)\n(ii) Both prey and predator", "t": "mcq", "o": ["(i) A, G (ii) C, D", "(i) A, G (ii) B, C, D", "(i) A only (ii) B, C, D", "(i) A, G (ii) C, D, E"], "why": {"(i) A, G (ii) C, D": "This is your answer from the paper. You left out B. B eats G and A, and C eats B, so add B to (ii).", "(i) A only (ii) B, C, D": "G is a producer too. It has only arrows going out.", "(i) A, G (ii) C, D, E": "E is a predator only, as nothing eats it. B is missing."}, "n": "33a", "topic": "Environment", "bk": "B", "sec": "Environment", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "(i) A, G (ii) C, D", "mark": [0.5, 1], "cer": {"c": "Arrows in a food web point from the food to the eater.", "e": "A and G have no arrows going in. B, C and D have arrows both in and out.", "r": "A and G are producers. B, C and D are both prey and predator."}, "kw": ["(i) A and G", "(ii) B, C and D"]}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q39b", "a": "It makes sure that every box slides the same distance down the ramp, so distance does not affect the time.", "wm": "Name the variable that the same starting point keeps the same: the distance that the box slides.", "am": "", "s": "Amy prepared the experiment to find out how the different types of materials of a box affects the time taken for it to slide down a ramp. She used boxes with the same mass.\n[[a26aj-39]]\nAmy released the box for each try from the same starting point. Suggest how having the same starting point allowed for a fair test.", "t": "mcq", "o": ["It makes sure that the difference in time taken to slide down the ramp is only due to the material of the box.", "It makes sure that every box has the same mass, so the same gravitational force acts on each box.", "It makes sure that Amy can repeat each try, so the time taken for each box to slide down is reliable.", "It makes sure that every box slides the same distance down the ramp, so distance does not affect the time."], "why": {"It makes sure that the difference in time taken to slide down the ramp is only due to the material of the box.": "This is your answer from the paper. It could fit any fair test. Add: every box travels the same distance down the ramp.", "It makes sure that every box has the same mass, so the same gravitational force acts on each box.": "The starting point does not change the mass of a box.", "It makes sure that Amy can repeat each try, so the time taken for each box to slide down is reliable.": "Repeating makes results reliable. The question asks about a fair test."}, "n": "39b", "topic": "Forces", "bk": "B", "sec": "Forces", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "It makes sure that the difference in time taken to slide down the ramp is only due to the material of the box.", "mark": [0, 1], "cer": {"c": "In a fair test, only the variable being tested is changed.", "e": "Each box is released from the same starting point.", "r": "Every box travels the same distance, so only the material affects the time."}, "kw": ["same distance travelled down the ramp"]}, {"w": "Tao Nan P6 Prelim 2026 Q8", "a": "X and Y", "wm": "The wind blows from right to left, so gases from a factory are carried to its left. Plant A grows to the left of X and of Y, so the air there is clean. X and Y do not give out polluted gases.", "am": "", "s": "Plant A only grows in places with clean air. The diagram shows plant A growing near four factories, W, X, Y and Z, some of which give out polluted gases.\n[[a26tn-8]]\nWhich two factories do not give out polluted gases?", "t": "mcq", "o": ["X and Y", "W and X", "W and Z", "Y and Z"], "why": {"W and X": "No plant A grows to the left of W, downwind of it. So W gives out polluted gases.", "W and Z": "These are the two factories that DO pollute. No plant A grows downwind (to the left) of W or Z.", "Y and Z": "No plant A grows to the left of Z, downwind of it. So Z gives out polluted gases."}, "n": "8", "topic": "Environment", "bk": "A", "sec": "Environment", "src": "Tao Nan · P6 Prelim 2026", "st": "wrong", "his": "W and Z", "fix": true}, {"w": "Tao Nan P6 Prelim 2026 Q14", "a": "Adaptation: hairy leaves and stems. Purpose: To trap air to reduce heat loss to the colder environment.", "wm": "The hairs trap a layer of air. Air is a poor conductor of heat, so the plant loses heat more slowly to the cold surroundings.", "am": "", "s": "Plant H has bell-shaped flowers with inner reflective petals, and hairy leaves and stems that trap air.\n[[a26tn-14]]\nWhich of the following best explains the adaptation of Plant H to survive in a cold environment?", "t": "mcq", "o": ["Adaptation: bell-shaped flower. Purpose: To collect water for the plant to photosynthesise.", "Adaptation: bell-shaped flower with inner reflective petals. Purpose: To reflect light into the surroundings to keep cool.", "Adaptation: hairy leaves and stems. Purpose: To prevent the plant from being eaten by predators.", "Adaptation: hairy leaves and stems. Purpose: To trap air to reduce heat loss to the colder environment."], "why": {"Adaptation: bell-shaped flower. Purpose: To collect water for the plant to photosynthesise.": "Collecting water does not help the plant to keep warm. Plants take in water through their roots.", "Adaptation: bell-shaped flower with inner reflective petals. Purpose: To reflect light into the surroundings to keep cool.": "In a cold place the plant needs to keep warm, not keep cool.", "Adaptation: hairy leaves and stems. Purpose: To prevent the plant from being eaten by predators.": "This may stop some animals from eating it, but it does not explain how the plant survives the cold."}, "n": "14", "topic": "Environment", "bk": "A", "sec": "Environment", "src": "Tao Nan · P6 Prelim 2026", "st": "changed"}, {"w": "Tao Nan P6 Prelim 2026 Q21", "a": "Set-up (4)", "wm": "Set-up (4) has two burners and a wider container of sea water, so the water gains heat faster and evaporates faster. It also has a metal plate. Metal is a good conductor of heat, so the plate stays cooler and water vapour condenses on it faster.", "am": "", "s": "Ahmad boiled sea water to collect fresh water as shown in the diagram below.\n[[a26tn-21a]]\nWhich set-up would allow Ahmad to collect the most fresh water in the shortest duration?\n[[a26tn-21b]]", "t": "mcq", "o": ["Set-up (1)", "Set-up (2)", "Set-up (3)", "Set-up (4)"], "why": {"Set-up (1)": "It has only one burner, a narrower container and a glass plate. Evaporation and condensation are both slower.", "Set-up (2)": "It has a metal plate and a wide container, but only one burner. The water evaporates more slowly than in (4).", "Set-up (3)": "It has two burners, but the container is narrower and the plate is glass, a poorer conductor of heat than metal."}, "n": "21", "topic": "Water", "bk": "A", "sec": "Water", "src": "Tao Nan · P6 Prelim 2026", "st": "changed", "fix": true}, {"w": "Tao Nan P6 Prelim 2026 Q30", "a": "Graph (2)", "wm": "Oil reduces friction, so less energy is changed to heat. More of it becomes kinetic energy. X is at the same height as before, so the potential energy is still E. Only graph (2) shows more kinetic, the same potential and less heat.", "am": "", "s": "A block slid down a slope after it had been released from the top as shown in Diagram 1. The graph shows the amount of the different types of energy of the block at point X.\n[[a26tn-30a]]\nThe slope was covered with oil and the experiment was repeated. Which graph correctly shows the amount of the different types of energy at X?\n[[a26tn-30b]]", "t": "mcq", "o": ["Graph (1)", "Graph (2)", "Graph (3)", "Graph (4)"], "why": {"Graph (1)": "The potential energy is less than E here. X is at the same height, so the potential energy cannot change.", "Graph (3)": "The potential energy is more than E, and there is no heat. Oil reduces friction but does not remove it completely, and the height of X is the same.", "Graph (4)": "The kinetic energy is less than before. With less friction, the block should have more kinetic energy at X."}, "n": "30", "topic": "Energy conversion", "bk": "A", "sec": "Energy conversion", "src": "Tao Nan · P6 Prelim 2026", "st": "blank", "fix": true}, {"w": "Tao Nan P6 Prelim 2026 Q32b", "a": "So that the mass of the fruit is kept the same, and the distance is affected only by the length of the wing-like structure.", "wm": "A fair test changes only one thing: the length of the wing-like structure. Using the same fruit keeps other things, such as its mass, the same.", "am": "", "s": "Study fruit A below.\n[[a26tn-32]]\nPat uses only fruit A to investigate how the length of the wing-like structure of the fruit affects the distance it travels.\nExplain why Pat needs to use the same fruit in the investigation.", "t": "mcq", "o": ["So the difference in distance is not caused by the type of fruit and only by the length of wing-like structure.", "So that the mass of the fruit is kept the same, and the distance is affected only by the length of the wing-like structure.", "So that the length of the wing-like structure is kept the same, and the distance is affected only by the type of fruit.", "So that Pat can repeat the experiment many times with it and get an average distance that is more reliable."], "why": {"So the difference in distance is not caused by the type of fruit and only by the length of wing-like structure.": "This is your answer from the paper. The fair-test idea is right, but “type of fruit” is not clear enough. Name what stays the same: the mass of the fruit.", "So that the length of the wing-like structure is kept the same, and the distance is affected only by the type of fruit.": "The length of the wing-like structure is the thing Pat changes. It is not kept the same.", "So that Pat can repeat the experiment many times with it and get an average distance that is more reliable.": "Repeating makes results more reliable, but that is not why she must use the same fruit."}, "n": "32b", "topic": "Reproduction", "bk": "B", "sec": "Reproduction", "src": "Tao Nan · P6 Prelim 2026", "st": "wrong", "his": "So the difference in distance is not caused by the type of fruit and only by the length of wing-like structure.", "mark": [0.5, 1], "cer": {"c": "In a fair test, only one variable is changed.", "e": "Pat changes the length of the wing-like structure of the same fruit A.", "r": "So the mass of the fruit is kept the same, and only the length affects the distance."}, "kw": ["mass of the fruit is kept the same"]}, {"w": "Tao Nan P6 Prelim 2026 Q40c", "a": "The compressed spring returns to its original length and pushes the piston, so the nozzle moves up.", "wm": "The spring was compressed. When the hand is removed, it goes back to its original length. As it does so, it pushes the piston and the nozzle up.", "am": "", "s": "Liquid soap flows out of the soap dispenser when the pump head is pressed down as shown.\n[[a26tn-40]]\nExplain how the nozzle is able to go back to original position after the hand is removed from the pump head.", "t": "mcq", "o": ["The compressed spring is released pushing the pump head up.", "The spring becomes longer than its original length and pulls the nozzle up, so the nozzle rises.", "The compressed spring returns to its original length and pushes the piston, so the nozzle moves up.", "Gravitational force on the pump head pulls it back to its original position, so the nozzle rises."], "why": {"The compressed spring is released pushing the pump head up.": "This is your answer from the paper. The push is right. Add: the compressed spring returns to its original length (it exerts an elastic spring force).", "The spring becomes longer than its original length and pulls the nozzle up, so the nozzle rises.": "A compressed spring goes back to its original length. It does not stretch longer and pull the nozzle.", "Gravitational force on the pump head pulls it back to its original position, so the nozzle rises.": "Gravitational force pulls things downwards. It cannot lift the pump head."}, "n": "40c", "topic": "Forces", "bk": "B", "sec": "Forces", "src": "Tao Nan · P6 Prelim 2026", "st": "wrong", "his": "The compressed spring is released pushing the pump head up.", "mark": [1, 2], "cer": {"c": "A compressed spring returns to its original length and exerts an elastic spring force.", "e": "The spring under the piston is compressed when the pump head is pressed.", "r": "When the hand is removed, the spring returns to its original length and pushes the piston and nozzle up."}, "kw": ["spring returns to its original length or shape, or elastic spring force", "pushes the piston or nozzle up"]}, {"w": "Tao Nan P6 Prelim 2026 Q41", "a": "1. Put the solid in the beaker on the hot plate. 2. Heat it to 50°C and wait for X to melt. 3. Pour only the melted X into the measuring cylinder and read it at eye level.", "wm": "X melts at 45°C and Y at 62°C. At about 50°C only X melts. The beaker holds the melted X, so it can be poured into the measuring cylinder.", "am": "", "s": "Dylan has a solid made from substances X and Y that have different melting points.\n[[a26tn-41a]]\nHe has some apparatus as shown. The electric hot plate is connected to a power source.\n[[a26tn-41b]]\nDescribe how the volume of substance X can be obtained using the apparatus selected.", "t": "mcq", "o": ["1. Put the substances on the hot plate. 2. Heat it up to 50°C and wait for X to melt. 3. Pour the melted X into the measuring cylinder and read the markings.", "1. Put the solid in the beaker on the hot plate. 2. Heat it to 70°C and wait for it to melt. 3. Pour the liquid into the measuring cylinder and read it at eye level.", "1. Put the solid in the beaker on the hot plate. 2. Heat it to 50°C and wait for X to melt. 3. Pour only the melted X into the measuring cylinder and read it at eye level.", "1. Put the solid in the measuring cylinder. 2. Add water until the solid is covered. 3. Read the rise in water level at eye level to get the volume of X."], "why": {"1. Put the substances on the hot plate. 2. Heat it up to 50°C and wait for X to melt. 3. Pour the melted X into the measuring cylinder and read the markings.": "This is your answer from the paper. Your temperature is good. Add: put the solid IN THE BEAKER on the hot plate, so the melted X is collected and can be poured.", "1. Put the solid in the beaker on the hot plate. 2. Heat it to 70°C and wait for it to melt. 3. Pour the liquid into the measuring cylinder and read it at eye level.": "At 70°C, Y melts too, because 70°C is above 62°C. You would measure X and Y together.", "1. Put the solid in the measuring cylinder. 2. Add water until the solid is covered. 3. Read the rise in water level at eye level to get the volume of X.": "This finds the volume of the whole solid, X and Y together, not X alone."}, "n": "41", "topic": "Matter", "bk": "B", "sec": "Matter", "src": "Tao Nan · P6 Prelim 2026", "st": "wrong", "his": "1. Put the substances on the hot plate. 2. Heat it up to 50°C and wait for X to melt. 3. Pour the melted X into the measuring cylinder and read the markings.", "mark": [2, 3], "cer": {"c": "A substance melts when it is heated to its melting point.", "e": "X melts at 45°C and Y melts at 62°C.", "r": "Heat the solid in the beaker to between 45°C and 62°C, then pour only the melted X into the measuring cylinder."}, "kw": ["solid in the beaker on the hot plate", "temperature between 45°C and 62°C", "pour only melted X into the measuring cylinder"]}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q32a (word)", "a": "highest", "wm": "high → higher → highest. “Height” has an “e”, but “high” does not.", "am": "", "s": "The value of h was the ______ for the water at Z.", "t": "mcq", "o": ["highest", "heighest", "highst", "heigest"], "why": {"heighest": "This is how you wrote it. Start from “high”, not from “height”.", "highst": "This is not the correct spelling.", "heigest": "This is not the correct spelling."}, "n": "32a (word)", "topic": "Science words", "bk": "W", "sec": "Science words", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "heighest"}, {"w": "CHIJ St Nicholas P6 Prelim 2026 Q40b (word)", "a": "electrocuted", "wm": "electro + cuted. Think of “electro”, not “electric”. You also made this mistake in the Ai Tong paper.", "am": "", "s": "A person can get ______ if lightning strikes the sea.", "t": "mcq", "o": ["electrocuted", "electricuted", "electrocuited", "electrecuted"], "why": {"electricuted": "This is how you wrote it. The middle letter is “o”: electr-o-cuted.", "electrocuited": "This is not the correct spelling.", "electrecuted": "This is not the correct spelling."}, "n": "40b (word)", "topic": "Science words", "bk": "W", "sec": "Science words", "src": "CHIJ St Nicholas · P6 Prelim 2026", "st": "wrong", "his": "electricuted"}, {"w": "Ai Tong P6 Prelim 2026 Q41a (word)", "a": "closed circuit", "wm": "A circuit with no gaps is a “closed circuit”. The word needs “-d”. You also missed it in a P5 paper.", "am": "", "s": "When the switch is on, there is a ______ and current can flow.", "t": "mcq", "o": ["closed circuit", "close circuit", "closing circuit", "closed circut"], "why": {"close circuit": "This is how you wrote it. “Closed” is the describing word: it needs “-d”.", "closing circuit": "“Closing” means that it is still being closed.", "closed circut": "“Circuit” is spelt with “ui”."}, "n": "41a (word)", "topic": "Science words", "bk": "W", "sec": "Science words", "src": "Ai Tong · P6 Prelim 2026", "st": "wrong", "his": "close circuit"}, {"w": "Anglo-Chinese Junior P6 Prelim 2026 Q35c (word)", "a": "indigestible", "wm": "in + digest + ible. We say “indigestible” (cannot be digested), or “undigested” (has not been digested).", "am": "", "s": "The seeds are ______, so they are passed out in the waste.", "t": "mcq", "o": ["indigestible", "undigestible", "indigestable", "indegistible"], "why": {"undigestible": "This is how you wrote it. The start is “in-”, not “un-”.", "indigestable": "This is not the correct spelling.", "indegistible": "This is not the correct spelling."}, "n": "35c (word)", "topic": "Science words", "bk": "W", "sec": "Science words", "src": "Anglo-Chinese Junior · P6 Prelim 2026", "st": "wrong", "his": "undigestible"}];
+
+</script>
+<script>
+(function(){
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",topic:x.topic||"",bk:x.bk||"",mark:x.mark||null,cer:x.cer||null,kw:x.kw||null,fix:!!x.fix,nowrite:!!x.nowrite,oi:x.oi||null,pick:!!x.pick,cap:x.cap||null,askQ:x.ask||""}));
+let W = ALL.filter(e=>!e.skip), typeSel='',kindSel='';
+const trkN=()=>W.filter(e=>tricky.has(e.key)).length;
+const alts = a=>a.split("/").map(s=>s.trim());
+const show = a=>a.replace(/\//g," / ");
+const GL={};ALL.forEach(e=>{GL[e.word.toLowerCase()]=GL[e.word.toLowerCase()]||e.meaning;alts(e.syn).forEach(s=>{GL[s.toLowerCase()]=GL[s.toLowerCase()]||e.am})});
+const PAIRTERMS=[...new Set(W.filter(e=>e.type==="pair").flatMap(e=>[e.word,...alts(e.syn)]))];
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gloss=w=>GL[String(w).toLowerCase()]||"";
+
+
+
+
+/* ---------- hosted mode: Supabase storage when not inside Claude ---------- */
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const HOSTED=true, PREVIEW=!!window.SCI_PREVIEW;   // PREVIEW: sample page, saves on this device only
+const LEARNER=PREVIEW?"Sample":(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
+/* My Mistakes pages share one progress record (CHAPTER.store); time and question counts stay with the page */
+const STORE=CHAPTER.store||null,chOf=kind=>kind==="learner"&&STORE?STORE.num:CHAPTER.num;
+function supaDB(learner){
+  const H={"Content-Type":"application/json"};   // FAMILY.fetch adds the sign-in
+  const base=SUPA.url+"/rest/v1/science_progress";
+  const q=(kind,key)=>`?learner=eq.${encodeURIComponent(learner)}&chapter=eq.${chOf(kind)}&kind=eq.${kind}`+(key!=null?`&key=eq.${encodeURIComponent(key)}`:"");
+  const fail=async r=>{let m="";try{m=(await r.json()).message||""}catch(e){}return {code:"error "+r.status,message:m}};
+  return {
+    doc(p){const i=p.indexOf("/"),kind=p.slice(0,i),key=p.slice(i+1);return {
+      async set(data){const r=await FAMILY.fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:chOf(kind),kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
+      async get(){const r=await FAMILY.fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
+    }},
+    collection(kind){return {onSnapshot(next,err){
+      const load=async()=>{try{const r=await FAMILY.fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+      load();const iv=setInterval(load,60000);return ()=>clearInterval(iv)}}}
+  };
+}
+/* learner state: which words have been asked, and which are tricky */
+const LKEY=(STORE||CHAPTER).key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.round||(CHAPTER.num>=1000?1e9:10), MIX_AT=10, MIX_TRICKY=CHAPTER.mixTricky||3, GRADUATE=2;
+let L={seen:{},tricky:[],updatedAt:0};
+try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen)L=s;else{const old=JSON.parse(localStorage.getItem(CHAPTER.key+"-tricky")||"[]");L.tricky=old}}catch(e){}
+const known=a=>(a||[]).filter(k=>ALL.some(e=>e.key===k));
+const mine=a=>STORE?(a||[]):known(a);   // a shared record also holds questions of the other pages: never drop them
+let tricky=new Set(mine(L.tricky));
+/* spaced review: a tricky item that has been learned (2 right in a row) comes back after 3 days, then after 7 more days.
+   seen[key].r = review stage (1 or 2), seen[key].d = day it is due. A wrong answer puts it back on the tricky list. */
+const REVIEW_DAYS=[3,7], REVIEW_FROM=Date.UTC(2026,11,25,16);
+const dayStart=(t,add)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+(add||0));return d.getTime()};
+let learnerDirty=false, lastReview="";
+function mig(){ // once per page: items learned from their mistakes since 18 Dec 2026 get a review date too
+  const keys=new Set(ALL.map(e=>e.key));
+  if(!STORE)for(const k in L.seen)if(!keys.has(k)&&L.seen[k].r){delete L.seen[k].r;delete L.seen[k].d;learnerDirty=true}
+  if(L.rv)return;L.rv=1;
+  for(const k in L.seen){const s=L.seen[k];if(keys.has(k)&&!s.r&&s.n>s.ok&&!tricky.has(k)&&s.last>=REVIEW_FROM){s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0])}}
+  if(Object.keys(L.seen).length){learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+}
+const isDue=k=>{const s=L.seen[k];return !!(s&&s.r&&s.d<=Date.now()&&!tricky.has(k))};
+const dueList=()=>W.filter(e=>isDue(e.key)).sort((a,b)=>L.seen[a.key].d-L.seen[b.key].d);
+const rvTip=()=>lastReview?`<p class="tip">${lastReview}</p>`:"";
+mig();
+const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(mine(L.tricky));mig()}}catch(e){}};
+const saveL=()=>{L.tricky=[...tricky];L.updatedAt=Date.now();learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}scheduleSave()};
+const saveTricky=saveL;
+const unseen=()=>W.filter(e=>!L.seen[e.key]);
+const lastAsked=e=>(L.seen[e.key]&&L.seen[e.key].last)||0;
+function record(word,ok){
+  loadL();const s=L.seen[word]||(L.seen[word]={n:0,ok:0,streak:0,last:0});
+  const due=isDue(word);lastReview="";
+  s.n++;s.last=Date.now();let graduated=false;
+  if(ok){s.ok++;s.streak++;
+    if(tricky.has(word)&&s.streak>=GRADUATE){tricky.delete(word);graduated=true;s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0]);lastReview=`It will come back in ${REVIEW_DAYS[0]} days to check that you still remember it.`}
+    else if(due&&s.r===1){s.r=2;s.d=dayStart(s.last,REVIEW_DAYS[1]);lastReview=`<b>You remembered it!</b> It will come back one last time in ${REVIEW_DAYS[1]} days.`}
+    else if(due){delete s.r;delete s.d;lastReview="<b>You still remember it.</b> This one is fully learned!"}}
+  else{s.streak=0;delete s.r;delete s.d;tricky.add(word)}
+  saveL();return graduated;
+}
+/* a round: 10 new words; once there are more than 10 tricky words, 3 tricky + 7 new.
+   When new words run out, fill with tricky words, then with the words seen longest ago. */
+function buildRound(){
+  const trk=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));
+  const fresh=shuffle(unseen());
+  const pick=[];const add=list=>{for(const e of list){if(pick.length>=ROUND)break;if(!pick.includes(e))pick.push(e)}};
+  add(dueList().slice(0,MIX_TRICKY));
+  if(trkN()>MIX_AT)add(trk.slice(0,MIX_TRICKY));
+  add(fresh);add(trk);
+  add(W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b)));
+  const nNew=pick.filter(e=>!L.seen[e.key]).length,nTricky=pick.filter(e=>tricky.has(e.key)).length;
+  return {items:shuffle(pick),mix:{nNew,nTricky,nReview:pick.length-nNew-nTricky}};
+}
+
+let mode="quiz", setSel="round";
+try{const m=localStorage.getItem(CHAPTER.key+"-mode");if(m)mode=m}catch(e){}
+if(location.hash==="#review"){mode="quiz";setSel="due"}
+if(location.hash.startsWith("#t=")){let t="";try{t=decodeURIComponent(location.hash.slice(3))}catch(e){}if(ALL.some(e=>e.topic===t)){mode="quiz";typeSel=t;W=ALL.filter(e=>e.topic===t)}}
+
+const KINDS=[["A","Multiple choice (Booklet A)"],["B","Open-ended, write it (Booklet B)"],["W","Science words"]];
+function fillTypes(){if(!CHAPTER.typeFilter)return;
+  const inK=ALL.filter(e=>!kindSel||e.bk===kindSel),inT=ALL.filter(e=>!typeSel||e.topic===typeSel),T=[...new Set(ALL.map(e=>e.topic))].sort();
+  const opt=(v,l,n,s)=>`<option value="${esc(v)}"${v===s?" selected":""}${n||v===s?"":" disabled"}>${esc(l)} (${n})</option>`;
+  $("#type").innerHTML=opt("","All topics",inK.length,typeSel)+T.map(x=>opt(x,x,inK.filter(e=>e.topic===x).length,typeSel)).join("");
+  $("#kind").innerHTML=opt("","All types",inT.length,kindSel)+KINDS.filter(([v])=>ALL.some(e=>e.bk===v)).map(([v,l])=>opt(v,l,inT.filter(e=>e.bk===v).length,kindSel)).join("")}
+function fillSets(){
+  const sel=$("#set");const quizish=mode==="quiz"||mode==="reverse";
+  const opts=quizish?[["round",ROUND<W.length?`Next round (${ROUND} questions)`:typeSel||kindSel?`All that match (${W.length} questions)`:`Whole set (${W.length} questions)`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`Only my tricky ${IW}s (${trkN()})`],["due",`Review again today (${dueList().length})`]]
+                    :[["all",`All ${(W).length} ${IW}s`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`My tricky ${IW}s (${trkN()})`]];
+  sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+  if(!opts.some(o=>o[0]===setSel))setSel=opts[0][0];
+  sel.value=setSel;
+  const left=unseen().length;
+  $("#status").innerHTML=`New ${IW}s left: <b>${left}</b> of ${W.length} · Tricky ${IW}s: <b>${trkN()}</b>`+(dueList().length?` · Review again today: <b>${dueList().length}</b>`:"")+(left===0?` · All ${IW}s seen! Rounds are now review.`:"");
+}
+function pool(){
+  if(setSel==="tricky")return W.filter(e=>tricky.has(e.key));
+  if(setSel==="new")return unseen();
+  return W;
+}
+
+const speakIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function sayBtn(t){return `<button class="say" data-say="${esc(t)}" aria-label="Hear ${esc(t)}">${speakIcon}</button>`}
+function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const v=new SpeechSynthesisUtterance(t);v.lang="en-GB";v.rate=.9;s.speak(v)}catch(e){}}
+function sentenceHTML(e,swap){
+  return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`+(swap&&CHAPTER.swapLabel?` <span style="color:var(--blue)">(${CHAPTER.swapLabel} ${esc(show(e.syn))})</span>`:""));
+}
+function phraseHTML(e){return esc(e.sp).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`)}
+function simBlank(e,part){const b=`<span class="blank">______</span>`;return esc(e.sentence).replace(/\{([^}]+)\}/,()=>`<b>${part==="noun"?`as ${esc(e.adj)} as ${b}`:`as ${b} as ${esc(e.noun)}`}</b>`)}
+function blankHTML(e){return esc(e.sentence).replace(/\{([^}]+)\}/,`<span class="blank">______</span>`)}
+function ruleHTML(e){const r=CHAPTER.rules&&CHAPTER.rules[e.g];return r?`<p class="tip"><b>Rule:</b> ${r}</p>`:""}
+function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>`:""}
+
+
+/* ---------- multiple-choice questions (Prelim Paper section) ---------- */
+const IW=CHAPTER.itemWord||"word", examOf=e=>/P5/.test(e.src)?"P5 exam":"prelim";
+window.PICV=f=>(IMGS[f]||{}).v;   // for pics.js
+const picHTML=f=>{const p=IMGS[f]||{};return `<button type="button" class="pic" data-pic="${esc(f)}" aria-label="Make the picture bigger"><img data-p="${esc(f)}" width="${p.w||0}" height="${p.h||0}" style="width:${Math.round((p.w||0)/2.4)}px;aspect-ratio:${p.w||1}/${p.h||1}" alt="${esc(p.alt||"Picture from the question")}"></button>`};
+function mcqText(e){return e.sentence.split("\n").map(s=>{const m=s.match(/^\[\[(.+)\]\]$/);return m?picHTML(m[1]):`<span class="ln">${esc(s).replace(/_{3,}/g,"<span class=\"blank\">______</span>")}</span>`}).join("")}
+const half=n=>n===0.5?"½":String(n).replace(".5","½");
+function mcqTag(e){return e.src?`${esc(e.src)} · ${e.bk==="W"?"Science word":`Booklet ${esc(e.bk)}`} · Q${esc(e.qn.replace(/ \(.*$/,""))}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="blank"?` · <b>you left this empty</b>`:""}`:`${esc(e.sec)} · Question ${esc(e.qn)}`}
+function mcqPsg(e){return e.psg?`<div class="psg"><b>${e.qk==="vt"?"Read this":"From the passage"}</b>${esc(e.psg)}</div>`:""}
+const capOf=(e,o)=>e.cap&&e.cap[o]||o;
+const optPic=(e,o)=>e.oi&&e.oi[o]?`<img class="opic" src="${esc(e.oi[o])}" alt="${esc(capOf(e,o))}">`:"";
+/* open-ended questions are written, not chosen; the few drawing questions (nowrite) keep their choices */
+const isW=e=>e.bk==="B"&&!e.nowrite;
+function mcqAsk(e){return e.askQ?e.askQ:isW(e)?`Write your answer${e.mark?` <span class="mk">[${half(e.mark[1])}]</span>`:""}`:e.bk==="B"?"Which answer would get full marks?":e.bk==="W"?"Which word is correct?":""}
+function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<div class="sentence sciq">${mcqText(e)}</div>${mcqAsk(e)?`<p class="ask">${mcqAsk(e)}</p>`:""}`}
+const PARTS=[["c","Science idea"],["e","Evidence from the question"],["r","Conclusion"]];
+const cerHTML=e=>e.cer?`<div class="cer"><b>How to build a full answer</b>${PARTS.map(([k,l])=>`<p class="cer-${k}"><span>${l}</span>${esc(e.cer[k])}</p>`).join("")}</div>`:"";
+const kwHTML=e=>e.kw?`<div class="kws"><b>Must have</b><ul>${e.kw.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
+function whyHTML(e,o){const ks=e.o.filter(x=>x!==e.syn&&e.why[x]).sort((a,b)=>(b===o)-(a===o));
+  const w=isW(e);return `<${w?"details":"div"} class="whys"><${w?"summary":"b"}>${w?"Common answers that lose marks":`Why the other answers are ${e.bk==="B"?"not the best":"wrong"}`}</${w?"summary":"b"}>${ks.map(x=>`<p${x===o?' class="mine"':""}>${optPic(e,x)}<i>${esc(capOf(e,x))}</i>${x===o?" <b>(you picked this)</b>":""}<br>${esc(e.why[x])}</p>`).join("")}</${w?"details":"div"}>`}
+function hisHTML(e,o,ok){
+  if(e.bk==="B"&&!e.src)return "";
+  if(e.bk==="B")return `<p class="tip"><b>In the ${examOf(e)}</b> ${e.his?`${/^You /.test(e.his)?esc(e.his[0].toLowerCase()+e.his.slice(1)).replace(/\.$/,""):`${e.nowrite?"your answer was":"you wrote"}: “${esc(e.his)}”`}`:"you left this empty"}${e.mark?` (${half(e.mark[0])} out of ${half(e.mark[1])})`:""}.</p>`;
+  if(!e.src)return "";
+  if(e.bk==="W")return `<p class="tip"><b>In the ${examOf(e)}</b> you ${e.st==="fixed"?"first ":""}wrote “${esc(e.his)}”${e.st==="fixed"?", then corrected it":""}.</p>`;
+  const h=e.his;
+  return `<p class="tip"><b>In the ${examOf(e)}</b> ${e.st==="changed"?(h?`you first chose “${esc(h)}”, then changed to the right answer.`:"you changed your answer before you got it right.")
+    :e.st==="unsure"?"you got this right but circled it.":e.st==="blank"?"you left this one empty. In an exam, always choose your best guess.":!h?`you got this one wrong.${ok?" You got it right this time!":""}`:`you chose “${esc(h)}”.${!ok&&o===h?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}`}</p>`}
+function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"],w=isW(e);
+  const head=`<h3>${ok?praise[Math.floor(Math.random()*praise.length)]:!w?"Not quite. The best answer is shown in green.":all?"Good work! You fixed it with the hints.":n?`Almost. You have ${n} of ${e.kw.length} points.`:"Not yet. Read how to build the answer."}</h3>`;
+  const rv=graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip">${all?"You needed hints, so this question will come back later. Try to get every point on your first try.":"This question is now on your tricky list. It will come back in later rounds."}</p>`:rvTip();
+  $("#fb").innerHTML=`<div class="fb ${ok||all?"ok":"no"}">${head}</div><div id="why"><div class="fb plain">${e.oi&&!e.pick?optPic(e,e.syn):""}<p>${esc(e.meaning)}</p>${cerHTML(e)}${w?"":kwHTML(e)}${whyHTML(e,o)}${hisHTML(e,o,ok)}${rv}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div></div>`;
+  window.flagQ&&flagQ(e,STORE||CHAPTER);
+  $("#next").focus({preventScroll:true});
+}
+/* open-ended: write, the AI marks it and gives hints, he improves it once, then the full answer. Right = all points on the first try.
+   AI marker: Supabase Edge Function science-mark. If it cannot answer, he ticks the points himself. */
+async function aiMark(e,t){
+  const r=await FAMILY.fetch(SUPA.url+"/functions/v1/science-mark",{method:"POST",signal:AbortSignal.timeout(25000),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
+  if(!r.ok)throw new Error("error "+r.status);
+  const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
+  return m}
+const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
+function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):`Point ${i+1}: ${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
+function writeQ(e){
+  const box=$("#wbox"),q=Q.qs[Q.k],here=()=>document.body.contains(box)&&Q.qs[Q.k]===q&&!Q.answered;
+  box.addEventListener("keydown",ev=>ev.stopPropagation());
+  let first=null,busy=false;            // first: the text of the first try, once it is marked
+  const mine=text=>`<p class="ask">Your answer</p><p class="mytext">${esc(text)}</p>`,full=`<p class="ask">Full answer</p><p class="model">${esc(e.syn)}</p>`;
+  const self=(text,off)=>{const at=Date.now(),T=()=>[...box.querySelectorAll("input:checked")].map(x=>+x.value),save=()=>text&&saveWritten(e,{at,t:text,ticks:T()});
+    box.innerHTML=`${text?mine(text):""}${full}
+      ${text?`${off?`<p class="hint">The AI marker is not available now, so check your answer yourself.</p>`:""}<p><b>Tick each point that is in your answer.</b> The same idea in other words is fine. If you did not write it, do not tick it.</p>
+        ${e.kw.map((k,i)=>`<label class="chk"><input type="checkbox" value="${i}"> <span>${esc(k)}</span></label>`).join("")}
+        <div class="row"><button class="btn" type="button" id="wfin">Done ticking</button></div>`:kwHTML(e)}`;
+    if(!text){answer(null,0);return}
+    save();
+    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;box.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
+  const done=(text,m)=>{const n=m.points.filter(p=>p.r==="yes").length,all=n===e.kw.length;
+    box.innerHTML=`${mine(text)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${full}<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`;
+    answer(all&&first===null?e.syn:null,n,all)};
+  const giveUp=()=>{if(busy)return;if(first===null)self("");else done(first,lastM)};
+  let lastM=null;
+  const form=(text,m)=>{
+    box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}<p>${esc(m.mistake?"":m.tip)}</p><label class="ask" for="wtext">Change your answer</label>`:""}
+      <textarea id="wtext" rows="5" maxlength="1200" aria-label="Your answer" placeholder="Write in full sentences, like in the exam">${esc(text)}</textarea><p class="hint" id="wmsg" role="status"></p>
+      <div class="row"><button class="btn" type="button" id="wdone">${m?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
+    $("#wtext").oninput=()=>{Q.typing=true};$("#wskip").onclick=giveUp;
+    $("#wdone").onclick=async()=>{if(busy)return;const x=$("#wtext").value.trim();if(!x){$("#wtext").focus();return}
+      if(x===first){$("#wmsg").textContent="Change your answer first. Use the hints.";$("#wtext").focus();return}
+      busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wdone").textContent="Marking…";
+      let r=null;try{r=PREVIEW?null:await aiMark(e,x)}catch(err){}
+      busy=false;if(!here())return;
+      if(!r){self(x,true);return}
+      saveWritten(e,{at:Date.now(),t:x,ticks:r.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),ai:{r:r.points.map(p=>p.r),n:r.points.map(p=>p.note),m:r.mistake||""},try:first===null?1:2});
+      if(first!==null||r.points.every(p=>p.r==="yes")){done(x,r);return}
+      first=x;lastM=r;form(x,r);box.scrollIntoView({block:"nearest"})}};
+  form("",null);
+}
+/* written answers: one row per question, the last 10 attempts */
+const wkey=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return "w-"+h.toString(36)};
+const WKEY=(STORE||CHAPTER).key+"-written"+(LEARNER?"-"+LEARNER.toLowerCase():"");
+let wq=Promise.resolve();
+function saveWritten(e,a){
+  let all={};try{all=JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x){}
+  const k=wkey(e.key),r=all[k]||{k:e.key,src:e.src,n:e.qn,h:[]};
+  r.h=r.h.filter(x=>x.at!==a.at).concat(a).slice(-10);r.kw=e.kw;r.un=1;all[k]=r;
+  try{localStorage.setItem(WKEY,JSON.stringify(all))}catch(x){}
+  sendWritten()}
+function sendWritten(){if(!DB)return;wq=wq.then(async()=>{
+  let all={};try{all=JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x){}
+  for(const k in all)if(all[k].un){const r=all[k],n=JSON.stringify(r.h);
+    try{let h=r.h;const s=await DB.doc("learner/"+k).get();   // another device may have added attempts
+      if(s.exists&&s.data()&&Array.isArray(s.data().h)){const m=new Map(s.data().h.map(x=>[x.at,x]));h.forEach(x=>m.set(x.at,x));h=[...m.values()].sort((a,b)=>a.at-b.at).slice(-10)}
+      await DB.doc("learner/"+k).set({k:r.k,src:r.src,n:r.n,kw:r.kw,h,updatedAt:Date.now()});
+      const now=JSON.parse(localStorage.getItem(WKEY)||"{}");if(now[k]&&JSON.stringify(now[k].h)===n){now[k].h=h;delete now[k].un;localStorage.setItem(WKEY,JSON.stringify(now))}}catch(x){}}
+})}
+function mcqMiss(e){return `<li><span style="color:var(--muted);font-size:14px">${mcqTag(e)}</span><div class="sciq">${mcqText(e)}</div><b style="color:var(--blue)">Answer: ${esc(capOf(e,e.syn))}</b>${optPic(e,e.syn)}<br><span style="color:var(--muted)">${esc(e.meaning)}</span></li>`}
+function mcqRow(e){return `<li><div class="pair sciq"><span style="color:var(--muted);font-size:13px">${mcqTag(e)}</span>${mcqText(e)}</div>
+  <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+  <div class="m"><b style="color:var(--blue)">Answer: ${esc(capOf(e,e.syn))}</b>${optPic(e,e.syn)}. ${esc(e.meaning)}${e.his&&e.st!=="unsure"?` <br>In the ${examOf(e)} you ${e.st==="changed"?"first ":""}${e.bk==="B"?"wrote":"chose"} “${esc(e.his)}”.`:""}</div></li>`}
+function renderFq(){
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky questions":""}</span></div>
+    <div class="flash" id="card">
+      <p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}
+      <div class="fq sciq">${mcqText(e)}</div>
+      ${F.flip?`<span class="eq">Answer</span><p class="syn" style="font-size:clamp(20px,4.5vw,28px)">${esc(e.syn)}</p><p class="mean">${esc(e.meaning)}</p>`
+        :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=ev=>{if(ev.target.closest(".pic"))return;F.flip=!F.flip;if(F.flip)track.flip();renderFq()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderFq()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderFq()};
+  if(F.flip){$("#know").onclick=()=>adv();$("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()}}
+  else $("#flip").onclick=()=>{F.flip=true;track.flip();renderFq()};
+}
+
+/* ---------- quiz (forward + reverse) ---------- */
+let Q=null;
+function startQuiz(){
+  let items,mix=null;
+  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=shuffle(t)}
+  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=shuffle(t)}
+  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
+  else{const r=buildRound();items=r.items;mix=r.mix}
+  const qs=items.map(makeQ);
+  Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
+  renderQ();
+  PICS.warm(qs.slice(0,40).flatMap(q=>[...String(q.e.sentence||"").matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1])));   // so that the round also works without a connection
+}
+function pick3(list,skip){const out=[];for(const x of shuffle(list)){if(out.length===3)break;if(skip(x)||out.includes(x))continue;out.push(x)}return out}
+function makeQ(e){
+  if(e.type==="mcq")return {e,ans:e.syn,kind:"mcq",opts:e.fix?e.o.slice():shuffle(e.o)};
+  const rev=mode==="reverse";
+  if(e.type==="sim"){
+    const strip=s=>s.toLowerCase().replace(/^(a|an|the) /,"");
+    const CL=(CHAPTER.clusters||[]).filter(g=>g.includes(e.adj)).flat();
+    const sameAdj=new Set([e.adj,...CL]);
+    if(!rev){
+      const mine=new Set(e.nouns.map(strip));
+      // nouns that go with this adjective or a near-synonym are never wrong answers
+      W.forEach(x=>{if(sameAdj.has(x.adj))x.nouns.forEach(n=>mine.add(strip(n)))});
+      const cand=[...new Set(W.filter(x=>x!==e).map(x=>x.noun))].filter(n=>!mine.has(strip(n)));
+      return {e,ans:e.noun,kind:"sim",opts:shuffle([e.noun,...pick3(cand,n=>false)])};
+    }
+    const n0=strip(e.noun);
+    const bad=new Set(sameAdj);W.forEach(x=>{if(x.nouns.some(n=>strip(n)===n0))bad.add(x.adj)});
+    const cand=[...new Set(W.map(x=>x.adj))].filter(a=>!bad.has(a));
+    return {e,ans:e.adj,kind:"simrev",opts:shuffle([e.adj,...pick3(cand,a=>false)])};
+  }
+  if(e.type==="prov"){
+    const o=W.filter(x=>x!==e);
+    return rev?{e,ans:e.word,ask:"",kind:"provrev",opts:shuffle([e.word,...pick3(o.map(x=>x.word),x=>false)])}
+              :{e,ans:e.syn,ask:e.word,kind:"prov",opts:shuffle([e.syn,...pick3(o.map(x=>x.syn),x=>false)])};
+  }
+  if(e.type==="pv"){
+    const base=CHAPTER.family===false?"\u0000":e.word.split(" ")[0];
+    const others=W.filter(x=>x.type==="pv"&&x.word!==e.word&&x.tag!==e.tag);
+    if(!rev){
+      const fam=shuffle(others.filter(x=>x.word.split(" ")[0]===base)),rest=shuffle(others);
+      const opts=[e.syn];for(const x of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(x.syn))opts.push(x.syn)}
+      const shown=(e.sentence.match(/\{([^}]+)\}/)||[,e.word])[1];
+      return {e,ans:e.syn,ask:shown,kind:"pv",opts:shuffle(opts)};
+    }
+    const badPV=new Set(W.filter(x=>x.type==="pv"&&x.tag===e.tag).map(x=>x.word));
+    const cand=[...new Set(W.filter(x=>x.type==="pv"&&!badPV.has(x.word)).map(x=>x.word))];
+    const fam=shuffle(cand.filter(w=>w.split(" ")[0]===base)),rest=shuffle(cand);
+    const opts=[e.word];for(const w of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(w))opts.push(w)}
+    return {e,ans:e.word,ask:e.syn,kind:"pvrev",opts:shuffle(opts)};
+  }
+  if(e.type==="sub"){
+    const pool=W.filter(x=>x!==e&&!e.bf.has(x.word));
+    return rev?{e,ans:e.syn,ask:e.word,kind:"subrev",opts:shuffle([e.syn,...pick3(pool.map(x=>x.syn),x=>x===e.syn)])}
+              :{e,ans:e.word,ask:e.syn,kind:"sub",opts:shuffle([e.word,...pick3(pool.map(x=>x.word),x=>x===e.word)])};
+  }
+  if(e.type==="homo"){
+    const ws=e.grp.map(g=>g.w);
+    return rev?{e,ans:e.word,ask:e.meaning,kind:"homorev",opts:shuffle(ws)}:{e,ans:e.word,ask:e.word,kind:"homo",opts:shuffle(ws)};
+  }
+  if(e.type==="prefix"){
+    if(!rev){
+      const plaus=e.fakes.filter(x=>/^(un|dis|in|im)/.test(x)||(x.startsWith("il")&&/^l/i.test(e.word))||(x.startsWith("ir")&&/^r/i.test(e.word)));
+      let fk=shuffle(plaus).slice(0,3);if(fk.length<3)fk=fk.concat(shuffle(e.fakes.filter(x=>!fk.includes(x))).slice(0,3-fk.length));
+      return {e,ans:e.syn,ask:e.word,kind:"prefix",opts:shuffle([e.syn,...fk])};
+    }
+    const o=pick3(W.filter(x=>x.type==="prefix").map(x=>x.word),x=>x===e.word);
+    return {e,ans:e.word,ask:e.syn,kind:"prefixrev",opts:shuffle([e.word,...o])};
+  }
+  if(e.type==="ful"){
+    const pool=W.filter(x=>x.type==="ful"&&x!==e).map(x=>rev?x.word:x.syn);
+    const ans=rev?e.word:e.syn;
+    return {e,ans,ask:rev?e.syn:e.word,kind:"ful",opts:shuffle([ans,...pick3(pool,x=>x===ans)])};
+  }
+  const A=alts(e.syn);
+  if(!rev){
+    const ans=A[Math.floor(Math.random()*A.length)];
+    const o=pick3(PAIRTERMS,x=>e.bf.has(x.toLowerCase())||x.toLowerCase()===e.word.toLowerCase()||A.includes(x));
+    return {e,ans,ask:e.word,kind:"pair",opts:shuffle([ans,...o])};
+  }
+  const o=pick3(PAIRTERMS,x=>e.br.has(x.toLowerCase())||x===e.word||A.includes(x));
+  return {e,ans:e.word,ask:show(e.syn),kind:"pair",opts:shuffle([e.word,...o])};
+}
+function renderQ(){
+  const {qs,k,score,rev}=Q;const q=qs[k];const e=q.e;
+  const pct=Math.round(k/qs.length*100);
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Question ${k+1} of ${qs.length}</span><span>${Q.mix?mixLabel(Q.mix)+" · ":""}Score ${score}</span></div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${q.kind==="mcq"?mcqQ(e):q.kind==="sim"?`<p class="sentence">${simBlank(e,"noun")}</p><p class="ask">${CHAPTER.forwardPrompt()}</p>`
+     :q.kind==="simrev"?`<p class="sentence">${simBlank(e,"adj")}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="provrev"?`<p class="sentence">${esc(e.sentence)}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="prov"?`<p class="sentence" style="font-weight:700">“${esc(e.word)}”</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p>`
+     :rev?`<p class="ask">${CHAPTER.reversePrompt(esc(q.ask))} ${q.kind==="homorev"||q.kind==="subrev"||q.kind==="pvrev"?sayBtn(e.word):sayBtn(q.ask)}</p>`
+         :q.kind==="pv"?`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(q.ask))} ${sayBtn(q.ask)}</p>`
+         :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
+         :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
+         :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
+    ${isW(e)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${e.pick?" pics":q.opts.some(o=>o.length>22)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span>${e.pick?optPic(e,o):`<span>${esc(o)}</span>`}</button>`).join("")}</div>`}
+    <div id="fb"></div>
+    ${isW(e)?"":`<p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`}`;
+  Q.answered=false;Q.typing=false;if(isW(e))writeQ(e);
+}
+function mixLabel(m){const p=[];if(m.nNew)p.push(m.nNew+" new");if(m.nTricky)p.push(m.nTricky+" tricky");if(m.nReview)p.push(m.nReview+" review");return p.join(", ")}
+function owner(t,rev){ // which list entry does a wrong option belong to?
+  return rev?W.find(x=>x.word===t):W.find(x=>x.syn===t);
+}
+function answer(o,n,all){
+  if(Q.answered)return;Q.answered=true;
+  const q=Q.qs[Q.k],e=q.e,ok=o===q.ans,rev=Q.rev;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=b.dataset.o;if(v===q.ans)b.classList.add("right");else if(v===o)b.classList.add("wrong")});
+  const wasTricky=tricky.has(e.key);
+  if(ok){Q.score++;}else{Q.missed.push(e)}
+  const graduated=record(e.key,ok);fillSets();
+  track.q(ok,e.word);
+  if(e.type==="mcq"){mcqFb(o,ok,q,e,graduated,wasTricky,n,all);return}
+  let why="";
+  if(!ok){
+    if(q.kind==="prefix")why=`<p><b>${esc(o)}</b> is not a real word. The opposite of <b>${esc(e.word)}</b> is <b>${esc(e.syn)}</b>.</p>`;
+    else if(q.kind==="sim"){const w=W.find(x=>x.noun===o);why=w?`<p>“As ${esc(e.adj)} as ${esc(o)}” is not the saying. <b>${esc(cap(o))}</b> goes with <b>as ${esc(w.adj)} as ${esc(o)}</b>.</p>`:""}
+    else if(q.kind==="simrev"){const w=W.find(x=>x.adj===o);why=w?`<p>“As ${esc(o)} as ${esc(e.noun)}” is not the saying. The simile with <b>${esc(o)}</b> is <b>as ${esc(o)} as ${esc(w.noun)}</b>.</p>`:""}
+    else if(q.kind==="prov"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is the meaning of <b>${esc(w.word)}</b>.</p>`:""}
+    else if(q.kind==="provrev"){const w=W.find(x=>x.word===o);why=w?`<p>You picked <b>${esc(o)}</b>, which means ${esc(w.syn)}.</p>`:""}
+    else if(q.kind==="pv"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is what <b>${esc(w.word)}</b> means.</p>`:""}
+    else if(q.kind==="pvrev"){const ws=W.filter(x=>x.word===o).map(x=>x.syn);why=ws.length?`<p>You picked <b>${esc(o)}</b>, which means ${ws.map(esc).join(", or ")}.</p>`:""}
+    else if(q.kind==="subrev"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That phrase goes with <b>${esc(w.word)}</b>.</p>`:""}
+    else if(e.type==="sub"&&gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+    else if(e.grp)why=`<p>You picked <b>${esc(o)}</b>. It sounds the same, but it means ${esc(gloss(o))}.</p>`;
+    else if(gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+  }
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     ${e.type==="sim"?`<p><b>${esc(cap(e.word))}</b> means ${esc(e.syn)}.</p><p><b>Why:</b> ${esc(e.lit)}</p>`
+     :e.type==="prov"?`<p><b>“${esc(e.word)}”</b> means ${esc(e.syn)}.</p><p><b>Picture it:</b> ${esc(e.lit)}</p>`
+     :e.type==="pv"?`<p><b>${esc(cap(e.word))}</b> here means <b>${esc(e.syn)}</b>.</p>${(()=>{const o=W.filter(x=>x.word===e.word&&x!==e);return o.length?`<p>It can also mean: ${o.map(x=>esc(x.syn)).join("; ")}.</p>`:""})()}${e.lit?`<p><b>Picture it:</b> ${esc(e.lit)}</p>`:""}`
+     :e.grp?e.grp.map(g=>`<p${g.w===e.word?' style="font-weight:700"':""}><b>${esc(cap(g.w))}</b> means ${esc(g.m)}.</p>`).join(""):`<p><b>${esc(cap(e.word))}</b> means ${esc(e.meaning)}.</p>
+     ${e.am?`<p><b>${esc(cap(show(e.syn)))}</b> means ${esc(e.am)}.</p>`:""}`}
+     ${e.type==="pv"||e.type==="prov"||e.type==="sim"?"":`<p>${CHAPTER.relation(esc(e.word),esc(show(e.syn)))}</p>`}
+     ${ruleHTML(e)}
+     ${why}
+     <p class="sentence" style="font-size:17px">${e.type==="prov"?`<b>Example:</b> ${esc(e.sentence)}`:sentenceHTML(e,true)}</p>
+     ${tipHTML(e)}
+     ${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so <b>${esc(e.word)}</b> is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get <b>${esc(e.word)}</b> right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip"><b>${esc(e.word)}</b> is now on your tricky list. It will come back in later rounds.</p>`:""}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
+  $("#next").focus({preventScroll:true});window.flagQ&&flagQ(e,STORE||CHAPTER);
+}
+function next(){if(!Q||Q.k>=Q.qs.length)return; /* score screen already shown: extra Enter presses must not count the round again */ Q.k++;if(Q.k<Q.qs.length)renderQ();else results()}
+function results(){
+  const {score,qs,missed}=Q;const pct=score/qs.length;
+  track.quiz();flush();
+  const msg=pct===1?"Perfect score!":pct>=.8?"Excellent work!":pct>=.5?"Good effort. Keep practising!":"Keep going. Every try helps you remember!";
+  fillSets();
+  $("#stage").innerHTML=`
+    <div class="row" style="justify-content:space-between"><div><div class="score">${score}/${qs.length}</div><p class="ask" style="margin-top:6px">${msg}</p></div></div>
+    ${missed.length?`<div><p class="ask" style="font-size:18px">${CHAPTER.missHead||"Words to look at again"}</p>
+      <ul class="missed">${missed.map(e=>e.type==="mcq"?mcqMiss(e):`<li><b>${esc(e.word)}</b> ${CHAPTER.joiner} <b style="color:var(--blue)">${esc(show(e.syn))}</b><br><span style="color:var(--muted)">${esc(cap(e.word))}: ${esc(e.meaning)}.${e.am?` ${esc(cap(show(e.syn)))}: ${esc(e.am)}.`:""}</span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:8px">These are on your tricky list. They will come back in later rounds until you get each one right twice in a row.</p></div>`:""}
+    <div class="row">
+      <button class="btn" id="again">Next round</button>
+      ${missed.length?`<button class="btn ghost" id="redo">Practise these again</button>`:""}
+    </div>`;
+  $("#again").onclick=startQuiz;
+  if(missed.length)$("#redo").onclick=()=>{const m=missed.slice();Q={qs:shuffle(m).map(e=>{const old=qs.find(x=>x.e===e);return {...old,opts:e.fix?old.opts:shuffle(old.opts)}}),k:0,score:0,missed:[],answered:false,rev:Q.rev};renderQ()};
+}
+function emptySet(k){
+  $("#stage").innerHTML=k==="new"?`<p class="ask">No new ${IW}s left</p><p>You have seen every ${IW} here. Choose “Next round” or your tricky ${IW}s to practise again.</p>`
+    :`<p class="ask">Nothing to review today</p><p>When you learn a tricky ${IW}, it comes back here after ${REVIEW_DAYS[0]} days and again after ${REVIEW_DAYS[1]} more days, to check that you still remember it.</p>`;
+}
+function emptyTricky(){
+  $("#stage").innerHTML=`<p class="ask">No tricky ${IW}s yet</p><p>${IW==="word"?"Words":"Questions"} you get wrong in a quiz, or mark “Still learning” on a flashcard, are saved here so you can practise them again. Choose another option above to start.</p>`;
+}
+
+/* ---------- flashcards ---------- */
+let F=null;
+function startLearn(){const p=pool();if(!p.length){if(setSel==="new")emptySet("new");else emptyTricky();return}F={items:p.slice(),k:0,flip:false};renderF()}
+function renderF(){
+  if(F.items[F.k].type==="mcq"){renderFq();return}
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky words":""}</span></div>
+    <button class="flash" id="card" aria-label="Flip card">
+      <p class="big"${e.word.length>20?' style="font-size:clamp(22px,5vw,30px)"':""}>${esc(!F.flip&&e.front?e.front:e.word)}</p>
+      ${F.flip?`<span class="eq">${CHAPTER.pairWord}</span><p class="syn">${esc(show(e.syn))}</p>${e.am?`<p class="mean" style="font-size:15px;color:var(--muted)">(${esc(show(e.syn))}: ${esc(e.am)})</p>`:""}
+        ${e.meaning!==e.syn?`<p class="mean">${esc(cap(e.meaning))}.</p>`:""}${e.lit?`<p class="mean" style="font-size:15px;color:var(--muted)">${e.type==="sim"?"Why":"Picture it"}: ${esc(e.lit)}</p>`:""}<p class="sentence" style="font-size:18px">${sentenceHTML(e)}</p>${e.note?`<p class="mean" style="font-size:15px;color:var(--muted)">${esc(e.note)}</p>`:""}${CHAPTER.rules&&CHAPTER.rules[e.g]?`<p class="mean" style="font-size:15px;color:var(--muted)">${CHAPTER.rules[e.g]}</p>`:""}`
+      :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </button>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">${sayBtn(e.word)}<button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=()=>{F.flip=!F.flip;if(F.flip)track.flip();renderF()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderF()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderF()};
+  if(F.flip){
+    $("#know").onclick=()=>adv();
+    $("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()};
+  }else $("#flip").onclick=()=>{F.flip=true;track.flip();renderF()};
+}
+function adv(){track.card();F.fc=false;fillSets();F.k=(F.k+1)%F.items.length;F.flip=false;renderF()}
+
+/* ---------- word list ---------- */
+function startList(){
+  $("#stage").innerHTML=`<input type="search" id="q" placeholder="Search a word or meaning" aria-label="Search">
+    <p class="hint" id="count"></p><ul class="wl" id="wl"></ul>`;
+  const draw=()=>{const t=$("#q").value.trim().toLowerCase();
+    const items=pool().filter(e=>!t||e.word.toLowerCase().includes(t)||e.syn.toLowerCase().includes(t)||e.meaning.toLowerCase().includes(t));
+    $("#count").textContent=`${items.length} ${IW}${items.length===1?"":"s"}. Tap “Tricky” to save a ${IW} for extra practice.`;
+    $("#wl").innerHTML=items.map(e=>e.type==="mcq"?mcqRow(e):`<li><div class="pair"><b>${esc(e.word)}</b> ${CHAPTER.joiner} <span>${esc(show(e.syn))}</span>${e.skip?` <small style="color:var(--bad)">(not in quizzes)</small>`:""}</div>
+      <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+      <div class="m"><b>${esc(e.word)}</b>: ${esc(e.meaning)}.${e.am?` <b>${esc(show(e.syn))}</b>: ${esc(e.am)}.`:""}<br><i>${esc(e.sentence.replace(/[{}]/g,""))}</i>${e.note?` <br>${/tip/i.test(e.note.slice(0,12))?"":"Tip: "}${esc(e.note)}`:""}</div></li>`).join("");};
+  $("#q").oninput=draw;draw();
+}
+
+
+/* ---------- usage tracking ---------- */
+const UKEY=CHAPTER.key+"-usage"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let U={days:{}};try{U=JSON.parse(localStorage.getItem(UKEY)||'{"days":{}}')}catch(e){}
+let DEV="";try{DEV=localStorage.getItem("vocab-device")||"";if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem("vocab-device",DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
+const loadU=()=>{try{const x=JSON.parse(localStorage.getItem(UKEY)||"null");if(x&&x.days)U=x}catch(e){}};
+/* re-read before every change, so two open tabs add to each other instead of overwriting */
+const day=(k=today())=>{loadU();return U.days[k]||(U.days[k]={questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:[]})};
+const saveU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
+let DB=null,dirty=false,writing=false,REMOTE=null,remoteState="loading";
+const track={
+  q(ok,word){const d=day();d.questions++;const tq=d.tq||(d.tq={});tq[mode]=(tq[mode]||0)+1;if(ok)d.correct++;else if(!d.missed.includes(word)){d.missed.push(word);if(d.missed.length>60)d.missed.shift()}saveU();dirty=true;scheduleSave()},
+  card(){day().cards++;saveU();dirty=true;scheduleSave()},
+  flip(){if(F.fc)return;F.fc=true;const d=day();d.flips=(d.flips||0)+1;saveU();dirty=true;scheduleSave()},
+  quiz(){day().quizzes++;saveU();dirty=true;flush()}
+};
+/* ---------- time ----------
+   Active time: the page is on screen and was tapped/scrolled/typed on within the idle limit.
+   On-screen time: the page is on screen at all. Both are worked out from timestamps, so a
+   browser that runs timers late cannot lose time. Each visit is logged as a session. */
+const IDLE=()=>mode==="list"||mode==="progress"||document.getElementById("wbox")?90000:30000, SESS_GAP=600000, STEP_MAX=120000;
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r1=x=>Math.round(x*10)/10;
+let lastAct=Date.now(),lastT=Date.now(),onScreen=document.visibilityState==="visible",sess=null,sessN=0;
+function accrue(){
+  const now=Date.now(),from=lastT;lastT=now;
+  if(!LEARNER||!onScreen||now<=from)return;
+  const step=now-from;if(step>STEP_MAX)return; // page was frozen (device asleep): count nothing
+  const act=Math.max(0,Math.min(now,lastAct+IDLE())-from)/1000,vis=step/1000;
+  if(!sess||from-sess.b>SESS_GAP)sess={id:TAB+"-"+(++sessN),a:from,b:now};else sess.b=now;
+  const d=day();
+  d.seconds=r1((d.seconds||0)+act);d.vis=r1((d.vis||0)+vis);
+  const t=d.tabs||(d.tabs={});t[mode]=r1((t[mode]||0)+act);
+  const ss=d.sess||(d.sess=[]);let e=ss.find(x=>x.id===sess.id);
+  if(!e){e={id:sess.id,a:sess.a,b:now,act:0,vis:0};ss.push(e);if(ss.length>40)ss.shift()}
+  e.b=now;e.act=r1(e.act+act);e.vis=r1(e.vis+vis);
+  saveU();dirty=true;
+}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{accrue();lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(accrue,5000);
+let saveState="checking",saveErr="",savedAt=null,pendingSave=false,saveTimer=null;
+function saveNote(){const el=document.getElementById("saveNote");if(!el)return;
+  const t=savedAt?savedAt.toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}):"";
+  el.className="savenote "+saveState;
+  el.textContent=saveState==="checking"?"Checking where progress is saved…"
+    :saveState==="local"?(HOSTED?"Progress is saved on this device only.":"Not signed in to Claude: progress is saved on this device only.")
+    :saveState==="saving"?(HOSTED?`Saving progress for ${LEARNER}…`:"Saving progress to your account…")
+    :saveState==="saved"?`Progress saved ${HOSTED?"online for "+LEARNER:"to your account"}${t?" at "+t:""}.`
+    :saveState==="ready"?(HOSTED?`Practising as ${LEARNER}: progress is saved online.`:"Signed in: progress will be saved to your account.")
+    :`Couldn’t save to your account (${saveErr}). Progress is kept on this device for now; it will retry.${HOSTED?"":" If the page says “Can view” at the top, ask for edit access."}`}
+function scheduleSave(){if(!DB)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200)}
+const writeDay=(k,d)=>DB.doc("usage/"+k+"_"+DEV).set({date:k,device:DEV,chapter:CHAPTER.num,questions:d.questions,correct:d.correct,cards:d.cards,quizzes:d.quizzes,seconds:d.seconds,vis:d.vis||0,sess:(d.sess||[]).map(({a,b,act,vis})=>({a,b,act,vis})),tabs:d.tabs||{},tq:d.tq||{},flips:d.flips||0,missed:(d.missed||[]).slice(-60),updatedAt:new Date().toISOString()});
+/* earlier days (last 7) that were never confirmed as saved online */
+const unsentDays=()=>{loadU();const t=today(),lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);return Object.keys(U.days).filter(k=>k<t&&k>=lim&&!(U.synced&&U.synced[k]))};
+async function flush(){
+  if(!DB)return;
+  if(writing){pendingSave=true;return}
+  if(!learnerDirty&&!dirty)return;
+  writing=true;pendingSave=false;saveState="saving";saveNote();
+  const errs=[];
+  if(dirty){dirty=false;const k=today();
+    try{await writeDay(k,day(k))}
+    catch(e){dirty=true;errs.push("daily record: "+((e&&(e.code||e.message))||"unknown"))}}
+  for(const k of unsentDays()){try{await writeDay(k,day(k));loadU();(U.synced||(U.synced={}))[k]=1;saveU()}catch(e){}}
+  if(learnerDirty){learnerDirty=false;loadL();
+    try{await DB.doc("learner/main").set({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n||0,o:v.ok||0,s:v.streak||0,t:v.last||0,...(v.r?{r:v.r,d:v.d}:{})})),rv:L.rv||0,tricky:[...tricky],updatedAt:L.updatedAt||Date.now()})}
+    catch(e){learnerDirty=true;errs.push("word progress: "+((e&&(e.code||e.message))||"unknown"))}}
+  if(errs.length){saveState="error";saveErr=errs.join("; ");setTimeout(flush,15000)}
+  else{saveState="saved";savedAt=new Date();saveErr=""}
+  writing=false;saveNote();
+  if(pendingSave)flush();
+}
+document.addEventListener("visibilitychange",()=>{accrue();onScreen=document.visibilityState==="visible";lastT=Date.now();if(onScreen)lastAct=Date.now();else flush()});
+addEventListener("pagehide",()=>{accrue();flush()});
+(async()=>{
+  try{if(!HOSTED){DB=await window.claude.use("db")}
+    else if(PREVIEW){saveState="local";saveNote();remoteState="none";return}
+    else if(LEARNER){DB=supaDB(LEARNER)}
+    else{saveState="local";saveNote();remoteState="none";return}
+    if(!DB){saveState="local";saveNote();remoteState="none";if(mode==="progress")startProgress();return}
+    saveState="ready";saveNote();sendWritten();
+    const timer=setTimeout(()=>{if(remoteState==="loading"){remoteState="slow";if(mode==="progress")startProgress()}},10000);
+    DB.collection("usage").onSnapshot(s=>{
+      if(!s.metadata?.fromCache){clearTimeout(timer)}
+      REMOTE=s.docs.map(x=>x.data());remoteState="ok";if(mode==="progress")startProgress();
+    },()=>{clearTimeout(timer);remoteState="none";if(mode==="progress")startProgress()});
+    try{const s=await DB.doc("learner/main").get();const r=s.exists?s.data():null;
+      let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t,...(it.r?{r:it.r,d:it.d}:{})}})}else if(r&&r.seen)rs=r.seen;
+      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(mine(L.tricky));mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered&&!Q.typing))go()}
+      else if(L.updatedAt)learnerDirty=true;
+    }catch(e){}
+    const dd=day();if(dd.questions||dd.cards||dd.seconds||dd.vis)dirty=true;if(unsentDays().length)dirty=true;flush();
+  }catch(e){saveState="error";saveErr=(e&&(e.code||e.message))||"unknown";saveNote();remoteState="none"}
+})();
+const fmtTime=s=>{s=Math.round(s);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
+function rows(){ // per-day totals, all devices
+  const by={};
+  const add=(k,d)=>{const r=by[k]||(by[k]={date:k,questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:new Set()});
+    r.questions+=d.questions||0;r.correct+=d.correct||0;r.cards+=d.cards||0;r.quizzes+=d.quizzes||0;r.seconds+=d.seconds||0;(d.missed||[]).forEach(w=>r.missed.add(w))};
+  if(REMOTE){REMOTE.forEach(d=>{if(d.device!==DEV)add(d.date,d)})}
+  Object.entries(U.days).forEach(([k,d])=>add(k,d)); // this device: local copy is always the freshest
+  return Object.values(by).sort((a,b)=>a.date<b.date?1:-1);
+}
+function sum(rs){return rs.reduce((a,r)=>({questions:a.questions+r.questions,correct:a.correct+r.correct,cards:a.cards+r.cards,seconds:a.seconds+r.seconds,days:a.days+1}),{questions:0,correct:0,cards:0,seconds:0,days:0})}
+function tile(lab,s){const acc=s.questions?Math.round(s.correct/s.questions*100)+"% correct":"no questions yet";
+  return `<div class="tile"><span class="lab">${lab}</span><span class="val">${fmtTime(s.seconds)}</span><span class="det">${s.questions} questions · ${acc}</span><span class="det">${s.cards} flashcard${s.cards===1?"":"s"}</span></div>`}
+function startProgress(){
+  flush();
+  const rs=rows();const t=today();
+  const wk=new Date();wk.setDate(wk.getDate()-6);const wkey=wk.getFullYear()+"-"+String(wk.getMonth()+1).padStart(2,"0")+"-"+String(wk.getDate()).padStart(2,"0");
+  const src=remoteState==="ok"?"Practice from every device that opens this page is added up here."
+    :remoteState==="loading"?"Loading practice from other devices…"
+    :remoteState==="slow"?"Can’t reach saved practice from other devices right now. Showing this device only."
+    :"Showing practice on this device only.";
+  const nice=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})};
+  $("#stage").innerHTML=`
+    <p class="ask">Practice record</p>
+    <p style="margin:0">${IW==="word"?"Words":"Questions"} practised: <b>${known(Object.keys(L.seen)).length}</b> of ${ALL.length} · Tricky right now: <b>${known([...tricky]).length}</b> · Learned (right and not tricky): <b>${ALL.filter(e=>L.seen[e.key]&&!tricky.has(e.key)&&L.seen[e.key].ok>0).length}</b></p>
+    <div class="tiles">${tile("Today",sum(rs.filter(r=>r.date===t)))}${tile("Last 7 days",sum(rs.filter(r=>r.date>=wkey)))}${tile("All time",sum(rs))}</div>
+    ${rs.length?`<div class="tbl"><table><thead><tr><th>Day</th><th class="n">Time</th><th class="n">Qns</th><th class="n">Right</th><th class="n">Cards</th></tr></thead><tbody>
+      ${rs.map(r=>`<tr><td>${nice(r.date)}</td><td class="n">${fmtTime(r.seconds)}</td><td class="n">${r.questions}</td><td class="n">${r.questions?Math.round(r.correct/r.questions*100)+"%":"–"}</td><td class="n">${r.cards}</td></tr>${r.missed.size?`<tr><td colspan="5" style="font-size:14px;color:var(--muted);padding-top:0">Missed: ${esc([...r.missed].slice(0,15).join(", "))}${r.missed.size>15?` and ${r.missed.size-15} more`:""}</td></tr>`:""}`).join("")}
+      </tbody></table></div>`:`<p>No practice recorded yet. Time counts while the page is open and being used; each answered question and flashcard is added here.</p>`}
+    <p class="src">${src} Time only counts while the page is open and being used (it pauses after 30 seconds with no taps, or 90 seconds on the word list).</p>`;
+}
+
+/* ---------- wiring ---------- */
+function go(){
+  if(HOSTED&&!LEARNER)return;   // login.js shows the sign-in screen
+  try{localStorage.setItem(CHAPTER.key+"-mode",mode)}catch(e){}
+  fillSets();
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  const quizish=mode==="quiz"||mode==="reverse";
+  $("#bar").hidden=mode==="progress";$("#status").hidden=mode==="progress";flush();
+  if(mode==="progress"){startProgress();return}
+  if(quizish)startQuiz();else if(mode==="learn")startLearn();else startList();
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;setSel="";go()});
+$("#set").onchange=e=>{setSel=e.target.value;go()};
+const refilter=()=>{W=ALL.filter(x=>(!typeSel||x.topic===typeSel)&&(!kindSel||x.bk===kindSel));fillTypes();go()};
+$("#type").onchange=e=>{typeSel=e.target.value;refilter()};$("#kind").onchange=e=>{kindSel=e.target.value;refilter()};
+document.addEventListener("click",ev=>{
+  const o=ev.target.closest(".opt");if(o&&Q){answer(o.dataset.o);return}
+  if(ev.target.closest("#next")){next();return}
+  const s=ev.target.closest("[data-say]");if(s){ev.stopPropagation();say(s.dataset.say);return}
+  const st=ev.target.closest("[data-star]");if(st){const w=st.dataset.star;loadL();tricky.has(w)?tricky.delete(w):tricky.add(w);saveTricky();st.setAttribute("aria-pressed",tricky.has(w));fillSets();}
+},true);
+document.addEventListener("keydown",ev=>{
+  if(!(mode==="quiz"||mode==="reverse")||!Q||ev.target.tagName==="INPUT"||ev.target.tagName==="TEXTAREA"||ev.target.tagName==="SELECT")return;
+  if(!Q.answered&&/^[1-4]$/.test(ev.key)){const b=document.querySelectorAll(".opt")[+ev.key-1];if(b)answer(b.dataset.o)}
+  else if(Q.answered&&ev.key==="Enter"&&$("#next")&&document.activeElement?.id!=="next"){ev.preventDefault();next()}
+});
+
+/* tap a picture to make it bigger; tap again to switch between fit and full size */
+function zoom(f){const p=IMGS[f];if(!p)return;const d=document.createElement("div");d.className="zoom";d.tabIndex=-1;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",p.alt||"Picture");
+  d.innerHTML=`<div class="zbar"><button class="btn ghost" id="zfull">Bigger</button><button class="btn" id="zx">Close</button></div><div class="zpan"><img alt="${esc(p.alt||"")}"></div>`;
+  const back=document.activeElement,im=d.querySelector("img");PICS.get(f).then(u=>{im.src=u}).catch(()=>{});
+  const b=d.querySelector("#zfull"),pan=d.querySelector(".zpan");let big=false;
+  const fit=()=>{const k=Math.min((pan.clientWidth-24)/p.w,(pan.clientHeight-24)/p.h);im.style.width=Math.round(p.w*k*(big?2.2:1))+"px";b.textContent=big?"Fit":"Bigger"};
+  const close=()=>{removeEventListener("resize",fit);d.remove();back&&back.focus&&back.focus({preventScroll:true})};
+  b.onclick=im.onclick=()=>{big=!big;fit()};d.querySelector("#zx").onclick=close;pan.onclick=ev=>{if(ev.target===pan)close()};
+  d.addEventListener("keydown",ev=>{ev.stopPropagation();if(ev.key==="Escape")close()});addEventListener("resize",fit);
+  document.body.appendChild(d);fit();d.querySelector("#zx").focus()}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pic]");if(b){ev.preventDefault();ev.stopPropagation();accrue();zoom(b.dataset.pic)}},true);
+
+$("#title").textContent=CHAPTER.title;
+$("#sub").textContent=`${CHAPTER.label||"Chapter "+CHAPTER.num} · ${ALL.length} ${CHAPTER.unit||"words"} · ${CHAPTER.pages}`;
+$("#rule").innerHTML=CHAPTER.rule;
+$("#foot").textContent=CHAPTER.footer||`Words from Chapter ${CHAPTER.num} (${CHAPTER.pages}). Meanings and example sentences are written in simple English for practice.`;
+if(HOSTED&&!PREVIEW){const w=$("#who");w.hidden=false;w.innerHTML=(LEARNER?`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Switch account</button> · `:"")+`<a href="index.html">All sets</a>`;const c=$("#chg");if(c)c.onclick=()=>FAMILY.signOut()}
+if(CHAPTER.noReverse){$("#m-reverse").hidden=true;$(".modes").style.gridTemplateColumns="repeat(3,1fr)";if(mode==="reverse")mode="quiz"}
+if(CHAPTER.typeFilter){$("#typeBox").hidden=$("#kindBox").hidden=false;fillTypes()}
+if(CHAPTER.listLabel)$("#m-list").textContent=CHAPTER.listLabel;
+fillSets();go();
+})();
+</script>
+</body></html>

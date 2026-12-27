@@ -1,0 +1,867 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><script src="login.js"></script><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>S4 · Fair Tests & Experiments</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: one workbook column — chapter box header, mode switch, then a single practice card. */
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB;
+  --blue:#2350C8; --blue-soft:#E3EAFB; --hl:#FFE066;
+  --good:#1E8A4C; --good-soft:#DDF3E5; --bad:#C23B3B; --bad-soft:#FBE3E1;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#0F1626; --surface:#172238; --ink:#E8EDF7; --muted:#9AA6C0; --line:#2B3954;
+  --blue:#7FA2FF; --blue-soft:#1F2D4D; --hl:#8A6F00;
+  --good:#5BD08A; --good-soft:#163828; --bad:#FF8A80; --bad-soft:#3D1D1F; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:18px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+mark{background:linear-gradient(transparent 52%, var(--hl) 52%);color:inherit;padding:0 2px}
+
+/* header */
+.head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.head > div:not(.chbox){flex:1 1 200px}
+.chbox{flex:none;min-width:76px;padding:0 8px;height:68px;border:4px solid var(--ink);display:grid;place-items:center;
+  font:800 40px/1 var(--display);letter-spacing:-.02em}
+.head h1{margin:0;font:800 clamp(30px,6vw,42px)/1 var(--display);text-wrap:balance}
+.head p{margin:4px 0 0;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.rule{border:2px solid var(--ink);padding:10px 14px;background:var(--surface);font-size:17px}
+
+/* controls */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--blue-soft);padding:5px;border-radius:12px}
+.modes button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font:700 16px/1.15 var(--display);color:var(--blue)}
+.modes button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar label{font-size:14px;color:var(--muted)}
+select,input[type=search]{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+select{max-width:100%}
+.grow{flex:1 1 220px}
+
+/* card */
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.sentence{font-size:20px;line-height:1.55;margin:0}
+.sentence .blank{display:inline-block;min-width:4em;border-bottom:3px solid var(--blue);color:transparent}
+.sentence .target{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--blue)}
+.ask{font:700 22px/1.25 var(--display);margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:19px;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font:700 14px/1 var(--display)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{margin:0;font:800 22px/1.2 var(--display)}
+.fb.ok h3{color:var(--good)} .fb.no h3{color:var(--bad)}
+.fb p{margin:0}
+.tip{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px}
+.tip b{color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 18px/1 var(--display);background:var(--blue);color:var(--surface)}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.say{border:0;background:var(--blue-soft);color:var(--blue);border-radius:50%;width:34px;height:34px;display:inline-grid;place-items:center;vertical-align:middle;flex:none}
+.say svg{width:18px;height:18px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* flashcard */
+.flash{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;cursor:pointer;background:transparent;width:100%}
+.flash .big{font:800 clamp(34px,8vw,52px)/1.05 var(--display);margin:0;overflow-wrap:anywhere}
+.flash .eq{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.flash .syn{font:800 clamp(26px,6vw,38px)/1.1 var(--display);color:var(--blue);margin:0}
+.flash .mean{margin:0;max-width:52ch}
+
+/* results + list */
+.score{font:800 56px/1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.missed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.missed li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wl .pair{font-size:18px}
+.wl .pair b{font-family:var(--display);font-size:20px}
+.wl .pair span{color:var(--blue);font-weight:700}
+.wl .m{grid-column:1/-1;font-size:15px;color:var(--muted)}
+.star{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 8px;border-radius:8px}
+.star[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.tiles{grid-template-columns:1fr}}
+.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile .lab{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .val{font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .det{font-size:14px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;min-width:0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:has(+ tr td[colspan]) td{border-bottom:0}
+.tbl td:first-child:not([colspan]){white-space:nowrap}
+.tbl td.n,.tbl th.n{text-align:right}
+.head p.who{margin:6px 0 0;font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.who a,.who button{color:var(--blue);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.status{margin:-6px 0 0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--ink)}
+.savenote{margin:-10px 0 0;font-size:13px;color:var(--muted)}
+.savenote.saved,.savenote.ready{color:var(--good)}
+.savenote.error{color:var(--bad)}
+.src{font-size:13px;color:var(--muted);margin:0}
+#m-progress[aria-pressed="true"]{background:var(--blue);color:var(--surface)}
+footer{font-size:13px;color:var(--muted);text-align:center}
+.opts.one{grid-template-columns:1fr}
+.opts.one .opt{font-size:17px;line-height:1.35}
+.qtag{margin:0;font-size:14px;color:var(--muted)}
+.qtag b{color:var(--bad);text-transform:none;letter-spacing:0}
+.sentence .blank.show{color:inherit}
+.fq{font-size:20px;line-height:1.5;margin:0;text-align:left}
+.psg{margin:4px 0 12px;padding:12px 14px;border-left:4px solid var(--blue);background:rgba(37,99,235,.06);border-radius:8px;font-size:16px;line-height:1.55;text-align:left;white-space:pre-line}
+.psg b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.flash .psg{font-size:14px}
+.sciq{font-size:18px;line-height:1.5;text-align:left;display:flex;flex-direction:column;gap:10px}
+.sciq .ln{display:block}
+.sciq .ln .blank{color:transparent;border-bottom:3px solid var(--blue)}
+.pic{display:block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;max-width:100%;align-self:flex-start;cursor:zoom-in}
+.pic img{display:block;max-width:100%;height:auto}
+.pic.fail{cursor:pointer}
+.pic.fail::after{content:"The picture did not load. Tap to try again.";display:block;margin-top:8px;font:700 16px/1.4 var(--display);color:var(--bad)}
+.opic{display:block;width:100%;max-width:400px;height:auto;background:#fff;border-radius:8px}
+.opts.pics .opt{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}
+.opts.pics .opic{align-self:center}
+.whys .opic,.fb .opic,.m .opic{max-width:240px;border:1px solid var(--line);margin:4px 0 6px}
+.opts[hidden]{display:none}
+.wbox{border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.wbox p{margin:0}
+.wbox textarea{font:inherit;font-size:18px;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.mytext{white-space:pre-wrap;background:var(--blue-soft);border-radius:8px;padding:10px 12px}
+.model{background:var(--good-soft);border-radius:8px;padding:10px 12px}
+.aip{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.aip li{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line)}
+.aip .ic{flex:none;font:700 20px/1.3 var(--display);width:20px;text-align:center}
+.aip .yes .ic{color:var(--good)} .aip .no .ic{color:var(--bad)} .aip .partly .ic{color:var(--blue)}
+.slip{background:var(--bad-soft);border-radius:8px;padding:10px 12px}
+.mk{color:var(--muted);font-weight:400}
+.whys summary{cursor:pointer;font-weight:700;padding:6px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:2px 0 0}
+#why .fb{margin-top:12px}
+.fb.plain{background:var(--paper);border:1px solid var(--line);gap:12px}
+.cer,.kws,.whys{display:flex;flex-direction:column;gap:6px}
+.cer p{padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.cer span{display:block;font-size:13px;font-weight:700;color:var(--blue)}
+.kws ul{margin:0;padding-left:22px}
+.whys p{font-size:16px;padding:8px 0;border-top:1px solid var(--line)}
+.whys i{color:var(--muted);font-style:normal}
+.whys .mine i{color:var(--bad)}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(10,15,28,.88);display:flex;flex-direction:column}
+.zbar{display:flex;justify-content:flex-end;gap:10px;padding:12px;padding-top:max(12px,env(safe-area-inset-top,0px))}
+.zpan{flex:1;overflow:auto;display:flex;padding:12px;min-height:0}
+.zpan img{display:block;margin:auto;background:#fff;border-radius:6px;flex:none;cursor:zoom-in}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="chbox" aria-label="Chapter">S4</div>
+    <div style="min-width:0"><h1 id="title"></h1><p id="sub"></p><p id="who" class="who" hidden></p></div>
+    <button class="btn ghost" id="m-progress" data-mode="progress" style="flex:none">Progress</button>
+  </header>
+  <div class="rule" id="rule"></div>
+
+  <nav class="modes" aria-label="Practice mode">
+    <button id="m-quiz" data-mode="quiz">Quiz</button>
+    <button id="m-reverse" data-mode="reverse">Find the word</button>
+    <button id="m-learn" data-mode="learn">Flashcards</button>
+    <button id="m-list" data-mode="list">Word list</button>
+  </nav>
+
+  <div class="bar" id="bar">
+    <label for="set">Practise</label>
+    <select id="set" class="grow"></select>
+    <span id="typeBox" style="display:flex;flex:1 1 240px;gap:10px;align-items:center;min-width:0" hidden><label for="type">Topic</label><select id="type" class="grow"></select></span>
+    <span id="kindBox" style="display:flex;flex:1 1 240px;gap:10px;align-items:center;min-width:0" hidden><label for="kind">Type</label><select id="kind" class="grow"></select></span>
+  </div>
+  <p class="status" id="status"></p>
+  <p class="savenote checking" id="saveNote">Checking where progress is saved…</p>
+
+  <main id="stage" class="card" aria-live="polite"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script src="flag.js"></script>
+<script src="pics.js"></script>
+<script>
+const CHAPTER={"num": 204, "key": "sci-s04", "title": "Fair Tests & Experiments", "label": "Skills Practice", "unit": "questions", "itemWord": "question", "typeFilter": true, "pages": "S4", "round": 20, "mixTricky": 6, "noReverse": true, "listLabel": "Question list", "missHead": "Questions to look at again", "rule": "Variables, fair tests, reliable results and better experiments. In open-ended questions, choose the best answer first, then write it yourself.", "footer": "New practice questions, one skill at a time.", "pairWord": "", "cardHint": "Think of the answer, then tap to check.", "swapLabel": "", "joiner": "", "rules": {},"forwardPrompt":()=>``,"reversePrompt":()=>``,"relation":()=>``};
+const IMGS={};
+const ENTRIES=[{"w": "Fair Tests & Experiments 1", "a": "The temperature of the water", "wm": "“If A affects B”: change A, measure B, and keep everything else the same.", "am": "", "s": "Mei wants to find out if the temperature of water affects how fast sugar dissolves. Which variable should she change?", "t": "mcq", "o": ["The temperature of the water", "The mass of the sugar", "The volume of the water", "The time taken for the sugar to dissolve"], "why": {"The mass of the sugar": "Keep this the same. More sugar takes longer to dissolve.", "The volume of the water": "Keep this the same. It also affects how fast sugar dissolves.", "The time taken for the sugar to dissolve": "This is what she measures."}, "n": "1", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 2", "a": "The time taken for the sugar to dissolve", "wm": "“How fast sugar dissolves” is the result. It is measured by the time taken.", "am": "", "s": "Mei wants to find out if the temperature of water affects how fast sugar dissolves. Which variable should she measure?", "t": "mcq", "o": ["The time taken for the sugar to dissolve", "The mass of the sugar that is added at the start", "The volume of water in the beaker", "The size of the beaker"], "why": {"The mass of the sugar that is added at the start": "This is kept the same.", "The volume of water in the beaker": "This is kept the same.", "The size of the beaker": "This is kept the same."}, "n": "2", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 3", "a": "10 cm copper wire, 2 batteries; 30 cm copper wire, 2 batteries", "wm": "Only the length of the wire should be different. All the other variables must be the same.", "am": "", "s": "Raju wants to find out if the length of a wire affects the brightness of a bulb. Which two set-ups should he compare?", "t": "mcq", "o": ["10 cm copper wire, 2 batteries; 30 cm copper wire, 2 batteries", "10 cm copper wire, 2 batteries; 30 cm copper wire, 3 batteries", "10 cm copper wire, 2 batteries; 30 cm iron wire, 2 batteries", "10 cm copper wire, 2 batteries; 10 cm copper wire, 3 batteries"], "why": {"10 cm copper wire, 2 batteries; 30 cm copper wire, 3 batteries": "The number of batteries is also different, so the test is not fair.", "10 cm copper wire, 2 batteries; 30 cm iron wire, 2 batteries": "The material of the wire is also different, so the test is not fair.", "10 cm copper wire, 2 batteries; 10 cm copper wire, 3 batteries": "The length is the same. This tests the number of batteries."}, "n": "3", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments", "oi": {"10 cm copper wire, 2 batteries; 30 cm copper wire, 2 batteries": "img/wires-1.svg", "10 cm copper wire, 2 batteries; 30 cm copper wire, 3 batteries": "img/wires-2.svg", "10 cm copper wire, 2 batteries; 30 cm iron wire, 2 batteries": "img/wires-3.svg", "10 cm copper wire, 2 batteries; 10 cm copper wire, 3 batteries": "img/wires-4.svg"}, "pick": 1, "ask": "Which picture shows them?"}, {"w": "Fair Tests & Experiments 4", "a": "To make the results more reliable", "wm": "Repeating shows if the results are consistent, and the average reduces the effect of a mistake in one reading.", "am": "", "s": "Why should an experiment be repeated and the average taken?", "t": "mcq", "o": ["To make the results more reliable", "To make the test fair", "To change more variables", "To make sure that the results are the same as a friend’s"], "why": {"To make the test fair": "A test is fair when only one variable is changed. Repeating does not do this.", "To change more variables": "Only one variable should be changed.", "To make sure that the results are the same as a friend’s": "You repeat your own experiment. You do not copy results."}, "n": "4", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 5", "a": "Repeat the test, because this reading is very different from the others", "wm": "A reading that is very different may be a mistake. Repeat the test to check it.", "am": "", "s": "Ben measures how high a ball bounces when it is dropped from 1 m. His results are 60 cm, 61 cm and 35 cm. What should he do about the 35 cm reading?", "t": "mcq", "o": ["Repeat the test, because this reading is very different from the others", "Keep it and use it as the final answer", "Change it to 60 cm so that it matches the others", "Drop the ball from a height of 2 m for the next try, to get a higher bounce"], "why": {"Keep it and use it as the final answer": "One odd reading should not be the final answer.", "Change it to 60 cm so that it matches the others": "Never change results. This is not honest.", "Drop the ball from a height of 2 m for the next try, to get a higher bounce": "Changing the height makes it a different test."}, "n": "5", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 6", "a": "It is a control set-up to compare with the plant in the dark.", "wm": "A control is used for comparison. It shows that the difference in growth is caused by the change (no light).", "am": "", "s": "Siti puts one plant in the light and one in the dark. After a week, only the plant in the light grows well. What is the purpose of the plant in the light?", "t": "mcq", "o": ["It is a control set-up to compare with the plant in the dark.", "It makes the results more reliable.", "It helps the plant in the dark to grow well after the week is over.", "It shows that the plants are different."], "why": {"It makes the results more reliable.": "Reliability comes from repeating the experiment.", "It helps the plant in the dark to grow well after the week is over.": "The plants are kept in different places.", "It shows that the plants are different.": "The plants must be the same kind and size at the start."}, "n": "6", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 7", "a": "The two places are different in more ways than the fan.", "wm": "The garden may be hotter, windier or more humid than the kitchen. Both towels should be in the same place.", "am": "", "s": "Ali wants to find out if a fan makes a wet towel dry faster. He hangs towel A in front of a fan in the kitchen and towel B in the garden with no fan. Why is his test not fair?", "t": "mcq", "o": ["The two places are different in more ways than the fan.", "He uses two towels, but he needs only one towel in each test.", "He uses wet towels and not dry towels.", "He does not measure the length of the fan."], "why": {"He uses two towels, but he needs only one towel in each test.": "He needs two towels to compare.", "He uses wet towels and not dry towels.": "The question is about wet towels drying.", "He does not measure the length of the fan.": "The size of the fan does not make the test unfair here."}, "n": "7", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 8", "a": "Does the thickness of a cup affect how fast hot water cools?", "wm": "The thickness can be changed and the temperature can be measured. The others are opinions.", "am": "", "s": "Which question can be tested by a fair test?", "t": "mcq", "o": ["Does the thickness of a cup affect how fast hot water cools?", "Is a paper cup prettier than a glass cup?", "Why do people like hot drinks?", "Should all schools stop using plastic cups for hot drinks soon?"], "why": {"Is a paper cup prettier than a glass cup?": "“Prettier” is an opinion. It cannot be measured.", "Why do people like hot drinks?": "There is no variable that can be changed and measured.", "Should all schools stop using plastic cups for hot drinks soon?": "This asks for an opinion."}, "n": "8", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 9", "a": "To find out how the mass of a ball affects the depth of the dent", "wm": "Aim = how (what is changed) affects (what is measured).", "am": "", "s": "Hui Min drops balls of different masses from the same height into sand. She measures the depth of the dent. What is her aim?", "t": "mcq", "o": ["To find out how the mass of a ball affects the depth of the dent", "To find out how the depth of the dent in the sand affects the mass of a ball", "To find out how the height affects the depth of the dent", "To find out how sand affects the mass of a ball"], "why": {"To find out how the depth of the dent in the sand affects the mass of a ball": "This is the wrong way round. She changes the mass and measures the dent.", "To find out how the height affects the depth of the dent": "The height is the same each time, so it is not tested.", "To find out how sand affects the mass of a ball": "The mass of a ball does not change in sand."}, "n": "9", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 10", "a": "J and K", "wm": "J and K are different only in water (wet or dry). The temperature and the number of seeds are the same.", "am": "", "s": "An experiment has these set-ups. J: 5 seeds, wet cotton, 28°C. K: 5 seeds, dry cotton, 28°C. L: 5 seeds, wet cotton, 2°C. Which two set-ups show whether seeds need water to germinate?", "t": "mcq", "o": ["J and K", "J and L", "K and L", "L only"], "why": {"J and L": "J and L are different in temperature. They test warmth.", "K and L": "K and L are different in two ways: water and temperature.", "L only": "You need two set-ups to compare."}, "n": "10", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 11", "a": "Use a stopwatch and drop it from a greater height, so that the time is longer to measure", "wm": "A longer time is easier to measure, because a small delay in pressing the stopwatch matters less.", "am": "", "s": "Tom measures the time a spinner takes to fall. What is the best way to make his readings more accurate?", "t": "mcq", "o": ["Use a stopwatch and drop it from a greater height, so that the time is longer to measure", "Count “one, two, three” in his head", "Use a different spinner for each reading", "Drop it from a different height each time, and add up all of the different times at the end"], "why": {"Count “one, two, three” in his head": "Counting in your head is not accurate.", "Use a different spinner for each reading": "The spinner must be the same to compare the readings.", "Drop it from a different height each time, and add up all of the different times at the end": "The height must be the same for every reading."}, "n": "11", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 12", "a": "It stops water from evaporating from the surface", "wm": "With oil on top, the water level can go down only because the plant takes in water.", "am": "", "s": "Oil is poured on top of the water in a jar that holds a plant with roots. Why is the oil needed when measuring how much water the plant takes in?", "t": "mcq", "o": ["It stops water from evaporating from the surface", "It gives the plant more food", "It stops the roots of the plant from taking in the water", "It keeps the water warm"], "why": {"It gives the plant more food": "The plant makes its own food in the leaves.", "It stops the roots of the plant from taking in the water": "The roots are below the oil and can still take in water.", "It keeps the water warm": "The oil is there to stop evaporation, not to keep the water warm."}, "n": "12", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 13", "a": "Q and R", "wm": "Q and R have the same material and the same temperature. Only the volume is different.", "am": "", "s": "Four cups hold hot water. P: 100 ml, 80°C, metal. Q: 100 ml, 80°C, foam. R: 200 ml, 80°C, foam. S: 100 ml, 60°C, metal. Which two cups show how the volume of water affects how fast it cools?", "t": "mcq", "o": ["Q and R", "P and Q", "P and S", "R and S"], "why": {"P and Q": "Only the material is different. This tests the material.", "P and S": "Only the starting temperature is different. This tests the temperature.", "R and S": "The volume, temperature and material are all different."}, "n": "13", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 14", "a": "Keep the distance between the torch and the box the same", "wm": "The distance also affects the amount of light. Only the size of the hole should change.", "am": "", "s": "Lina uses 3 identical boxes with holes of different sizes to test how the size of a hole affects the light inside. She uses the same torch, but the torch is at a different distance each time. What must she correct?", "t": "mcq", "o": ["Keep the distance between the torch and the box the same", "Use a different torch for each box, so that no torch is used twice", "Make all the holes the same size", "Use boxes of different sizes"], "why": {"Use a different torch for each box, so that no torch is used twice": "A different torch would be another variable that changes.", "Make all the holes the same size": "The size of the hole is what she is testing, so it must be different.", "Use boxes of different sizes": "The boxes must be identical."}, "n": "14", "topic": "Fair tests & experiments", "bk": "A", "sec": "Fair tests & experiments"}, {"w": "Fair Tests & Experiments 15", "a": "A different car may move at a different speed, so with the same car, only the length of the ramp affects the result.", "wm": "Do not stop at “to make it fair”. Say that only the variable being tested affects the result.", "am": "", "s": "In an experiment on how the length of a ramp affects the speed of a toy car, the same car is used every time. Explain why this is important.", "t": "mcq", "o": ["A different car may move at a different speed, so with the same car, only the length of the ramp affects the result.", "It makes the test fair, because a fair test is always needed in every experiment that we do.", "It makes the results more reliable, because the car is the same, so it can be used again for many more tries on the ramp.", "A different car may cost more money, so with the same car, the experiment is easier to do."], "why": {"It makes the test fair, because a fair test is always needed in every experiment that we do.": "This does not say how the same car makes the test fair.", "It makes the results more reliable, because the car is the same, so it can be used again for many more tries on the ramp.": "Reliability comes from repeating the test. The same car makes the test fair.", "A different car may cost more money, so with the same car, the experiment is easier to do.": "The cost has nothing to do with a fair test."}, "n": "15", "topic": "Fair tests & experiments", "bk": "B", "sec": "Fair tests & experiments", "cer": {"c": "In a fair test, only one variable is changed.", "e": "The same car is used, and the length of the ramp is changed.", "r": "Any difference in speed is caused only by the length of the ramp."}, "kw": ["only the length of the ramp is changed", "any difference in the result is due to the length of the ramp"]}, {"w": "Fair Tests & Experiments 16", "a": "Use more seeds in each set-up, because one seed may be dead or damaged and not germinate.", "wm": "With many seeds, one bad seed does not change the conclusion. (In fact, seeds do not need light to germinate.)", "am": "", "s": "Ken tested 1 seed in the light and 1 seed in the dark. The seed in the dark did not germinate. He concluded that seeds need light. Suggest one way to make his results more reliable and explain why.", "t": "mcq", "o": ["Use more seeds in each set-up, because one seed may be dead or damaged and not germinate.", "Use a brighter light in the first set-up, because the seed needs a lot more light before it can start to germinate.", "Use more seeds in each set-up, because more seeds will make the test look better.", "Use one seed only in the light, because the seed in the dark did not germinate at all."], "why": {"Use a brighter light in the first set-up, because the seed needs a lot more light before it can start to germinate.": "A brighter light does not make the results more reliable.", "Use more seeds in each set-up, because more seeds will make the test look better.": "“Look better” is not a reason. Say what could go wrong with only one seed.", "Use one seed only in the light, because the seed in the dark did not germinate at all.": "He needs both set-ups to compare."}, "n": "16", "topic": "Fair tests & experiments", "bk": "B", "sec": "Fair tests & experiments", "cer": {"c": "Results are more reliable when there are more samples or more tries.", "e": "There was only 1 seed in each set-up.", "r": "That seed could be dead or damaged. With more seeds, one bad seed does not affect the conclusion."}, "kw": ["use more seeds (or repeat the experiment)", "one seed may be dead or damaged"]}, {"w": "Fair Tests & Experiments 17", "a": "Put pieces of the same size into the same volume of water for the same time. Then measure the water left in each beaker.", "wm": "A plan needs: what is kept the same (size, volume, time) and what is measured (the water left).", "am": "", "s": "Amy wants to find out which of three cloths, X, Y or Z, absorbs the most water. Describe how she can carry out a fair test.", "t": "mcq", "o": ["Put pieces of the same size into the same volume of water for the same time. Then measure the water left in each beaker.", "Put pieces of any size into water, one after another. Then feel which cloth is the wettest with her hand.", "Put pieces of the same size into different volumes of water for the same time. Then measure the water left in each beaker.", "Put all three pieces into one big beaker of water. Then measure the water left in the beaker."], "why": {"Put pieces of any size into water, one after another. Then feel which cloth is the wettest with her hand.": "The size must be the same, and feeling with a hand is not a measurement.", "Put pieces of the same size into different volumes of water for the same time. Then measure the water left in each beaker.": "The volume of water must be the same to compare the water left.", "Put all three pieces into one big beaker of water. Then measure the water left in the beaker.": "She cannot tell how much water each cloth absorbed."}, "n": "17", "topic": "Fair tests & experiments", "bk": "B", "sec": "Fair tests & experiments", "cer": {"c": "In a fair test, only one variable is changed and the result is measured.", "e": "The type of cloth is changed. The size, volume of water and time are kept the same.", "r": "The beaker with the least water left shows the cloth that absorbs the most water."}, "kw": ["same size of cloth", "same volume of water and same time", "measure the volume of water left"]}, {"w": "Fair Tests & Experiments 18", "a": "It is a control. It shows that the difference between the plants is caused only by the lack of carbon dioxide.", "wm": "Use the word “comparison” or “control” and link it to the variable (carbon dioxide).", "am": "", "s": "Two set-ups are used to show that a plant needs carbon dioxide to make food. One has a substance that absorbs carbon dioxide. Explain why the set-up without the substance is needed.", "t": "mcq", "o": ["It is a control. It shows that the difference between the plants is caused only by the lack of carbon dioxide.", "It is a control. It is always needed in an experiment.", "It is a spare. It can be used if the first plant dies during the experiment.", "It is a repeat. It makes the results more reliable, because there are two plants and not only one plant in the experiment."], "why": {"It is a control. It is always needed in an experiment.": "This does not say what the control shows in this experiment.", "It is a spare. It can be used if the first plant dies during the experiment.": "It is used for comparison, not as a spare.", "It is a repeat. It makes the results more reliable, because there are two plants and not only one plant in the experiment.": "It is not a repeat, because the two set-ups are different in one variable."}, "n": "18", "topic": "Fair tests & experiments", "bk": "B", "sec": "Fair tests & experiments", "cer": {"c": "A control is used for comparison.", "e": "The two set-ups are the same, but one has no carbon dioxide.", "r": "If only the plant with carbon dioxide makes food, the difference is caused by carbon dioxide."}, "kw": ["control / for comparison", "only carbon dioxide is different", "the result is caused by the lack of carbon dioxide"]}, {"w": "Fair Tests & Experiments 19", "a": "Use the same volume of water in both, so that only the exposed surface area is different.", "wm": "Find the extra variable that is different: the volume. Then say why it must be the same.", "am": "", "s": "Zul wants to find out if the exposed surface area of water affects how fast it evaporates. He pours 100 ml of water into a wide dish and 200 ml of water into a narrow glass, and leaves both in the same room. What should he change? Explain why.", "t": "mcq", "o": ["Use the same volume of water in both, so that only the exposed surface area is different.", "Use the same container for both, so that the exposed surface area is the same.", "Put the two containers in different rooms, so that the temperature of the air is different.", "Use the same volume of water in both, so that both dry up at the same time."], "why": {"Use the same container for both, so that the exposed surface area is the same.": "The exposed surface area is what he is testing, so it must be different.", "Put the two containers in different rooms, so that the temperature of the air is different.": "This adds one more variable that changes.", "Use the same volume of water in both, so that both dry up at the same time.": "The volume must be the same for a fair test, but the times should be different if surface area has an effect."}, "n": "19", "topic": "Fair tests & experiments", "bk": "B", "sec": "Fair tests & experiments", "cer": {"c": "In a fair test, only the variable being tested is different.", "e": "The volumes are different: 100 ml and 200 ml.", "r": "He should use the same volume, so that only the exposed surface area affects how fast the water evaporates."}, "kw": ["same volume of water", "only the exposed surface area is different"]}, {"w": "Fair Tests & Experiments 20", "a": "It is more reliable, because an average of three readings reduces the effect of a mistake in one reading.", "wm": "“Reliable” is for repeating. “Fair” is for changing only one variable.", "am": "", "s": "Nora measures her heart rate after running. She takes three readings and calculates the average. Her friend takes one reading. Explain why Nora’s result is better.", "t": "mcq", "o": ["It is more reliable, because an average of three readings reduces the effect of a mistake in one reading.", "It is more fair, because she took three readings and not one reading, so only one variable was changed.", "It is more reliable, because three readings always give a bigger number than one reading.", "It is better, because she worked harder than her friend and took more time."], "why": {"It is more fair, because she took three readings and not one reading, so only one variable was changed.": "Taking more readings does not make a test fair. It makes the result more reliable.", "It is more reliable, because three readings always give a bigger number than one reading.": "The average is not always bigger.", "It is better, because she worked harder than her friend and took more time.": "Say what happens to the result: it is more reliable."}, "n": "20", "topic": "Fair tests & experiments", "bk": "B", "sec": "Fair tests & experiments", "cer": {"c": "Repeated readings make results more reliable.", "e": "Nora took three readings and her friend took one.", "r": "The average reduces the effect of a mistake in one reading, so Nora’s result is more reliable."}, "kw": ["more reliable", "reduces the effect of a mistake in one reading"]}];
+
+</script>
+<script>
+(function(){
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",topic:x.topic||"",bk:x.bk||"",mark:x.mark||null,cer:x.cer||null,kw:x.kw||null,fix:!!x.fix,nowrite:!!x.nowrite,oi:x.oi||null,pick:!!x.pick,cap:x.cap||null,askQ:x.ask||""}));
+let W = ALL.filter(e=>!e.skip), typeSel='',kindSel='';
+const trkN=()=>W.filter(e=>tricky.has(e.key)).length;
+const alts = a=>a.split("/").map(s=>s.trim());
+const show = a=>a.replace(/\//g," / ");
+const GL={};ALL.forEach(e=>{GL[e.word.toLowerCase()]=GL[e.word.toLowerCase()]||e.meaning;alts(e.syn).forEach(s=>{GL[s.toLowerCase()]=GL[s.toLowerCase()]||e.am})});
+const PAIRTERMS=[...new Set(W.filter(e=>e.type==="pair").flatMap(e=>[e.word,...alts(e.syn)]))];
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gloss=w=>GL[String(w).toLowerCase()]||"";
+
+
+
+
+/* ---------- hosted mode: Supabase storage when not inside Claude ---------- */
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const HOSTED=true, PREVIEW=!!window.SCI_PREVIEW;   // PREVIEW: sample page, saves on this device only
+const LEARNER=PREVIEW?"Sample":(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
+/* My Mistakes pages share one progress record (CHAPTER.store); time and question counts stay with the page */
+const STORE=CHAPTER.store||null,chOf=kind=>kind==="learner"&&STORE?STORE.num:CHAPTER.num;
+function supaDB(learner){
+  const H={"Content-Type":"application/json"};   // FAMILY.fetch adds the sign-in
+  const base=SUPA.url+"/rest/v1/science_progress";
+  const q=(kind,key)=>`?learner=eq.${encodeURIComponent(learner)}&chapter=eq.${chOf(kind)}&kind=eq.${kind}`+(key!=null?`&key=eq.${encodeURIComponent(key)}`:"");
+  const fail=async r=>{let m="";try{m=(await r.json()).message||""}catch(e){}return {code:"error "+r.status,message:m}};
+  return {
+    doc(p){const i=p.indexOf("/"),kind=p.slice(0,i),key=p.slice(i+1);return {
+      async set(data){const r=await FAMILY.fetch(base+"?on_conflict=learner,chapter,kind,key",{method:"POST",headers:{...H,"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner,chapter:chOf(kind),kind,key,data,updated_at:new Date().toISOString()})});if(!r.ok)throw await fail(r)},
+      async get(){const r=await FAMILY.fetch(base+q(kind,key)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();return {exists:j.length>0,data:()=>j[0]&&j[0].data}}
+    }},
+    collection(kind){return {onSnapshot(next,err){
+      const load=async()=>{try{const r=await FAMILY.fetch(base+q(kind)+"&select=data",{headers:H});if(!r.ok)throw await fail(r);const j=await r.json();next({docs:j.map(x=>({data:()=>x.data})),metadata:{fromCache:false}})}catch(e){err&&err(e)}};
+      load();const iv=setInterval(load,60000);return ()=>clearInterval(iv)}}}
+  };
+}
+/* learner state: which words have been asked, and which are tricky */
+const LKEY=(STORE||CHAPTER).key+"-learner"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():""), ROUND=CHAPTER.round||(CHAPTER.num>=1000?1e9:10), MIX_AT=10, MIX_TRICKY=CHAPTER.mixTricky||3, GRADUATE=2;
+let L={seen:{},tricky:[],updatedAt:0};
+try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen)L=s;else{const old=JSON.parse(localStorage.getItem(CHAPTER.key+"-tricky")||"[]");L.tricky=old}}catch(e){}
+const known=a=>(a||[]).filter(k=>ALL.some(e=>e.key===k));
+const mine=a=>STORE?(a||[]):known(a);   // a shared record also holds questions of the other pages: never drop them
+let tricky=new Set(mine(L.tricky));
+/* spaced review: a tricky item that has been learned (2 right in a row) comes back after 3 days, then after 7 more days.
+   seen[key].r = review stage (1 or 2), seen[key].d = day it is due. A wrong answer puts it back on the tricky list. */
+const REVIEW_DAYS=[3,7], REVIEW_FROM=Date.UTC(2026,11,25,16);
+const dayStart=(t,add)=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+(add||0));return d.getTime()};
+let learnerDirty=false, lastReview="";
+function mig(){ // once per page: items learned from their mistakes since 18 Dec 2026 get a review date too
+  const keys=new Set(ALL.map(e=>e.key));
+  if(!STORE)for(const k in L.seen)if(!keys.has(k)&&L.seen[k].r){delete L.seen[k].r;delete L.seen[k].d;learnerDirty=true}
+  if(L.rv)return;L.rv=1;
+  for(const k in L.seen){const s=L.seen[k];if(keys.has(k)&&!s.r&&s.n>s.ok&&!tricky.has(k)&&s.last>=REVIEW_FROM){s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0])}}
+  if(Object.keys(L.seen).length){learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+}
+const isDue=k=>{const s=L.seen[k];return !!(s&&s.r&&s.d<=Date.now()&&!tricky.has(k))};
+const dueList=()=>W.filter(e=>isDue(e.key)).sort((a,b)=>L.seen[a.key].d-L.seen[b.key].d);
+const rvTip=()=>lastReview?`<p class="tip">${lastReview}</p>`:"";
+mig();
+const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(mine(L.tricky));mig()}}catch(e){}};
+const saveL=()=>{L.tricky=[...tricky];L.updatedAt=Date.now();learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}scheduleSave()};
+const saveTricky=saveL;
+const unseen=()=>W.filter(e=>!L.seen[e.key]);
+const lastAsked=e=>(L.seen[e.key]&&L.seen[e.key].last)||0;
+function record(word,ok){
+  loadL();const s=L.seen[word]||(L.seen[word]={n:0,ok:0,streak:0,last:0});
+  const due=isDue(word);lastReview="";
+  s.n++;s.last=Date.now();let graduated=false;
+  if(ok){s.ok++;s.streak++;
+    if(tricky.has(word)&&s.streak>=GRADUATE){tricky.delete(word);graduated=true;s.r=1;s.d=dayStart(s.last,REVIEW_DAYS[0]);lastReview=`It will come back in ${REVIEW_DAYS[0]} days to check that you still remember it.`}
+    else if(due&&s.r===1){s.r=2;s.d=dayStart(s.last,REVIEW_DAYS[1]);lastReview=`<b>You remembered it!</b> It will come back one last time in ${REVIEW_DAYS[1]} days.`}
+    else if(due){delete s.r;delete s.d;lastReview="<b>You still remember it.</b> This one is fully learned!"}}
+  else{s.streak=0;delete s.r;delete s.d;tricky.add(word)}
+  saveL();return graduated;
+}
+/* a round: 10 new words; once there are more than 10 tricky words, 3 tricky + 7 new.
+   When new words run out, fill with tricky words, then with the words seen longest ago. */
+function buildRound(){
+  const trk=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));
+  const fresh=shuffle(unseen());
+  const pick=[];const add=list=>{for(const e of list){if(pick.length>=ROUND)break;if(!pick.includes(e))pick.push(e)}};
+  add(dueList().slice(0,MIX_TRICKY));
+  if(trkN()>MIX_AT)add(trk.slice(0,MIX_TRICKY));
+  add(fresh);add(trk);
+  add(W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b)));
+  const nNew=pick.filter(e=>!L.seen[e.key]).length,nTricky=pick.filter(e=>tricky.has(e.key)).length;
+  return {items:shuffle(pick),mix:{nNew,nTricky,nReview:pick.length-nNew-nTricky}};
+}
+
+let mode="quiz", setSel="round";
+try{const m=localStorage.getItem(CHAPTER.key+"-mode");if(m)mode=m}catch(e){}
+if(location.hash==="#review"){mode="quiz";setSel="due"}
+if(location.hash.startsWith("#t=")){let t="";try{t=decodeURIComponent(location.hash.slice(3))}catch(e){}if(ALL.some(e=>e.topic===t)){mode="quiz";typeSel=t;W=ALL.filter(e=>e.topic===t)}}
+
+const KINDS=[["A","Multiple choice (Booklet A)"],["B","Open-ended, write it (Booklet B)"],["W","Science words"]];
+function fillTypes(){if(!CHAPTER.typeFilter)return;
+  const inK=ALL.filter(e=>!kindSel||e.bk===kindSel),inT=ALL.filter(e=>!typeSel||e.topic===typeSel),T=[...new Set(ALL.map(e=>e.topic))].sort();
+  const opt=(v,l,n,s)=>`<option value="${esc(v)}"${v===s?" selected":""}${n||v===s?"":" disabled"}>${esc(l)} (${n})</option>`;
+  $("#type").innerHTML=opt("","All topics",inK.length,typeSel)+T.map(x=>opt(x,x,inK.filter(e=>e.topic===x).length,typeSel)).join("");
+  $("#kind").innerHTML=opt("","All types",inT.length,kindSel)+KINDS.filter(([v])=>ALL.some(e=>e.bk===v)).map(([v,l])=>opt(v,l,inT.filter(e=>e.bk===v).length,kindSel)).join("")}
+function fillSets(){
+  const sel=$("#set");const quizish=mode==="quiz"||mode==="reverse";
+  const opts=quizish?[["round",ROUND<W.length?`Next round (${ROUND} questions)`:typeSel||kindSel?`All that match (${W.length} questions)`:`Whole set (${W.length} questions)`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`Only my tricky ${IW}s (${trkN()})`],["due",`Review again today (${dueList().length})`]]
+                    :[["all",`All ${(W).length} ${IW}s`],["new",`Only new ${IW}s (${unseen().length})`],["tricky",`My tricky ${IW}s (${trkN()})`]];
+  sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+  if(!opts.some(o=>o[0]===setSel))setSel=opts[0][0];
+  sel.value=setSel;
+  const left=unseen().length;
+  $("#status").innerHTML=`New ${IW}s left: <b>${left}</b> of ${W.length} · Tricky ${IW}s: <b>${trkN()}</b>`+(dueList().length?` · Review again today: <b>${dueList().length}</b>`:"")+(left===0?` · All ${IW}s seen! Rounds are now review.`:"");
+}
+function pool(){
+  if(setSel==="tricky")return W.filter(e=>tricky.has(e.key));
+  if(setSel==="new")return unseen();
+  return W;
+}
+
+const speakIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function sayBtn(t){return `<button class="say" data-say="${esc(t)}" aria-label="Hear ${esc(t)}">${speakIcon}</button>`}
+function say(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const v=new SpeechSynthesisUtterance(t);v.lang="en-GB";v.rate=.9;s.speak(v)}catch(e){}}
+function sentenceHTML(e,swap){
+  return esc(e.sentence).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`+(swap&&CHAPTER.swapLabel?` <span style="color:var(--blue)">(${CHAPTER.swapLabel} ${esc(show(e.syn))})</span>`:""));
+}
+function phraseHTML(e){return esc(e.sp).replace(/\{([^}]+)\}/,(_,w)=>`<span class="target">${w}</span>`)}
+function simBlank(e,part){const b=`<span class="blank">______</span>`;return esc(e.sentence).replace(/\{([^}]+)\}/,()=>`<b>${part==="noun"?`as ${esc(e.adj)} as ${b}`:`as ${b} as ${esc(e.noun)}`}</b>`)}
+function blankHTML(e){return esc(e.sentence).replace(/\{([^}]+)\}/,`<span class="blank">______</span>`)}
+function ruleHTML(e){const r=CHAPTER.rules&&CHAPTER.rules[e.g];return r?`<p class="tip"><b>Rule:</b> ${r}</p>`:""}
+function tipHTML(e){return e.note?`<p class="tip"><b>Tip:</b> ${esc(e.note)}</p>`:""}
+
+
+/* ---------- multiple-choice questions (Prelim Paper section) ---------- */
+const IW=CHAPTER.itemWord||"word", examOf=e=>/P5/.test(e.src)?"P5 exam":"prelim";
+window.PICV=f=>(IMGS[f]||{}).v;   // for pics.js
+const picHTML=f=>{const p=IMGS[f]||{};return `<button type="button" class="pic" data-pic="${esc(f)}" aria-label="Make the picture bigger"><img data-p="${esc(f)}" width="${p.w||0}" height="${p.h||0}" style="width:${Math.round((p.w||0)/2.4)}px;aspect-ratio:${p.w||1}/${p.h||1}" alt="${esc(p.alt||"Picture from the question")}"></button>`};
+function mcqText(e){return e.sentence.split("\n").map(s=>{const m=s.match(/^\[\[(.+)\]\]$/);return m?picHTML(m[1]):`<span class="ln">${esc(s).replace(/_{3,}/g,"<span class=\"blank\">______</span>")}</span>`}).join("")}
+const half=n=>n===0.5?"½":String(n).replace(".5","½");
+function mcqTag(e){return e.src?`${esc(e.src)} · ${e.bk==="W"?"Science word":`Booklet ${esc(e.bk)}`} · Q${esc(e.qn.replace(/ \(.*$/,""))}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="blank"?` · <b>you left this empty</b>`:""}`:`${esc(e.sec)} · Question ${esc(e.qn)}`}
+function mcqPsg(e){return e.psg?`<div class="psg"><b>${e.qk==="vt"?"Read this":"From the passage"}</b>${esc(e.psg)}</div>`:""}
+const capOf=(e,o)=>e.cap&&e.cap[o]||o;
+const optPic=(e,o)=>e.oi&&e.oi[o]?`<img class="opic" src="${esc(e.oi[o])}" alt="${esc(capOf(e,o))}">`:"";
+/* open-ended questions are written, not chosen; the few drawing questions (nowrite) keep their choices */
+const isW=e=>e.bk==="B"&&!e.nowrite;
+function mcqAsk(e){return e.askQ?e.askQ:isW(e)?`Write your answer${e.mark?` <span class="mk">[${half(e.mark[1])}]</span>`:""}`:e.bk==="B"?"Which answer would get full marks?":e.bk==="W"?"Which word is correct?":""}
+function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<div class="sentence sciq">${mcqText(e)}</div>${mcqAsk(e)?`<p class="ask">${mcqAsk(e)}</p>`:""}`}
+const PARTS=[["c","Science idea"],["e","Evidence from the question"],["r","Conclusion"]];
+const cerHTML=e=>e.cer?`<div class="cer"><b>How to build a full answer</b>${PARTS.map(([k,l])=>`<p class="cer-${k}"><span>${l}</span>${esc(e.cer[k])}</p>`).join("")}</div>`:"";
+const kwHTML=e=>e.kw?`<div class="kws"><b>Must have</b><ul>${e.kw.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`:"";
+function whyHTML(e,o){const ks=e.o.filter(x=>x!==e.syn&&e.why[x]).sort((a,b)=>(b===o)-(a===o));
+  const w=isW(e);return `<${w?"details":"div"} class="whys"><${w?"summary":"b"}>${w?"Common answers that lose marks":`Why the other answers are ${e.bk==="B"?"not the best":"wrong"}`}</${w?"summary":"b"}>${ks.map(x=>`<p${x===o?' class="mine"':""}>${optPic(e,x)}<i>${esc(capOf(e,x))}</i>${x===o?" <b>(you picked this)</b>":""}<br>${esc(e.why[x])}</p>`).join("")}</${w?"details":"div"}>`}
+function hisHTML(e,o,ok){
+  if(e.bk==="B"&&!e.src)return "";
+  if(e.bk==="B")return `<p class="tip"><b>In the ${examOf(e)}</b> ${e.his?`${/^You /.test(e.his)?esc(e.his[0].toLowerCase()+e.his.slice(1)).replace(/\.$/,""):`${e.nowrite?"your answer was":"you wrote"}: “${esc(e.his)}”`}`:"you left this empty"}${e.mark?` (${half(e.mark[0])} out of ${half(e.mark[1])})`:""}.</p>`;
+  if(!e.src)return "";
+  if(e.bk==="W")return `<p class="tip"><b>In the ${examOf(e)}</b> you ${e.st==="fixed"?"first ":""}wrote “${esc(e.his)}”${e.st==="fixed"?", then corrected it":""}.</p>`;
+  const h=e.his;
+  return `<p class="tip"><b>In the ${examOf(e)}</b> ${e.st==="changed"?(h?`you first chose “${esc(h)}”, then changed to the right answer.`:"you changed your answer before you got it right.")
+    :e.st==="unsure"?"you got this right but circled it.":e.st==="blank"?"you left this one empty. In an exam, always choose your best guess.":!h?`you got this one wrong.${ok?" You got it right this time!":""}`:`you chose “${esc(h)}”.${!ok&&o===h?" Same mistake again, so read the explanation carefully.":ok?" You got it right this time!":""}`}</p>`}
+function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"],w=isW(e);
+  const head=`<h3>${ok?praise[Math.floor(Math.random()*praise.length)]:!w?"Not quite. The best answer is shown in green.":all?"Good work! You fixed it with the hints.":n?`Almost. You have ${n} of ${e.kw.length} points.`:"Not yet. Read how to build the answer."}</h3>`;
+  const rv=graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so this question is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get this one right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip">${all?"You needed hints, so this question will come back later. Try to get every point on your first try.":"This question is now on your tricky list. It will come back in later rounds."}</p>`:rvTip();
+  $("#fb").innerHTML=`<div class="fb ${ok||all?"ok":"no"}">${head}</div><div id="why"><div class="fb plain">${e.oi&&!e.pick?optPic(e,e.syn):""}<p>${esc(e.meaning)}</p>${cerHTML(e)}${w?"":kwHTML(e)}${whyHTML(e,o)}${hisHTML(e,o,ok)}${rv}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div></div>`;
+  window.flagQ&&flagQ(e,STORE||CHAPTER);
+  $("#next").focus({preventScroll:true});
+}
+/* open-ended: write, the AI marks it and gives hints, he improves it once, then the full answer. Right = all points on the first try.
+   AI marker: Supabase Edge Function science-mark. If it cannot answer, he ticks the points himself. */
+async function aiMark(e,t){
+  const r=await FAMILY.fetch(SUPA.url+"/functions/v1/science-mark",{method:"POST",signal:AbortSignal.timeout(25000),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
+  if(!r.ok)throw new Error("error "+r.status);
+  const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
+  return m}
+const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
+function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):`Point ${i+1}: ${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
+function writeQ(e){
+  const box=$("#wbox"),q=Q.qs[Q.k],here=()=>document.body.contains(box)&&Q.qs[Q.k]===q&&!Q.answered;
+  box.addEventListener("keydown",ev=>ev.stopPropagation());
+  let first=null,busy=false;            // first: the text of the first try, once it is marked
+  const mine=text=>`<p class="ask">Your answer</p><p class="mytext">${esc(text)}</p>`,full=`<p class="ask">Full answer</p><p class="model">${esc(e.syn)}</p>`;
+  const self=(text,off)=>{const at=Date.now(),T=()=>[...box.querySelectorAll("input:checked")].map(x=>+x.value),save=()=>text&&saveWritten(e,{at,t:text,ticks:T()});
+    box.innerHTML=`${text?mine(text):""}${full}
+      ${text?`${off?`<p class="hint">The AI marker is not available now, so check your answer yourself.</p>`:""}<p><b>Tick each point that is in your answer.</b> The same idea in other words is fine. If you did not write it, do not tick it.</p>
+        ${e.kw.map((k,i)=>`<label class="chk"><input type="checkbox" value="${i}"> <span>${esc(k)}</span></label>`).join("")}
+        <div class="row"><button class="btn" type="button" id="wfin">Done ticking</button></div>`:kwHTML(e)}`;
+    if(!text){answer(null,0);return}
+    save();
+    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;box.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
+  const done=(text,m)=>{const n=m.points.filter(p=>p.r==="yes").length,all=n===e.kw.length;
+    box.innerHTML=`${mine(text)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${full}<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`;
+    answer(all&&first===null?e.syn:null,n,all)};
+  const giveUp=()=>{if(busy)return;if(first===null)self("");else done(first,lastM)};
+  let lastM=null;
+  const form=(text,m)=>{
+    box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}<p>${esc(m.mistake?"":m.tip)}</p><label class="ask" for="wtext">Change your answer</label>`:""}
+      <textarea id="wtext" rows="5" maxlength="1200" aria-label="Your answer" placeholder="Write in full sentences, like in the exam">${esc(text)}</textarea><p class="hint" id="wmsg" role="status"></p>
+      <div class="row"><button class="btn" type="button" id="wdone">${m?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
+    $("#wtext").oninput=()=>{Q.typing=true};$("#wskip").onclick=giveUp;
+    $("#wdone").onclick=async()=>{if(busy)return;const x=$("#wtext").value.trim();if(!x){$("#wtext").focus();return}
+      if(x===first){$("#wmsg").textContent="Change your answer first. Use the hints.";$("#wtext").focus();return}
+      busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wdone").textContent="Marking…";
+      let r=null;try{r=PREVIEW?null:await aiMark(e,x)}catch(err){}
+      busy=false;if(!here())return;
+      if(!r){self(x,true);return}
+      saveWritten(e,{at:Date.now(),t:x,ticks:r.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),ai:{r:r.points.map(p=>p.r),n:r.points.map(p=>p.note),m:r.mistake||""},try:first===null?1:2});
+      if(first!==null||r.points.every(p=>p.r==="yes")){done(x,r);return}
+      first=x;lastM=r;form(x,r);box.scrollIntoView({block:"nearest"})}};
+  form("",null);
+}
+/* written answers: one row per question, the last 10 attempts */
+const wkey=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return "w-"+h.toString(36)};
+const WKEY=(STORE||CHAPTER).key+"-written"+(LEARNER?"-"+LEARNER.toLowerCase():"");
+let wq=Promise.resolve();
+function saveWritten(e,a){
+  let all={};try{all=JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x){}
+  const k=wkey(e.key),r=all[k]||{k:e.key,src:e.src,n:e.qn,h:[]};
+  r.h=r.h.filter(x=>x.at!==a.at).concat(a).slice(-10);r.kw=e.kw;r.un=1;all[k]=r;
+  try{localStorage.setItem(WKEY,JSON.stringify(all))}catch(x){}
+  sendWritten()}
+function sendWritten(){if(!DB)return;wq=wq.then(async()=>{
+  let all={};try{all=JSON.parse(localStorage.getItem(WKEY)||"{}")}catch(x){}
+  for(const k in all)if(all[k].un){const r=all[k],n=JSON.stringify(r.h);
+    try{let h=r.h;const s=await DB.doc("learner/"+k).get();   // another device may have added attempts
+      if(s.exists&&s.data()&&Array.isArray(s.data().h)){const m=new Map(s.data().h.map(x=>[x.at,x]));h.forEach(x=>m.set(x.at,x));h=[...m.values()].sort((a,b)=>a.at-b.at).slice(-10)}
+      await DB.doc("learner/"+k).set({k:r.k,src:r.src,n:r.n,kw:r.kw,h,updatedAt:Date.now()});
+      const now=JSON.parse(localStorage.getItem(WKEY)||"{}");if(now[k]&&JSON.stringify(now[k].h)===n){now[k].h=h;delete now[k].un;localStorage.setItem(WKEY,JSON.stringify(now))}}catch(x){}}
+})}
+function mcqMiss(e){return `<li><span style="color:var(--muted);font-size:14px">${mcqTag(e)}</span><div class="sciq">${mcqText(e)}</div><b style="color:var(--blue)">Answer: ${esc(capOf(e,e.syn))}</b>${optPic(e,e.syn)}<br><span style="color:var(--muted)">${esc(e.meaning)}</span></li>`}
+function mcqRow(e){return `<li><div class="pair sciq"><span style="color:var(--muted);font-size:13px">${mcqTag(e)}</span>${mcqText(e)}</div>
+  <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+  <div class="m"><b style="color:var(--blue)">Answer: ${esc(capOf(e,e.syn))}</b>${optPic(e,e.syn)}. ${esc(e.meaning)}${e.his&&e.st!=="unsure"?` <br>In the ${examOf(e)} you ${e.st==="changed"?"first ":""}${e.bk==="B"?"wrote":"chose"} “${esc(e.his)}”.`:""}</div></li>`}
+function renderFq(){
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky questions":""}</span></div>
+    <div class="flash" id="card">
+      <p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}
+      <div class="fq sciq">${mcqText(e)}</div>
+      ${F.flip?`<span class="eq">Answer</span><p class="syn" style="font-size:clamp(20px,4.5vw,28px)">${esc(e.syn)}</p><p class="mean">${esc(e.meaning)}</p>`
+        :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=ev=>{if(ev.target.closest(".pic"))return;F.flip=!F.flip;if(F.flip)track.flip();renderFq()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderFq()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderFq()};
+  if(F.flip){$("#know").onclick=()=>adv();$("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()}}
+  else $("#flip").onclick=()=>{F.flip=true;track.flip();renderFq()};
+}
+
+/* ---------- quiz (forward + reverse) ---------- */
+let Q=null;
+function startQuiz(){
+  let items,mix=null;
+  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=shuffle(t)}
+  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=shuffle(t)}
+  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
+  else{const r=buildRound();items=r.items;mix=r.mix}
+  const qs=items.map(makeQ);
+  Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
+  renderQ();
+  PICS.warm(qs.slice(0,40).flatMap(q=>[...String(q.e.sentence||"").matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1])));   // so that the round also works without a connection
+}
+function pick3(list,skip){const out=[];for(const x of shuffle(list)){if(out.length===3)break;if(skip(x)||out.includes(x))continue;out.push(x)}return out}
+function makeQ(e){
+  if(e.type==="mcq")return {e,ans:e.syn,kind:"mcq",opts:e.fix?e.o.slice():shuffle(e.o)};
+  const rev=mode==="reverse";
+  if(e.type==="sim"){
+    const strip=s=>s.toLowerCase().replace(/^(a|an|the) /,"");
+    const CL=(CHAPTER.clusters||[]).filter(g=>g.includes(e.adj)).flat();
+    const sameAdj=new Set([e.adj,...CL]);
+    if(!rev){
+      const mine=new Set(e.nouns.map(strip));
+      // nouns that go with this adjective or a near-synonym are never wrong answers
+      W.forEach(x=>{if(sameAdj.has(x.adj))x.nouns.forEach(n=>mine.add(strip(n)))});
+      const cand=[...new Set(W.filter(x=>x!==e).map(x=>x.noun))].filter(n=>!mine.has(strip(n)));
+      return {e,ans:e.noun,kind:"sim",opts:shuffle([e.noun,...pick3(cand,n=>false)])};
+    }
+    const n0=strip(e.noun);
+    const bad=new Set(sameAdj);W.forEach(x=>{if(x.nouns.some(n=>strip(n)===n0))bad.add(x.adj)});
+    const cand=[...new Set(W.map(x=>x.adj))].filter(a=>!bad.has(a));
+    return {e,ans:e.adj,kind:"simrev",opts:shuffle([e.adj,...pick3(cand,a=>false)])};
+  }
+  if(e.type==="prov"){
+    const o=W.filter(x=>x!==e);
+    return rev?{e,ans:e.word,ask:"",kind:"provrev",opts:shuffle([e.word,...pick3(o.map(x=>x.word),x=>false)])}
+              :{e,ans:e.syn,ask:e.word,kind:"prov",opts:shuffle([e.syn,...pick3(o.map(x=>x.syn),x=>false)])};
+  }
+  if(e.type==="pv"){
+    const base=CHAPTER.family===false?"\u0000":e.word.split(" ")[0];
+    const others=W.filter(x=>x.type==="pv"&&x.word!==e.word&&x.tag!==e.tag);
+    if(!rev){
+      const fam=shuffle(others.filter(x=>x.word.split(" ")[0]===base)),rest=shuffle(others);
+      const opts=[e.syn];for(const x of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(x.syn))opts.push(x.syn)}
+      const shown=(e.sentence.match(/\{([^}]+)\}/)||[,e.word])[1];
+      return {e,ans:e.syn,ask:shown,kind:"pv",opts:shuffle(opts)};
+    }
+    const badPV=new Set(W.filter(x=>x.type==="pv"&&x.tag===e.tag).map(x=>x.word));
+    const cand=[...new Set(W.filter(x=>x.type==="pv"&&!badPV.has(x.word)).map(x=>x.word))];
+    const fam=shuffle(cand.filter(w=>w.split(" ")[0]===base)),rest=shuffle(cand);
+    const opts=[e.word];for(const w of fam.concat(rest)){if(opts.length===4)break;if(!opts.includes(w))opts.push(w)}
+    return {e,ans:e.word,ask:e.syn,kind:"pvrev",opts:shuffle(opts)};
+  }
+  if(e.type==="sub"){
+    const pool=W.filter(x=>x!==e&&!e.bf.has(x.word));
+    return rev?{e,ans:e.syn,ask:e.word,kind:"subrev",opts:shuffle([e.syn,...pick3(pool.map(x=>x.syn),x=>x===e.syn)])}
+              :{e,ans:e.word,ask:e.syn,kind:"sub",opts:shuffle([e.word,...pick3(pool.map(x=>x.word),x=>x===e.word)])};
+  }
+  if(e.type==="homo"){
+    const ws=e.grp.map(g=>g.w);
+    return rev?{e,ans:e.word,ask:e.meaning,kind:"homorev",opts:shuffle(ws)}:{e,ans:e.word,ask:e.word,kind:"homo",opts:shuffle(ws)};
+  }
+  if(e.type==="prefix"){
+    if(!rev){
+      const plaus=e.fakes.filter(x=>/^(un|dis|in|im)/.test(x)||(x.startsWith("il")&&/^l/i.test(e.word))||(x.startsWith("ir")&&/^r/i.test(e.word)));
+      let fk=shuffle(plaus).slice(0,3);if(fk.length<3)fk=fk.concat(shuffle(e.fakes.filter(x=>!fk.includes(x))).slice(0,3-fk.length));
+      return {e,ans:e.syn,ask:e.word,kind:"prefix",opts:shuffle([e.syn,...fk])};
+    }
+    const o=pick3(W.filter(x=>x.type==="prefix").map(x=>x.word),x=>x===e.word);
+    return {e,ans:e.word,ask:e.syn,kind:"prefixrev",opts:shuffle([e.word,...o])};
+  }
+  if(e.type==="ful"){
+    const pool=W.filter(x=>x.type==="ful"&&x!==e).map(x=>rev?x.word:x.syn);
+    const ans=rev?e.word:e.syn;
+    return {e,ans,ask:rev?e.syn:e.word,kind:"ful",opts:shuffle([ans,...pick3(pool,x=>x===ans)])};
+  }
+  const A=alts(e.syn);
+  if(!rev){
+    const ans=A[Math.floor(Math.random()*A.length)];
+    const o=pick3(PAIRTERMS,x=>e.bf.has(x.toLowerCase())||x.toLowerCase()===e.word.toLowerCase()||A.includes(x));
+    return {e,ans,ask:e.word,kind:"pair",opts:shuffle([ans,...o])};
+  }
+  const o=pick3(PAIRTERMS,x=>e.br.has(x.toLowerCase())||x===e.word||A.includes(x));
+  return {e,ans:e.word,ask:show(e.syn),kind:"pair",opts:shuffle([e.word,...o])};
+}
+function renderQ(){
+  const {qs,k,score,rev}=Q;const q=qs[k];const e=q.e;
+  const pct=Math.round(k/qs.length*100);
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Question ${k+1} of ${qs.length}</span><span>${Q.mix?mixLabel(Q.mix)+" · ":""}Score ${score}</span></div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${q.kind==="mcq"?mcqQ(e):q.kind==="sim"?`<p class="sentence">${simBlank(e,"noun")}</p><p class="ask">${CHAPTER.forwardPrompt()}</p>`
+     :q.kind==="simrev"?`<p class="sentence">${simBlank(e,"adj")}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="provrev"?`<p class="sentence">${esc(e.sentence)}</p><p class="ask">${CHAPTER.reversePrompt()}</p>`
+     :q.kind==="prov"?`<p class="sentence" style="font-weight:700">“${esc(e.word)}”</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p>`
+     :rev?`<p class="ask">${CHAPTER.reversePrompt(esc(q.ask))} ${q.kind==="homorev"||q.kind==="subrev"||q.kind==="pvrev"?sayBtn(e.word):sayBtn(q.ask)}</p>`
+         :q.kind==="pv"?`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(q.ask))} ${sayBtn(q.ask)}</p>`
+         :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
+         :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
+         :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
+    ${isW(e)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${e.pick?" pics":q.opts.some(o=>o.length>22)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span>${e.pick?optPic(e,o):`<span>${esc(o)}</span>`}</button>`).join("")}</div>`}
+    <div id="fb"></div>
+    ${isW(e)?"":`<p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`}`;
+  Q.answered=false;Q.typing=false;if(isW(e))writeQ(e);
+}
+function mixLabel(m){const p=[];if(m.nNew)p.push(m.nNew+" new");if(m.nTricky)p.push(m.nTricky+" tricky");if(m.nReview)p.push(m.nReview+" review");return p.join(", ")}
+function owner(t,rev){ // which list entry does a wrong option belong to?
+  return rev?W.find(x=>x.word===t):W.find(x=>x.syn===t);
+}
+function answer(o,n,all){
+  if(Q.answered)return;Q.answered=true;
+  const q=Q.qs[Q.k],e=q.e,ok=o===q.ans,rev=Q.rev;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const v=b.dataset.o;if(v===q.ans)b.classList.add("right");else if(v===o)b.classList.add("wrong")});
+  const wasTricky=tricky.has(e.key);
+  if(ok){Q.score++;}else{Q.missed.push(e)}
+  const graduated=record(e.key,ok);fillSets();
+  track.q(ok,e.word);
+  if(e.type==="mcq"){mcqFb(o,ok,q,e,graduated,wasTricky,n,all);return}
+  let why="";
+  if(!ok){
+    if(q.kind==="prefix")why=`<p><b>${esc(o)}</b> is not a real word. The opposite of <b>${esc(e.word)}</b> is <b>${esc(e.syn)}</b>.</p>`;
+    else if(q.kind==="sim"){const w=W.find(x=>x.noun===o);why=w?`<p>“As ${esc(e.adj)} as ${esc(o)}” is not the saying. <b>${esc(cap(o))}</b> goes with <b>as ${esc(w.adj)} as ${esc(o)}</b>.</p>`:""}
+    else if(q.kind==="simrev"){const w=W.find(x=>x.adj===o);why=w?`<p>“As ${esc(o)} as ${esc(e.noun)}” is not the saying. The simile with <b>${esc(o)}</b> is <b>as ${esc(o)} as ${esc(w.noun)}</b>.</p>`:""}
+    else if(q.kind==="prov"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is the meaning of <b>${esc(w.word)}</b>.</p>`:""}
+    else if(q.kind==="provrev"){const w=W.find(x=>x.word===o);why=w?`<p>You picked <b>${esc(o)}</b>, which means ${esc(w.syn)}.</p>`:""}
+    else if(q.kind==="pv"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That is what <b>${esc(w.word)}</b> means.</p>`:""}
+    else if(q.kind==="pvrev"){const ws=W.filter(x=>x.word===o).map(x=>x.syn);why=ws.length?`<p>You picked <b>${esc(o)}</b>, which means ${ws.map(esc).join(", or ")}.</p>`:""}
+    else if(q.kind==="subrev"){const w=W.find(x=>x.syn===o);why=w?`<p>You picked “${esc(o)}”. That phrase goes with <b>${esc(w.word)}</b>.</p>`:""}
+    else if(e.type==="sub"&&gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+    else if(e.grp)why=`<p>You picked <b>${esc(o)}</b>. It sounds the same, but it means ${esc(gloss(o))}.</p>`;
+    else if(gloss(o))why=`<p>You picked <b>${esc(o)}</b>, which means ${esc(gloss(o))}.</p>`;
+  }
+  const praise=["Well done!","Correct!","Yes, that’s right!","Great job!","Spot on!"];
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">
+     <h3>${ok?praise[Math.floor(Math.random()*praise.length)]:`Not quite. The answer is “${esc(q.ans)}”.`}</h3>
+     ${e.type==="sim"?`<p><b>${esc(cap(e.word))}</b> means ${esc(e.syn)}.</p><p><b>Why:</b> ${esc(e.lit)}</p>`
+     :e.type==="prov"?`<p><b>“${esc(e.word)}”</b> means ${esc(e.syn)}.</p><p><b>Picture it:</b> ${esc(e.lit)}</p>`
+     :e.type==="pv"?`<p><b>${esc(cap(e.word))}</b> here means <b>${esc(e.syn)}</b>.</p>${(()=>{const o=W.filter(x=>x.word===e.word&&x!==e);return o.length?`<p>It can also mean: ${o.map(x=>esc(x.syn)).join("; ")}.</p>`:""})()}${e.lit?`<p><b>Picture it:</b> ${esc(e.lit)}</p>`:""}`
+     :e.grp?e.grp.map(g=>`<p${g.w===e.word?' style="font-weight:700"':""}><b>${esc(cap(g.w))}</b> means ${esc(g.m)}.</p>`).join(""):`<p><b>${esc(cap(e.word))}</b> means ${esc(e.meaning)}.</p>
+     ${e.am?`<p><b>${esc(cap(show(e.syn)))}</b> means ${esc(e.am)}.</p>`:""}`}
+     ${e.type==="pv"||e.type==="prov"||e.type==="sim"?"":`<p>${CHAPTER.relation(esc(e.word),esc(show(e.syn)))}</p>`}
+     ${ruleHTML(e)}
+     ${why}
+     <p class="sentence" style="font-size:17px">${e.type==="prov"?`<b>Example:</b> ${esc(e.sentence)}`:sentenceHTML(e,true)}</p>
+     ${tipHTML(e)}
+     ${graduated?"":rvTip()}
+     ${graduated?`<p class="tip"><b>Nice!</b> Right twice in a row, so <b>${esc(e.word)}</b> is off your tricky list. ${lastReview}</p>`
+       :ok&&wasTricky?`<p class="tip"><b>Good!</b> Get <b>${esc(e.word)}</b> right once more to take it off your tricky list.</p>`
+       :!ok?`<p class="tip"><b>${esc(e.word)}</b> is now on your tricky list. It will come back in later rounds.</p>`:""}
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="next">${Q.k+1<Q.qs.length?"Next question":"See my score"}</button></div>`;
+  $("#next").focus({preventScroll:true});window.flagQ&&flagQ(e,STORE||CHAPTER);
+}
+function next(){if(!Q||Q.k>=Q.qs.length)return; /* score screen already shown: extra Enter presses must not count the round again */ Q.k++;if(Q.k<Q.qs.length)renderQ();else results()}
+function results(){
+  const {score,qs,missed}=Q;const pct=score/qs.length;
+  track.quiz();flush();
+  const msg=pct===1?"Perfect score!":pct>=.8?"Excellent work!":pct>=.5?"Good effort. Keep practising!":"Keep going. Every try helps you remember!";
+  fillSets();
+  $("#stage").innerHTML=`
+    <div class="row" style="justify-content:space-between"><div><div class="score">${score}/${qs.length}</div><p class="ask" style="margin-top:6px">${msg}</p></div></div>
+    ${missed.length?`<div><p class="ask" style="font-size:18px">${CHAPTER.missHead||"Words to look at again"}</p>
+      <ul class="missed">${missed.map(e=>e.type==="mcq"?mcqMiss(e):`<li><b>${esc(e.word)}</b> ${CHAPTER.joiner} <b style="color:var(--blue)">${esc(show(e.syn))}</b><br><span style="color:var(--muted)">${esc(cap(e.word))}: ${esc(e.meaning)}.${e.am?` ${esc(cap(show(e.syn)))}: ${esc(e.am)}.`:""}</span></li>`).join("")}</ul>
+      <p class="hint" style="margin-top:8px">These are on your tricky list. They will come back in later rounds until you get each one right twice in a row.</p></div>`:""}
+    <div class="row">
+      <button class="btn" id="again">Next round</button>
+      ${missed.length?`<button class="btn ghost" id="redo">Practise these again</button>`:""}
+    </div>`;
+  $("#again").onclick=startQuiz;
+  if(missed.length)$("#redo").onclick=()=>{const m=missed.slice();Q={qs:shuffle(m).map(e=>{const old=qs.find(x=>x.e===e);return {...old,opts:e.fix?old.opts:shuffle(old.opts)}}),k:0,score:0,missed:[],answered:false,rev:Q.rev};renderQ()};
+}
+function emptySet(k){
+  $("#stage").innerHTML=k==="new"?`<p class="ask">No new ${IW}s left</p><p>You have seen every ${IW} here. Choose “Next round” or your tricky ${IW}s to practise again.</p>`
+    :`<p class="ask">Nothing to review today</p><p>When you learn a tricky ${IW}, it comes back here after ${REVIEW_DAYS[0]} days and again after ${REVIEW_DAYS[1]} more days, to check that you still remember it.</p>`;
+}
+function emptyTricky(){
+  $("#stage").innerHTML=`<p class="ask">No tricky ${IW}s yet</p><p>${IW==="word"?"Words":"Questions"} you get wrong in a quiz, or mark “Still learning” on a flashcard, are saved here so you can practise them again. Choose another option above to start.</p>`;
+}
+
+/* ---------- flashcards ---------- */
+let F=null;
+function startLearn(){const p=pool();if(!p.length){if(setSel==="new")emptySet("new");else emptyTricky();return}F={items:p.slice(),k:0,flip:false};renderF()}
+function renderF(){
+  if(F.items[F.k].type==="mcq"){renderFq();return}
+  const e=F.items[F.k];
+  $("#stage").innerHTML=`
+    <div class="meta"><span>Card ${F.k+1} of ${F.items.length}</span><span>${tricky.has(e.key)?"In my tricky words":""}</span></div>
+    <button class="flash" id="card" aria-label="Flip card">
+      <p class="big"${e.word.length>20?' style="font-size:clamp(22px,5vw,30px)"':""}>${esc(!F.flip&&e.front?e.front:e.word)}</p>
+      ${F.flip?`<span class="eq">${CHAPTER.pairWord}</span><p class="syn">${esc(show(e.syn))}</p>${e.am?`<p class="mean" style="font-size:15px;color:var(--muted)">(${esc(show(e.syn))}: ${esc(e.am)})</p>`:""}
+        ${e.meaning!==e.syn?`<p class="mean">${esc(cap(e.meaning))}.</p>`:""}${e.lit?`<p class="mean" style="font-size:15px;color:var(--muted)">${e.type==="sim"?"Why":"Picture it"}: ${esc(e.lit)}</p>`:""}<p class="sentence" style="font-size:18px">${sentenceHTML(e)}</p>${e.note?`<p class="mean" style="font-size:15px;color:var(--muted)">${esc(e.note)}</p>`:""}${CHAPTER.rules&&CHAPTER.rules[e.g]?`<p class="mean" style="font-size:15px;color:var(--muted)">${CHAPTER.rules[e.g]}</p>`:""}`
+      :`<span class="eq">${CHAPTER.cardHint}</span>`}
+    </button>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">${sayBtn(e.word)}<button class="btn ghost" id="prev">Back</button><button class="btn ghost" id="shuf">Shuffle</button></div>
+      <div class="row">${F.flip?`<button class="btn ghost" id="learning">Still learning</button><button class="btn" id="know">I knew it</button>`:`<button class="btn" id="flip">Show answer</button>`}</div>
+    </div>`;
+  $("#card").onclick=()=>{F.flip=!F.flip;if(F.flip)track.flip();renderF()};
+  $("#prev").onclick=()=>{F.k=(F.k-1+F.items.length)%F.items.length;F.flip=false;renderF()};
+  $("#shuf").onclick=()=>{F.items=shuffle(F.items);F.k=0;F.flip=false;renderF()};
+  if(F.flip){
+    $("#know").onclick=()=>adv();
+    $("#learning").onclick=()=>{loadL();tricky.add(e.key);saveTricky();adv()};
+  }else $("#flip").onclick=()=>{F.flip=true;track.flip();renderF()};
+}
+function adv(){track.card();F.fc=false;fillSets();F.k=(F.k+1)%F.items.length;F.flip=false;renderF()}
+
+/* ---------- word list ---------- */
+function startList(){
+  $("#stage").innerHTML=`<input type="search" id="q" placeholder="Search a word or meaning" aria-label="Search">
+    <p class="hint" id="count"></p><ul class="wl" id="wl"></ul>`;
+  const draw=()=>{const t=$("#q").value.trim().toLowerCase();
+    const items=pool().filter(e=>!t||e.word.toLowerCase().includes(t)||e.syn.toLowerCase().includes(t)||e.meaning.toLowerCase().includes(t));
+    $("#count").textContent=`${items.length} ${IW}${items.length===1?"":"s"}. Tap “Tricky” to save a ${IW} for extra practice.`;
+    $("#wl").innerHTML=items.map(e=>e.type==="mcq"?mcqRow(e):`<li><div class="pair"><b>${esc(e.word)}</b> ${CHAPTER.joiner} <span>${esc(show(e.syn))}</span>${e.skip?` <small style="color:var(--bad)">(not in quizzes)</small>`:""}</div>
+      <button class="star" data-star="${esc(e.key)}" aria-pressed="${tricky.has(e.key)}">Tricky</button>
+      <div class="m"><b>${esc(e.word)}</b>: ${esc(e.meaning)}.${e.am?` <b>${esc(show(e.syn))}</b>: ${esc(e.am)}.`:""}<br><i>${esc(e.sentence.replace(/[{}]/g,""))}</i>${e.note?` <br>${/tip/i.test(e.note.slice(0,12))?"":"Tip: "}${esc(e.note)}`:""}</div></li>`).join("");};
+  $("#q").oninput=draw;draw();
+}
+
+
+/* ---------- usage tracking ---------- */
+const UKEY=CHAPTER.key+"-usage"+(HOSTED&&LEARNER?"-"+LEARNER.toLowerCase():"");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let U={days:{}};try{U=JSON.parse(localStorage.getItem(UKEY)||'{"days":{}}')}catch(e){}
+let DEV="";try{DEV=localStorage.getItem("vocab-device")||"";if(!DEV){DEV=Math.random().toString(36).slice(2,10);localStorage.setItem("vocab-device",DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,10)}
+const loadU=()=>{try{const x=JSON.parse(localStorage.getItem(UKEY)||"null");if(x&&x.days)U=x}catch(e){}};
+/* re-read before every change, so two open tabs add to each other instead of overwriting */
+const day=(k=today())=>{loadU();return U.days[k]||(U.days[k]={questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:[]})};
+const saveU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(U))}catch(e){}};
+let DB=null,dirty=false,writing=false,REMOTE=null,remoteState="loading";
+const track={
+  q(ok,word){const d=day();d.questions++;const tq=d.tq||(d.tq={});tq[mode]=(tq[mode]||0)+1;if(ok)d.correct++;else if(!d.missed.includes(word)){d.missed.push(word);if(d.missed.length>60)d.missed.shift()}saveU();dirty=true;scheduleSave()},
+  card(){day().cards++;saveU();dirty=true;scheduleSave()},
+  flip(){if(F.fc)return;F.fc=true;const d=day();d.flips=(d.flips||0)+1;saveU();dirty=true;scheduleSave()},
+  quiz(){day().quizzes++;saveU();dirty=true;flush()}
+};
+/* ---------- time ----------
+   Active time: the page is on screen and was tapped/scrolled/typed on within the idle limit.
+   On-screen time: the page is on screen at all. Both are worked out from timestamps, so a
+   browser that runs timers late cannot lose time. Each visit is logged as a session. */
+const IDLE=()=>mode==="list"||mode==="progress"||document.getElementById("wbox")?90000:30000, SESS_GAP=600000, STEP_MAX=120000;
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r1=x=>Math.round(x*10)/10;
+let lastAct=Date.now(),lastT=Date.now(),onScreen=document.visibilityState==="visible",sess=null,sessN=0;
+function accrue(){
+  const now=Date.now(),from=lastT;lastT=now;
+  if(!LEARNER||!onScreen||now<=from)return;
+  const step=now-from;if(step>STEP_MAX)return; // page was frozen (device asleep): count nothing
+  const act=Math.max(0,Math.min(now,lastAct+IDLE())-from)/1000,vis=step/1000;
+  if(!sess||from-sess.b>SESS_GAP)sess={id:TAB+"-"+(++sessN),a:from,b:now};else sess.b=now;
+  const d=day();
+  d.seconds=r1((d.seconds||0)+act);d.vis=r1((d.vis||0)+vis);
+  const t=d.tabs||(d.tabs={});t[mode]=r1((t[mode]||0)+act);
+  const ss=d.sess||(d.sess=[]);let e=ss.find(x=>x.id===sess.id);
+  if(!e){e={id:sess.id,a:sess.a,b:now,act:0,vis:0};ss.push(e);if(ss.length>40)ss.shift()}
+  e.b=now;e.act=r1(e.act+act);e.vis=r1(e.vis+vis);
+  saveU();dirty=true;
+}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,()=>{accrue();lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(accrue,5000);
+let saveState="checking",saveErr="",savedAt=null,pendingSave=false,saveTimer=null;
+function saveNote(){const el=document.getElementById("saveNote");if(!el)return;
+  const t=savedAt?savedAt.toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}):"";
+  el.className="savenote "+saveState;
+  el.textContent=saveState==="checking"?"Checking where progress is saved…"
+    :saveState==="local"?(HOSTED?"Progress is saved on this device only.":"Not signed in to Claude: progress is saved on this device only.")
+    :saveState==="saving"?(HOSTED?`Saving progress for ${LEARNER}…`:"Saving progress to your account…")
+    :saveState==="saved"?`Progress saved ${HOSTED?"online for "+LEARNER:"to your account"}${t?" at "+t:""}.`
+    :saveState==="ready"?(HOSTED?`Practising as ${LEARNER}: progress is saved online.`:"Signed in: progress will be saved to your account.")
+    :`Couldn’t save to your account (${saveErr}). Progress is kept on this device for now; it will retry.${HOSTED?"":" If the page says “Can view” at the top, ask for edit access."}`}
+function scheduleSave(){if(!DB)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,1200)}
+const writeDay=(k,d)=>DB.doc("usage/"+k+"_"+DEV).set({date:k,device:DEV,chapter:CHAPTER.num,questions:d.questions,correct:d.correct,cards:d.cards,quizzes:d.quizzes,seconds:d.seconds,vis:d.vis||0,sess:(d.sess||[]).map(({a,b,act,vis})=>({a,b,act,vis})),tabs:d.tabs||{},tq:d.tq||{},flips:d.flips||0,missed:(d.missed||[]).slice(-60),updatedAt:new Date().toISOString()});
+/* earlier days (last 7) that were never confirmed as saved online */
+const unsentDays=()=>{loadU();const t=today(),lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);return Object.keys(U.days).filter(k=>k<t&&k>=lim&&!(U.synced&&U.synced[k]))};
+async function flush(){
+  if(!DB)return;
+  if(writing){pendingSave=true;return}
+  if(!learnerDirty&&!dirty)return;
+  writing=true;pendingSave=false;saveState="saving";saveNote();
+  const errs=[];
+  if(dirty){dirty=false;const k=today();
+    try{await writeDay(k,day(k))}
+    catch(e){dirty=true;errs.push("daily record: "+((e&&(e.code||e.message))||"unknown"))}}
+  for(const k of unsentDays()){try{await writeDay(k,day(k));loadU();(U.synced||(U.synced={}))[k]=1;saveU()}catch(e){}}
+  if(learnerDirty){learnerDirty=false;loadL();
+    try{await DB.doc("learner/main").set({items:Object.entries(L.seen).map(([k,v])=>({k,n:v.n||0,o:v.ok||0,s:v.streak||0,t:v.last||0,...(v.r?{r:v.r,d:v.d}:{})})),rv:L.rv||0,tricky:[...tricky],updatedAt:L.updatedAt||Date.now()})}
+    catch(e){learnerDirty=true;errs.push("word progress: "+((e&&(e.code||e.message))||"unknown"))}}
+  if(errs.length){saveState="error";saveErr=errs.join("; ");setTimeout(flush,15000)}
+  else{saveState="saved";savedAt=new Date();saveErr=""}
+  writing=false;saveNote();
+  if(pendingSave)flush();
+}
+document.addEventListener("visibilitychange",()=>{accrue();onScreen=document.visibilityState==="visible";lastT=Date.now();if(onScreen)lastAct=Date.now();else flush()});
+addEventListener("pagehide",()=>{accrue();flush()});
+(async()=>{
+  try{if(!HOSTED){DB=await window.claude.use("db")}
+    else if(PREVIEW){saveState="local";saveNote();remoteState="none";return}
+    else if(LEARNER){DB=supaDB(LEARNER)}
+    else{saveState="local";saveNote();remoteState="none";return}
+    if(!DB){saveState="local";saveNote();remoteState="none";if(mode==="progress")startProgress();return}
+    saveState="ready";saveNote();sendWritten();
+    const timer=setTimeout(()=>{if(remoteState==="loading"){remoteState="slow";if(mode==="progress")startProgress()}},10000);
+    DB.collection("usage").onSnapshot(s=>{
+      if(!s.metadata?.fromCache){clearTimeout(timer)}
+      REMOTE=s.docs.map(x=>x.data());remoteState="ok";if(mode==="progress")startProgress();
+    },()=>{clearTimeout(timer);remoteState="none";if(mode==="progress")startProgress()});
+    try{const s=await DB.doc("learner/main").get();const r=s.exists?s.data():null;
+      let rs=null;if(r&&Array.isArray(r.items)){rs={};r.items.forEach(it=>{if(Array.isArray(it)){const [k,n,ok,streak,last]=it;rs[k]={n,ok,streak,last}}else if(it&&it.k)rs[it.k]={n:it.n,ok:it.o,streak:it.s,last:it.t,...(it.r?{r:it.r,d:it.d}:{})}})}else if(r&&r.seen)rs=r.seen;
+      if(rs&&(r.updatedAt||0)>(L.updatedAt||0)){L={seen:rs,tricky:r.tricky||[],updatedAt:r.updatedAt,rv:r.rv||0};tricky=new Set(mine(L.tricky));mig();try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}fillSets();if(!Q||(Q.k===0&&!Q.answered&&!Q.typing))go()}
+      else if(L.updatedAt)learnerDirty=true;
+    }catch(e){}
+    const dd=day();if(dd.questions||dd.cards||dd.seconds||dd.vis)dirty=true;if(unsentDays().length)dirty=true;flush();
+  }catch(e){saveState="error";saveErr=(e&&(e.code||e.message))||"unknown";saveNote();remoteState="none"}
+})();
+const fmtTime=s=>{s=Math.round(s);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
+function rows(){ // per-day totals, all devices
+  const by={};
+  const add=(k,d)=>{const r=by[k]||(by[k]={date:k,questions:0,correct:0,cards:0,quizzes:0,seconds:0,missed:new Set()});
+    r.questions+=d.questions||0;r.correct+=d.correct||0;r.cards+=d.cards||0;r.quizzes+=d.quizzes||0;r.seconds+=d.seconds||0;(d.missed||[]).forEach(w=>r.missed.add(w))};
+  if(REMOTE){REMOTE.forEach(d=>{if(d.device!==DEV)add(d.date,d)})}
+  Object.entries(U.days).forEach(([k,d])=>add(k,d)); // this device: local copy is always the freshest
+  return Object.values(by).sort((a,b)=>a.date<b.date?1:-1);
+}
+function sum(rs){return rs.reduce((a,r)=>({questions:a.questions+r.questions,correct:a.correct+r.correct,cards:a.cards+r.cards,seconds:a.seconds+r.seconds,days:a.days+1}),{questions:0,correct:0,cards:0,seconds:0,days:0})}
+function tile(lab,s){const acc=s.questions?Math.round(s.correct/s.questions*100)+"% correct":"no questions yet";
+  return `<div class="tile"><span class="lab">${lab}</span><span class="val">${fmtTime(s.seconds)}</span><span class="det">${s.questions} questions · ${acc}</span><span class="det">${s.cards} flashcard${s.cards===1?"":"s"}</span></div>`}
+function startProgress(){
+  flush();
+  const rs=rows();const t=today();
+  const wk=new Date();wk.setDate(wk.getDate()-6);const wkey=wk.getFullYear()+"-"+String(wk.getMonth()+1).padStart(2,"0")+"-"+String(wk.getDate()).padStart(2,"0");
+  const src=remoteState==="ok"?"Practice from every device that opens this page is added up here."
+    :remoteState==="loading"?"Loading practice from other devices…"
+    :remoteState==="slow"?"Can’t reach saved practice from other devices right now. Showing this device only."
+    :"Showing practice on this device only.";
+  const nice=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})};
+  $("#stage").innerHTML=`
+    <p class="ask">Practice record</p>
+    <p style="margin:0">${IW==="word"?"Words":"Questions"} practised: <b>${known(Object.keys(L.seen)).length}</b> of ${ALL.length} · Tricky right now: <b>${known([...tricky]).length}</b> · Learned (right and not tricky): <b>${ALL.filter(e=>L.seen[e.key]&&!tricky.has(e.key)&&L.seen[e.key].ok>0).length}</b></p>
+    <div class="tiles">${tile("Today",sum(rs.filter(r=>r.date===t)))}${tile("Last 7 days",sum(rs.filter(r=>r.date>=wkey)))}${tile("All time",sum(rs))}</div>
+    ${rs.length?`<div class="tbl"><table><thead><tr><th>Day</th><th class="n">Time</th><th class="n">Qns</th><th class="n">Right</th><th class="n">Cards</th></tr></thead><tbody>
+      ${rs.map(r=>`<tr><td>${nice(r.date)}</td><td class="n">${fmtTime(r.seconds)}</td><td class="n">${r.questions}</td><td class="n">${r.questions?Math.round(r.correct/r.questions*100)+"%":"–"}</td><td class="n">${r.cards}</td></tr>${r.missed.size?`<tr><td colspan="5" style="font-size:14px;color:var(--muted);padding-top:0">Missed: ${esc([...r.missed].slice(0,15).join(", "))}${r.missed.size>15?` and ${r.missed.size-15} more`:""}</td></tr>`:""}`).join("")}
+      </tbody></table></div>`:`<p>No practice recorded yet. Time counts while the page is open and being used; each answered question and flashcard is added here.</p>`}
+    <p class="src">${src} Time only counts while the page is open and being used (it pauses after 30 seconds with no taps, or 90 seconds on the word list).</p>`;
+}
+
+/* ---------- wiring ---------- */
+function go(){
+  if(HOSTED&&!LEARNER)return;   // login.js shows the sign-in screen
+  try{localStorage.setItem(CHAPTER.key+"-mode",mode)}catch(e){}
+  fillSets();
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  const quizish=mode==="quiz"||mode==="reverse";
+  $("#bar").hidden=mode==="progress";$("#status").hidden=mode==="progress";flush();
+  if(mode==="progress"){startProgress();return}
+  if(quizish)startQuiz();else if(mode==="learn")startLearn();else startList();
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;setSel="";go()});
+$("#set").onchange=e=>{setSel=e.target.value;go()};
+const refilter=()=>{W=ALL.filter(x=>(!typeSel||x.topic===typeSel)&&(!kindSel||x.bk===kindSel));fillTypes();go()};
+$("#type").onchange=e=>{typeSel=e.target.value;refilter()};$("#kind").onchange=e=>{kindSel=e.target.value;refilter()};
+document.addEventListener("click",ev=>{
+  const o=ev.target.closest(".opt");if(o&&Q){answer(o.dataset.o);return}
+  if(ev.target.closest("#next")){next();return}
+  const s=ev.target.closest("[data-say]");if(s){ev.stopPropagation();say(s.dataset.say);return}
+  const st=ev.target.closest("[data-star]");if(st){const w=st.dataset.star;loadL();tricky.has(w)?tricky.delete(w):tricky.add(w);saveTricky();st.setAttribute("aria-pressed",tricky.has(w));fillSets();}
+},true);
+document.addEventListener("keydown",ev=>{
+  if(!(mode==="quiz"||mode==="reverse")||!Q||ev.target.tagName==="INPUT"||ev.target.tagName==="TEXTAREA"||ev.target.tagName==="SELECT")return;
+  if(!Q.answered&&/^[1-4]$/.test(ev.key)){const b=document.querySelectorAll(".opt")[+ev.key-1];if(b)answer(b.dataset.o)}
+  else if(Q.answered&&ev.key==="Enter"&&$("#next")&&document.activeElement?.id!=="next"){ev.preventDefault();next()}
+});
+
+/* tap a picture to make it bigger; tap again to switch between fit and full size */
+function zoom(f){const p=IMGS[f];if(!p)return;const d=document.createElement("div");d.className="zoom";d.tabIndex=-1;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label",p.alt||"Picture");
+  d.innerHTML=`<div class="zbar"><button class="btn ghost" id="zfull">Bigger</button><button class="btn" id="zx">Close</button></div><div class="zpan"><img alt="${esc(p.alt||"")}"></div>`;
+  const back=document.activeElement,im=d.querySelector("img");PICS.get(f).then(u=>{im.src=u}).catch(()=>{});
+  const b=d.querySelector("#zfull"),pan=d.querySelector(".zpan");let big=false;
+  const fit=()=>{const k=Math.min((pan.clientWidth-24)/p.w,(pan.clientHeight-24)/p.h);im.style.width=Math.round(p.w*k*(big?2.2:1))+"px";b.textContent=big?"Fit":"Bigger"};
+  const close=()=>{removeEventListener("resize",fit);d.remove();back&&back.focus&&back.focus({preventScroll:true})};
+  b.onclick=im.onclick=()=>{big=!big;fit()};d.querySelector("#zx").onclick=close;pan.onclick=ev=>{if(ev.target===pan)close()};
+  d.addEventListener("keydown",ev=>{ev.stopPropagation();if(ev.key==="Escape")close()});addEventListener("resize",fit);
+  document.body.appendChild(d);fit();d.querySelector("#zx").focus()}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pic]");if(b){ev.preventDefault();ev.stopPropagation();accrue();zoom(b.dataset.pic)}},true);
+
+$("#title").textContent=CHAPTER.title;
+$("#sub").textContent=`${CHAPTER.label||"Chapter "+CHAPTER.num} · ${ALL.length} ${CHAPTER.unit||"words"} · ${CHAPTER.pages}`;
+$("#rule").innerHTML=CHAPTER.rule;
+$("#foot").textContent=CHAPTER.footer||`Words from Chapter ${CHAPTER.num} (${CHAPTER.pages}). Meanings and example sentences are written in simple English for practice.`;
+if(HOSTED&&!PREVIEW){const w=$("#who");w.hidden=false;w.innerHTML=(LEARNER?`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Switch account</button> · `:"")+`<a href="index.html">All sets</a>`;const c=$("#chg");if(c)c.onclick=()=>FAMILY.signOut()}
+if(CHAPTER.noReverse){$("#m-reverse").hidden=true;$(".modes").style.gridTemplateColumns="repeat(3,1fr)";if(mode==="reverse")mode="quiz"}
+if(CHAPTER.typeFilter){$("#typeBox").hidden=$("#kindBox").hidden=false;fillTypes()}
+if(CHAPTER.listLabel)$("#m-list").textContent=CHAPTER.listLabel;
+fillSets();go();
+})();
+</script>
+</body></html>

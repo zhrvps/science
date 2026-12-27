@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Science Dashboard</title>
+<script src="login.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+/* Layout: parent's report — filters, headline numbers, daily chart, then the activity log and chapter progress. */
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB; --grid:#E8ECF4;
+  --en:#2350C8; --zh:#C2552B; --hl:#FFE066; --good:#1E8A4C; --bad:#C23B3B; --blue-soft:#E3EAFB;
+  --display:"Baloo 2","Noto Sans SC","Trebuchet MS",system-ui,sans-serif; --body:"Atkinson Hyperlegible","Noto Sans SC",Verdana,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{--paper:#0F1626;--surface:#172238;--ink:#E8EDF7;--muted:#9AA6C0;--line:#2B3954;--grid:#223049;--en:#7FA2FF;--zh:#F08A5D;--hl:#8A6F00;--good:#5BD08A;--bad:#FF8A80;--blue-soft:#1F2D4D;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1000px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font:800 clamp(28px,5vw,38px)/1.1 var(--display)}
+h2{margin:0 0 8px;font:700 21px/1.2 var(--display)}
+.sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters label{font-size:14px;color:var(--muted)}
+select{font:inherit;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:7px 10px;max-width:100%}
+.btn{border:0;border-radius:10px;padding:9px 14px;font:700 15px/1 var(--display);background:var(--blue-soft);color:var(--en);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .lab{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi .val{font:800 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.kpi .det{font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart{width:100%;overflow-x:auto}
+svg text{fill:var(--muted);font:12px var(--body)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.day td{background:var(--paper);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;color:var(--surface);margin-right:6px;vertical-align:1px}
+.tag.en{background:var(--en)} .tag.zh{background:var(--zh)}
+.miss{color:var(--muted);font-size:13px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pc .bar{height:8px;background:var(--grid);border-radius:6px;overflow:hidden;grid-column:1/-1}
+.pc .bar i{display:block;height:100%}
+.dg{border-top:1px solid var(--line);padding:6px 0}.dg:first-child{border-top:0}.dg summary{cursor:pointer;padding:6px 0;font-size:16px}
+.note{font-size:13px;color:var(--muted)} .note.err{color:var(--bad)}
+.good{color:var(--good)} .badc{color:var(--bad)}
+:focus-visible{outline:3px solid var(--en);outline-offset:2px}
+.fl{border-top:1px solid var(--line);padding:12px 0}.fl:first-child{border-top:0}.fl p{margin:4px 0}.fl .fq{font-weight:700;white-space:pre-line}.fl .fp{font-size:14px;color:var(--muted);white-space:pre-line}.fl ul{margin:4px 0;padding-left:20px}.fl .say{background:var(--blue-soft);border-radius:8px;padding:6px 10px}
+.fl .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fl input{flex:1 1 220px;min-width:0;font:inherit;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.tb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:4px 10px;align-items:center;padding:6px 0}
+.tb .tl{font-weight:600}.tb .tv{text-align:right;font-variant-numeric:tabular-nums}.tb .td{grid-column:2/-1;margin:0}
+.tbar{height:12px;background:var(--grid);border-radius:6px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--en);border-radius:6px}
+.tabln{font-size:13px;color:var(--muted);margin-top:2px}
+@media (max-width:520px){.tb{grid-template-columns:100px minmax(0,1fr) 60px}}
+tr.les td{font-size:14px;color:var(--muted);padding-top:4px;padding-bottom:4px}
+tr.les td:first-child{padding-left:34px}
+tr.sess td{font-size:14px;color:var(--muted);padding-top:2px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+tr.sess .sp{display:inline-block;margin-right:18px;white-space:nowrap}
+tr.sess .tag{font-size:11px;padding:1px 6px;margin-left:4px}
+tr.les td div{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Science Dashboard</h1>
+    <p class="sub">Daily activity on the Science practice site · <a href="index.html"><b>Go to practice page →</b></a> · <a href="https://zhrvps.github.io/vocab/dashboard.html">English dashboard →</a> · <a href="https://zhrvps.github.io/HMTP6A/dashboard.html">华文练习看板 →</a></p>
+  </header>
+  <div class="filters">
+    <label for="who">Learner</label><select id="who"></select>
+    <label for="range">Period</label>
+    <select id="range"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+    <button class="btn" id="reload">Refresh</button>
+  </div>
+  <p class="note" id="note">Loading…</p>
+  <section class="kpis" id="kpis"></section>
+  <section class="panel" id="flagPanel" hidden><h2 id="flagHead">Flagged questions</h2><p class="note" style="margin-top:-4px">Questions whose answer looked wrong during practice. Decide on each one here, or ask Claude to “review the flagged questions”.</p><div id="flags"></div></section>
+  <section class="panel" id="wrPanel"><h2>Answers he wrote</h2><p class="note" style="margin-top:-4px">Typed answers to open-ended questions, newest first. An AI marks each answer. A question counts as right when all points are there on the first try. If the AI is not available, he ticks the points himself.</p><div id="written"></div></section>
+  <section class="panel"><h2>Minutes practised per day</h2><div class="legend" id="legend"></div><div class="chart" id="chart"></div></section>
+  <section class="panel"><h2>Time by tab</h2><div id="tabs"></div></section>
+  <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched recently. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
+  <section class="panel"><h2>Progress by set</h2><div id="chapters"></div></section>
+</div>
+<script>
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const SETS=[{"n": 101, "g": "M", "label": "M1", "t": "M1 · P6 Prelim 2025", "f": "m01.html", "total": 129, "u": "questions"}, {"n": 102, "g": "M", "label": "M2", "t": "M2 · P6 Prelim 2026", "f": "m02.html", "total": 45, "u": "questions"}, {"n": 103, "g": "M", "label": "M3", "t": "M3 · P5 End-of-Year 2025", "f": "m03.html", "total": 98, "u": "questions"}, {"n": 201, "g": "S", "label": "S1", "t": "S1 · Energy Conversion", "f": "s01.html", "total": 20, "u": "questions"}, {"n": 202, "g": "S", "label": "S2", "t": "S2 · Food Webs & Environment", "f": "s02.html", "total": 20, "u": "questions"}, {"n": 203, "g": "S", "label": "S3", "t": "S3 · Forces", "f": "s03.html", "total": 20, "u": "questions"}, {"n": 204, "g": "S", "label": "S4", "t": "S4 · Fair Tests & Experiments", "f": "s04.html", "total": 20, "u": "questions"}, {"n": 205, "g": "S", "label": "S5", "t": "S5 · Using Data", "f": "s05.html", "total": 20, "u": "questions"}, {"n": 206, "g": "S", "label": "S6", "t": "S6 · Complete Explanations", "f": "s06.html", "total": 20, "u": "questions"}],NAMES={};SETS.forEach(c=>NAMES[c.n]=[c.t,c.total]);
+/* My Mistakes pages share one progress record (chapter 101). INFO: question -> [set, topic] */
+const INFO={"Tao Nan P6 Prelim 2025 Q1":[101,"Life cycles"],"Tao Nan P6 Prelim 2025 Q11":[101,"Human systems"],"Tao Nan P6 Prelim 2025 Q12":[101,"Environment"],"Tao Nan P6 Prelim 2025 Q20":[101,"Forces"],"Tao Nan P6 Prelim 2025 Q21":[101,"Water"],"Tao Nan P6 Prelim 2025 Q23":[101,"Electrical systems"],"Tao Nan P6 Prelim 2025 Q26":[101,"Light"],"Tao Nan P6 Prelim 2025 Q29b":[101,"Environment"],"Tao Nan P6 Prelim 2025 Q31c":[101,"Human systems"],"Tao Nan P6 Prelim 2025 Q33b":[101,"Photosynthesis"],"Tao Nan P6 Prelim 2025 Q33c":[101,"Photosynthesis"],"Tao Nan P6 Prelim 2025 Q36b":[101,"Forces"],"Tao Nan P6 Prelim 2025 Q38d":[101,"Heat"],"Tao Nan P6 Prelim 2025 Q39b":[101,"Forces"],"Tao Nan P6 Prelim 2025 Q40d":[101,"Electrical systems"],"Raffles Girls P6 Prelim 2025 Q23":[101,"Magnets"],"Raffles Girls P6 Prelim 2025 Q27":[101,"Heat"],"Raffles Girls P6 Prelim 2025 Q34b":[101,"Matter"],"Raffles Girls P6 Prelim 2025 Q35a":[101,"Water"],"Raffles Girls P6 Prelim 2025 Q36b":[101,"Electrical systems"],"Raffles Girls P6 Prelim 2025 Q38b":[101,"Forces"],"Raffles Girls P6 Prelim 2025 Q41c":[101,"Energy conversion"],"Singapore Chinese Girls P6 Prelim 2025 Q26":[101,"Light"],"Singapore Chinese Girls P6 Prelim 2025 Q27":[101,"Electrical systems"],"Singapore Chinese Girls P6 Prelim 2025 Q33b":[101,"Environment"],"Singapore Chinese Girls P6 Prelim 2025 Q34b":[101,"Heat"],"Singapore Chinese Girls P6 Prelim 2025 Q34c":[101,"Heat"],"Singapore Chinese Girls P6 Prelim 2025 Q35a":[101,"Magnets"],"Singapore Chinese Girls P6 Prelim 2025 Q35b":[101,"Magnets"],"Singapore Chinese Girls P6 Prelim 2025 Q37c":[101,"Energy conversion"],"Singapore Chinese Girls P6 Prelim 2025 Q40b":[101,"Magnets"],"MGS P6 Prelim 2025 Q4":[101,"Life cycles"],"MGS P6 Prelim 2025 Q8":[101,"Reproduction"],"MGS P6 Prelim 2025 Q13":[101,"Environment"],"MGS P6 Prelim 2025 Q20":[101,"Materials"],"MGS P6 Prelim 2025 Q27":[101,"Magnets"],"MGS P6 Prelim 2025 Q31a":[101,"Photosynthesis"],"MGS P6 Prelim 2025 Q33a":[101,"Environment"],"MGS P6 Prelim 2025 Q34b":[101,"Environment"],"MGS P6 Prelim 2025 Q34c":[101,"Heat"],"MGS P6 Prelim 2025 Q35b":[101,"Heat"],"MGS P6 Prelim 2025 Q38c":[101,"Forces"],"Nan Hua P6 Prelim 2025 Q1":[101,"Living & non-living things"],"Nan Hua P6 Prelim 2025 Q8":[101,"Photosynthesis"],"Nan Hua P6 Prelim 2025 Q40b":[101,"Energy conversion"],"Nanyang P6 Prelim 2025 Q4":[101,"Environment"],"Nanyang P6 Prelim 2025 Q18":[101,"Forces"],"Nanyang P6 Prelim 2025 Q30a":[101,"Environment"],"Nanyang P6 Prelim 2025 Q31b":[101,"Environment"],"Nanyang P6 Prelim 2025 Q33b":[101,"Human systems"],"Nanyang P6 Prelim 2025 Q35b":[101,"Energy conversion"],"Nanyang P6 Prelim 2025 Q38b":[101,"Light"],"PLMGS P6 Prelim 2025 Q7":[101,"Environment"],"PLMGS P6 Prelim 2025 Q19":[101,"Energy conversion"],"PLMGS P6 Prelim 2025 Q25":[101,"Heat"],"PLMGS P6 Prelim 2025 Q30b":[101,"Environment"],"PLMGS P6 Prelim 2025 Q32c":[101,"Reproduction"],"PLMGS P6 Prelim 2025 Q33b":[101,"Matter"],"PLMGS P6 Prelim 2025 Q33c":[101,"Photosynthesis"],"PLMGS P6 Prelim 2025 Q34c":[101,"Environment"],"PLMGS P6 Prelim 2025 Q35b":[101,"Water"],"PLMGS P6 Prelim 2025 Q40b":[101,"Forces"],"Anglo-Chinese Junior P6 Prelim 2025 Q12":[101,"Environment"],"Anglo-Chinese Junior P6 Prelim 2025 Q14":[101,"Photosynthesis"],"Anglo-Chinese Junior P6 Prelim 2025 Q30c":[101,"Environment"],"Anglo-Chinese Junior P6 Prelim 2025 Q31b":[101,"Heat"],"Anglo-Chinese Junior P6 Prelim 2025 Q33b":[101,"Light"],"Anglo-Chinese Junior P6 Prelim 2025 Q33c":[101,"Materials"],"Anglo-Chinese Junior P6 Prelim 2025 Q36a":[101,"Energy conversion"],"Anglo-Chinese Junior P6 Prelim 2025 Q37a":[101,"Magnets"],"Anglo-Chinese Junior P6 Prelim 2025 Q37c":[101,"Magnets"],"Anglo-Chinese Junior P6 Prelim 2025 Q39b(i)":[101,"Matter"],"Anglo-Chinese Junior P6 Prelim 2025 Q39b(ii)":[101,"Matter"],"Anglo-Chinese Junior P6 Prelim 2025 Q40b(ii)":[101,"Water"],"Henry Park P6 Prelim 2025 Q5":[101,"Environment"],"Henry Park P6 Prelim 2025 Q24":[101,"Energy conversion"],"Henry Park P6 Prelim 2025 Q37a":[101,"Forces"],"Henry Park P6 Prelim 2025 Q38c":[101,"Energy conversion"],"Henry Park P6 Prelim 2025 Q39a":[101,"Electrical systems"],"Catholic High P6 Prelim 2025 Q4":[101,"Human systems"],"Catholic High P6 Prelim 2025 Q6":[101,"Plant transport"],"Catholic High P6 Prelim 2025 Q10":[101,"Life cycles"],"Catholic High P6 Prelim 2025 Q13":[101,"Environment"],"Catholic High P6 Prelim 2025 Q20":[101,"Matter"],"Catholic High P6 Prelim 2025 Q22":[101,"Light"],"Catholic High P6 Prelim 2025 Q23":[101,"Light"],"Catholic High P6 Prelim 2025 Q29a":[101,"Plant transport"],"Catholic High P6 Prelim 2025 Q30b":[101,"Human systems"],"Catholic High P6 Prelim 2025 Q33a":[101,"Environment"],"Catholic High P6 Prelim 2025 Q36c":[101,"Electrical systems"],"Catholic High P6 Prelim 2025 Q37c":[101,"Water"],"Catholic High P6 Prelim 2025 Q39d":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q3":[101,"Reproduction"],"Ai Tong P6 Prelim 2025 Q6":[101,"Plant transport"],"Ai Tong P6 Prelim 2025 Q12":[101,"Environment"],"Ai Tong P6 Prelim 2025 Q13":[101,"Environment"],"Ai Tong P6 Prelim 2025 Q14":[101,"Photosynthesis"],"Ai Tong P6 Prelim 2025 Q15":[101,"Materials"],"Ai Tong P6 Prelim 2025 Q22":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q26":[101,"Light"],"Ai Tong P6 Prelim 2025 Q30b":[101,"Reproduction"],"Ai Tong P6 Prelim 2025 Q31b":[101,"Human systems"],"Ai Tong P6 Prelim 2025 Q32c":[101,"Heat"],"Ai Tong P6 Prelim 2025 Q33b":[101,"Environment"],"Ai Tong P6 Prelim 2025 Q34b":[101,"Energy conversion"],"Ai Tong P6 Prelim 2025 Q34c":[101,"Energy conversion"],"Ai Tong P6 Prelim 2025 Q35b":[101,"Heat"],"Ai Tong P6 Prelim 2025 Q36a":[101,"Matter"],"Ai Tong P6 Prelim 2025 Q39b":[101,"Photosynthesis"],"Ai Tong P6 Prelim 2025 Q40b":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q40c":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q40d":[101,"Forces"],"Red Swastika P6 Prelim 2025 Q4":[101,"Life cycles"],"Red Swastika P6 Prelim 2025 Q10":[101,"Environment"],"Red Swastika P6 Prelim 2025 Q29c":[101,"Environment"],"Red Swastika P6 Prelim 2025 Q30b":[101,"Reproduction"],"Red Swastika P6 Prelim 2025 Q33a":[101,"Life cycles"],"Red Swastika P6 Prelim 2025 Q34b":[101,"Photosynthesis"],"Red Swastika P6 Prelim 2025 Q39b":[101,"Energy conversion"],"Red Swastika P6 Prelim 2025 Q40c":[101,"Heat"],"MGS P6 Prelim 2025 Q35b (word)":[101,"Science words"],"MGS P6 Prelim 2025 Q37c (word)":[101,"Science words"],"Nan Hua P6 Prelim 2025 Q30b (word)":[101,"Science words"],"PLMGS P6 Prelim 2025 Q32c (word)":[101,"Science words"],"Anglo-Chinese Junior P6 Prelim 2025 Q32b(i) (word)":[101,"Science words"],"Henry Park P6 Prelim 2025 Q38c (word)":[101,"Science words"],"Henry Park P6 Prelim 2025 Q30b (word)":[101,"Science words"],"Ai Tong P6 Prelim 2025 Q33b (word)":[101,"Science words"],"Red Swastika P6 Prelim 2025 Q31c (word)":[101,"Science words"],"CHIJ St Nicholas P6 Prelim 2026 Q8":[102,"Environment"],"CHIJ St Nicholas P6 Prelim 2026 Q10":[102,"Life cycles"],"CHIJ St Nicholas P6 Prelim 2026 Q17":[102,"Matter"],"CHIJ St Nicholas P6 Prelim 2026 Q32a":[102,"Photosynthesis"],"CHIJ St Nicholas P6 Prelim 2026 Q34b":[102,"Environment"],"CHIJ St Nicholas P6 Prelim 2026 Q35b":[102,"Photosynthesis"],"CHIJ St Nicholas P6 Prelim 2026 Q38b":[102,"Heat"],"CHIJ St Nicholas P6 Prelim 2026 Q39b":[102,"Water"],"CHIJ St Nicholas P6 Prelim 2026 Q40b":[102,"Electrical systems"],"CHIJ St Nicholas P6 Prelim 2026 Q41a":[102,"Energy conversion"],"CHIJ St Nicholas P6 Prelim 2026 Q42b":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q1":[102,"Living & non-living things"],"Ai Tong P6 Prelim 2026 Q3":[102,"Reproduction"],"Ai Tong P6 Prelim 2026 Q6":[102,"Plant transport"],"Ai Tong P6 Prelim 2026 Q17":[102,"Water"],"Ai Tong P6 Prelim 2026 Q22":[102,"Electrical systems"],"Ai Tong P6 Prelim 2026 Q23":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q24":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q26":[102,"Light"],"Ai Tong P6 Prelim 2026 Q28":[102,"Energy conversion"],"Ai Tong P6 Prelim 2026 Q34a":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q35a":[102,"Environment"],"Ai Tong P6 Prelim 2026 Q36a":[102,"Matter"],"Ai Tong P6 Prelim 2026 Q37a":[102,"Heat"],"Ai Tong P6 Prelim 2026 Q37c":[102,"Environment"],"Ai Tong P6 Prelim 2026 Q38a":[102,"Energy conversion"],"Anglo-Chinese Junior P6 Prelim 2026 Q8":[102,"Environment"],"Anglo-Chinese Junior P6 Prelim 2026 Q9":[102,"Environment"],"Anglo-Chinese Junior P6 Prelim 2026 Q16":[102,"Electrical systems"],"Anglo-Chinese Junior P6 Prelim 2026 Q31a":[102,"Human systems"],"Anglo-Chinese Junior P6 Prelim 2026 Q31c":[102,"Human systems"],"Anglo-Chinese Junior P6 Prelim 2026 Q32d":[102,"Photosynthesis"],"Anglo-Chinese Junior P6 Prelim 2026 Q33a":[102,"Environment"],"Anglo-Chinese Junior P6 Prelim 2026 Q39b":[102,"Forces"],"Tao Nan P6 Prelim 2026 Q8":[102,"Environment"],"Tao Nan P6 Prelim 2026 Q14":[102,"Environment"],"Tao Nan P6 Prelim 2026 Q21":[102,"Water"],"Tao Nan P6 Prelim 2026 Q30":[102,"Energy conversion"],"Tao Nan P6 Prelim 2026 Q32b":[102,"Reproduction"],"Tao Nan P6 Prelim 2026 Q40c":[102,"Forces"],"Tao Nan P6 Prelim 2026 Q41":[102,"Matter"],"CHIJ St Nicholas P6 Prelim 2026 Q32a (word)":[102,"Science words"],"CHIJ St Nicholas P6 Prelim 2026 Q40b (word)":[102,"Science words"],"Ai Tong P6 Prelim 2026 Q41a (word)":[102,"Science words"],"Anglo-Chinese Junior P6 Prelim 2026 Q35c (word)":[102,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q3":[103,"Reproduction"],"Raffles Girls P5 End-of-Year 2025 Q9":[103,"Plant transport"],"Raffles Girls P5 End-of-Year 2025 Q11":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q20":[103,"Light"],"Raffles Girls P5 End-of-Year 2025 Q25":[103,"Heat"],"Raffles Girls P5 End-of-Year 2025 Q31c":[103,"Reproduction"],"Raffles Girls P5 End-of-Year 2025 Q34a":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q34b":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q35b":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q36b":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q37b":[103,"Plant transport"],"Raffles Girls P5 End-of-Year 2025 Q38a":[103,"Water"],"Raffles Girls P5 End-of-Year 2025 Q38b":[103,"Water"],"Raffles Girls P5 End-of-Year 2025 Q39b":[103,"Heat"],"Raffles Girls P5 End-of-Year 2025 Q41b":[103,"Magnets"],"Ai Tong P5 End-of-Year 2025 Q11":[103,"Human systems"],"Ai Tong P5 End-of-Year 2025 Q14":[103,"Matter"],"Ai Tong P5 End-of-Year 2025 Q16":[103,"Heat"],"Ai Tong P5 End-of-Year 2025 Q22":[103,"Materials"],"Rulang P5 End-of-Year 2025 Q3":[103,"Reproduction"],"Rulang P5 End-of-Year 2025 Q9":[103,"Water"],"Rulang P5 End-of-Year 2025 Q12":[103,"Environment"],"Rulang P5 End-of-Year 2025 Q31b":[103,"Reproduction"],"Rulang P5 End-of-Year 2025 Q32c":[103,"Reproduction"],"Rulang P5 End-of-Year 2025 Q39b":[103,"Matter"],"Rulang P5 End-of-Year 2025 Q40b":[103,"Light"],"Nan Hua P5 End-of-Year 2025 Q14":[103,"Materials"],"Nan Hua P5 End-of-Year 2025 Q26":[103,"Electrical systems"],"Nan Hua P5 End-of-Year 2025 Q31b":[103,"Plant transport"],"Nan Hua P5 End-of-Year 2025 Q33c":[103,"Life cycles"],"Nan Hua P5 End-of-Year 2025 Q34c":[103,"Plant transport"],"Nan Hua P5 End-of-Year 2025 Q35c":[103,"Human systems"],"Nan Hua P5 End-of-Year 2025 Q38a":[103,"Matter"],"Nan Hua P5 End-of-Year 2025 Q41b":[103,"Matter"],"Red Swastika P5 End-of-Year 2025 Q4":[103,"Plant transport"],"Red Swastika P5 End-of-Year 2025 Q31b":[103,"Human systems"],"Red Swastika P5 End-of-Year 2025 Q32c":[103,"Life cycles"],"Red Swastika P5 End-of-Year 2025 Q32d":[103,"Life cycles"],"Red Swastika P5 End-of-Year 2025 Q33b":[103,"Plant transport"],"Red Swastika P5 End-of-Year 2025 Q35c":[103,"Electrical systems"],"St Hilda’s P5 End-of-Year 2025 Q11":[103,"Reproduction"],"St Hilda’s P5 End-of-Year 2025 Q28":[103,"Electrical systems"],"St Hilda’s P5 End-of-Year 2025 Q29":[103,"Electrical systems"],"St Hilda’s P5 End-of-Year 2025 Q31b":[103,"Human systems"],"St Hilda’s P5 End-of-Year 2025 Q31c":[103,"Human systems"],"St Hilda’s P5 End-of-Year 2025 Q37c":[103,"Water"],"Henry Park P5 End-of-Year 2025 Q2":[103,"Plant transport"],"Henry Park P5 End-of-Year 2025 Q5":[103,"Reproduction"],"Henry Park P5 End-of-Year 2025 Q15":[103,"Environment"],"Henry Park P5 End-of-Year 2025 Q16":[103,"Environment"],"Henry Park P5 End-of-Year 2025 Q17":[103,"Matter"],"Henry Park P5 End-of-Year 2025 Q23":[103,"Light"],"Henry Park P5 End-of-Year 2025 Q28":[103,"Water"],"Henry Park P5 End-of-Year 2025 Q32c":[103,"Reproduction"],"Henry Park P5 End-of-Year 2025 Q33b":[103,"Reproduction"],"Henry Park P5 End-of-Year 2025 Q34c":[103,"Life cycles"],"Henry Park P5 End-of-Year 2025 Q35b":[103,"Heat"],"Henry Park P5 End-of-Year 2025 Q39a":[103,"Water"],"Tao Nan P5 End-of-Year 2025 Q10":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q16":[103,"Water"],"Tao Nan P5 End-of-Year 2025 Q22":[103,"Light"],"Tao Nan P5 End-of-Year 2025 Q32b":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q32c":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q33c":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q36b":[103,"Water"],"Tao Nan P5 End-of-Year 2025 Q39c":[103,"Heat"],"Tao Nan P5 End-of-Year 2025 Q40a":[103,"Magnets"],"Tao Nan P5 End-of-Year 2025 Q40b":[103,"Electrical systems"],"Nanyang P5 End-of-Year 2025 Q30":[103,"Heat"],"Nanyang P5 End-of-Year 2025 Q31a":[103,"Reproduction"],"Nanyang P5 End-of-Year 2025 Q33b":[103,"Human systems"],"Nanyang P5 End-of-Year 2025 Q36a":[103,"Water"],"Nanyang P5 End-of-Year 2025 Q40b":[103,"Electrical systems"],"Maha Bodhi P5 End-of-Year 2025 Q36b":[103,"Water"],"Maha Bodhi P5 End-of-Year 2025 Q38c":[103,"Matter"],"Maha Bodhi P5 End-of-Year 2025 Q39b":[103,"Light"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q31b":[103,"Materials"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q33c":[103,"Reproduction"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q36b":[103,"Plant transport"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q37c":[103,"Human systems"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q39a":[103,"Heat"],"Raffles Girls P5 End-of-Year 2025 Q31c (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q33c (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q33c (2) (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q35b (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q38d (word)":[103,"Science words"],"Rulang P5 End-of-Year 2025 Q31a (word)":[103,"Science words"],"Rulang P5 End-of-Year 2025 Q39b (word)":[103,"Science words"],"Nan Hua P5 End-of-Year 2025 Q36b (word)":[103,"Science words"],"Nan Hua P5 End-of-Year 2025 Q34d (word)":[103,"Science words"],"St Hilda’s P5 End-of-Year 2025 Q31c (word)":[103,"Science words"],"St Hilda’s P5 End-of-Year 2025 Q33a (word)":[103,"Science words"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q40b (word)":[103,"Science words"],"Henry Park P5 End-of-Year 2025 Q39b (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q19 (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q32a (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q37a (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q39c (word)":[103,"Science words"]},STORE_CH=101,TOPIC_CH=110;
+const infoOf=k=>INFO[String(k).split("|")[0]]||null;
+const pickPart=(d,f)=>{const ok=k=>{const i=infoOf(k);return !!i&&f(i)};return {...d,items:(d.items||[]).filter(i=>i&&ok(i.k)),tricky:(d.tricky||[]).filter(ok)}};
+const TOPICS=Object.entries(Object.values(INFO).reduce((a,[,t])=>(a[t]=(a[t]||0)+1,a),{})).sort((a,b)=>a[0]<b[0]?-1:1);
+NAMES[TOPIC_CH]=["Practise by Topic",0];
+const setName=(ch,k)=>{const i=ch<200&&infoOf(k);return chName(i?i[0]:ch)};
+const subjOf=()=>"en";
+const chName=c=>NAMES[c]?NAMES[c][0]:`Set ${c}`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins=s=>Math.round((s||0)/60);
+const fmt=s=>{s=Math.round(s||0);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
+const pct=(c,q)=>q?Math.round(c/q*100)+"%":"–";
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const nice=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})};
+let ROWS=[];let DOPEN={};try{DOPEN=JSON.parse(localStorage.getItem("sci-dash-open")||"{}")}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("sci-dash-filters")||"{}");if(s.range)$("#range").value=s.range}catch(e){}
+
+async function load(){
+  if(!(window.FAMILY||{}).name)return;   // login.js shows the sign-in screen, or "For parents only"
+  $("#note").className="note";$("#note").textContent="Loading…";
+  try{
+    /* Supabase returns at most 1000 rows per request, so read in pages until everything is in */
+    ROWS=[];for(let off=0;;off+=1000){
+      const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/science_progress?select=learner,chapter,kind,key,data,updated_at&order=learner,chapter,kind,key&offset=${off}&limit=1000`);
+      if(!r.ok)throw new Error("error "+r.status);
+      const page=await r.json();ROWS.push(...page);if(page.length<1000)break}
+    /* the same name typed with different capitals is one learner */
+    const spell={};ROWS.forEach(x=>{const k=x.learner.trim().toLowerCase();(spell[k]||(spell[k]={}))[x.learner]=((spell[k]||{})[x.learner]||0)+1});
+    ROWS.forEach(x=>{x.raw=x.learner});const canon={};for(const k in spell)canon[k]=Object.entries(spell[k]).sort((a,b)=>b[1]-a[1])[0][0];
+    ROWS.forEach(x=>{x.learner=canon[x.learner.trim().toLowerCase()]});
+    FLAGS=ROWS.filter(x=>x.chapter===FLAG_CH);ROWS=ROWS.filter(x=>x.chapter!==FLAG_CH);
+    WRITTEN=ROWS.filter(x=>x.kind==="learner"&&/^w-/.test(x.key)&&x.data&&Array.isArray(x.data.h));ROWS=ROWS.filter(x=>x.kind==="usage"||x.key==="main");
+    const learners=[...new Set(ROWS.concat(FLAGS,WRITTEN).map(x=>x.learner))].sort();
+    const sel=$("#who"),prev=sel.value||(()=>{try{const f=JSON.parse(localStorage.getItem("sci-dash-filters")||"{}");return f.v===2?f.who:""}catch(e){return ""}})()||"";
+    const child=learners.filter(n=>n!==FAMILY.name).sort((a,b)=>ROWS.filter(x=>x.learner===b).length-ROWS.filter(x=>x.learner===a).length)[0];   // opens on the child, not on the parent
+    sel.innerHTML=learners.map(n=>`<option>${esc(n)}</option>`).join("")||`<option value="">No learners yet</option>`;
+    if(learners.includes(prev))sel.value=prev;else if(child)sel.value=child;
+    const latest=ROWS.reduce((a,x)=>x.updated_at>a?x.updated_at:a,"");
+    $("#note").textContent=latest?`Last activity saved ${new Date(latest).toLocaleString("en-SG",{dateStyle:"medium",timeStyle:"short"})}.`:"No practice saved yet.";
+    render();
+  }catch(e){$("#note").className="note err";$("#note").textContent="Couldn’t load data ("+e.message+"). Check the internet connection and press Refresh."}
+}
+const TABS=[["quiz","Quiz"],["learn","Flashcards"],["list","Question list"],["progress","Progress page"]];
+const addTo=(o,src)=>{for(const k in (src||{}))o[k]=(o[k]||0)+(+src[k]||0);return o};
+const tabLine=c=>{const p=TABS.filter(([t])=>(c.tabs[t]||0)>=5).map(([t,l])=>`${l} ${fmt(c.tabs[t])}`+(t==="learn"&&c.flips?` (${c.flips} flipped)`:""));return p.length?`<div class="tabln">${p.join(" · ")}</div>`:""};
+const hm=t=>new Date(t).toLocaleTimeString("en-SG",{hour:"2-digit",minute:"2-digit",hour12:false});
+/* practice sessions for one day: sessions from all pages and devices, joined when less than 5 min apart */
+const sessRow=k=>{const all=[];Object.values(byDayRef[k]||{}).forEach(c=>(c.sess||[]).forEach(z=>all.push(z)));if(!all.length)return "";
+  all.sort((a,b)=>a.a-b.a);const out=[];
+  for(const z of all){const p=out[out.length-1];if(p&&z.a-p.b<300000){p.b=Math.max(p.b,z.b);p.act+=z.act;p.vis+=z.vis;p.subj.add(z.subj)}else out.push({a:z.a,b:z.b,act:z.act,vis:z.vis,subj:new Set([z.subj])})}
+  return `<tr class="sess"><td colspan="6">${out.map(o=>`<span class="sp"><b>${hm(o.a)}–${hm(o.b)}</b> · ${fmt(o.act)} active of ${fmt(o.vis)} on screen</span>`).join("")}</td></tr>`};
+let byDayRef={};
+/* flagged questions: rows of the reserved chapter 901, written by flag.js on the practice pages */
+const FLAG_CH=901;let FLAGS=[],FOPEN=false;
+const FSTAT={keep:"Answer is right",fix:"Needs fixing",done:"Fixed"};
+function renderFlags(){
+  const who=$("#who").value,mine=FLAGS.filter(x=>x.learner===who&&x.data&&x.data.status!=="removed").sort((a,b)=>(b.data.at||0)-(a.data.at||0));
+  const open=mine.filter(x=>x.data.status==="open"),rest=mine.filter(x=>x.data.status!=="open");
+  $("#flagPanel").hidden=!mine.length;$("#flagHead").textContent=`Flagged questions: ${open.length} to review`;
+  const item=x=>{const d=x.data,i=FLAGS.indexOf(x),o=d.status==="open";
+    return `<div class="fl" data-i="${i}"><p class="note">${esc(setName(d.ch,d.k))}${d.tag?" · "+esc(d.tag):""} · ${new Date(d.at).toLocaleDateString("en-SG",{day:"numeric",month:"short"})}</p>
+    ${d.psg?`<details><summary class="note">Show the passage</summary><p class="fp">${esc(d.psg)}</p></details>`:""}<p class="fq">${esc(d.q)}</p>
+    <ul>${(d.opts||[]).map(v=>`<li>${esc(v)}${v===d.ans?' <b class="good">← answer on the site</b>':""}${v===d.picked&&v!==d.ans?' <b class="badc">← picked</b>':""}</li>`).join("")}</ul>
+    <p class="say"><b>${esc(d.reason)}</b>${d.note?`: “${esc(d.note)}”`:""}</p>
+    ${o?`<div class="act"><input maxlength="300" placeholder="Reply (optional). It shows when the question comes up again."><button class="btn" data-st="keep">Answer is right</button><button class="btn" data-st="fix">Needs fixing</button></div>`
+      :`<p><b>${FSTAT[d.status]||esc(d.status)}</b>${d.reply?`: “${esc(d.reply)}”`:""} ${d.status==="fix"?'<button class="btn" data-st="done" style="padding:5px 10px;font-size:13px">Mark as fixed</button> ':""}<button class="btn" data-st="open" style="padding:5px 10px;font-size:13px">Review again</button></p>`}<p class="note err" hidden></p></div>`};
+  $("#flags").innerHTML=(open.map(item).join("")||`<p class="note">Nothing to review now.</p>`)+(rest.length?`<details id="flDone"${FOPEN?" open":""}><summary class="note">Already reviewed: ${rest.length}${rest.some(x=>x.data.status==="fix")?` (${rest.filter(x=>x.data.status==="fix").length} waiting to be fixed)`:""}</summary>${rest.map(item).join("")}</details>`:"");
+  const dd=$("#flDone");if(dd)dd.addEventListener("toggle",()=>{FOPEN=dd.open});
+}
+$("#flags").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button[data-st]");if(!b)return;const el=b.closest(".fl"),x=FLAGS[+el.dataset.i],inp=el.querySelector("input");
+  const data={...x.data,status:b.dataset.st,reply:inp?inp.value.trim():x.data.reply||"",reviewed:Date.now()};
+  el.querySelectorAll("button").forEach(z=>z.disabled=true);
+  try{const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/science_progress?on_conflict=learner,chapter,kind,key`,{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({learner:x.raw,chapter:FLAG_CH,kind:"learner",key:x.key,data,updated_at:new Date().toISOString()})});
+    if(!r.ok)throw new Error("error "+r.status);x.data=data;renderFlags()}
+  catch(e){el.querySelectorAll("button").forEach(z=>z.disabled=false);const m=el.querySelector(".err");m.hidden=false;m.textContent="Couldn’t save ("+e.message+"). Try again."}
+});
+let WRITTEN=[],WALL=false;
+function renderWritten(){
+  const who=$("#who").value,L=[];WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach((a,i)=>L.push({...a,d:x.data,ch:x.chapter,no:i+1})));
+  L.sort((a,b)=>b.at-a.at);const show=WALL?L:L.slice(0,10);
+  $("#written").innerHTML=show.length?show.map(a=>{const kw=a.d.kw||[],T=new Set(a.ticks||[]);return `<div class="fl"><p class="note">${new Date(a.at).toLocaleString("en-SG",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · ${esc(setName(a.ch,a.d.k))} · ${esc(a.d.src?`${a.d.src} · Q${a.d.n}`:`Question ${a.d.n}`)}${a.ai?(a.try===2?" · after hints":" · first try"):a.no>1?` · answer ${a.no}`:""}</p>
+    <p class="say" style="white-space:pre-wrap">${esc(a.t)}</p><p class="note">${a.ai?"AI marked:":"He ticked"} ${T.size} of ${kw.length}: ${kw.map((k,i)=>T.has(i)?`<b class="good">✓ ${esc(k)}</b>`:`<span>${a.ai&&a.ai.r[i]==="partly"?"~":"✗"} ${esc(k)}</span>`).join(" · ")}</p>${a.ai&&a.ai.m?`<p class="note">Mistake: ${esc(a.ai.m)}</p>`:""}</div>`}).join("")+(L.length>show.length?`<button class="btn" id="wmore">Show all ${L.length}</button>`:""):`<p class="note">Nothing written yet.</p>`;
+  const b=$("#wmore");if(b)b.onclick=()=>{WALL=true;renderWritten()};
+}
+function render(){
+  renderFlags();renderWritten();
+  const who=$("#who").value,days=+$("#range").value,subj="en";
+  try{localStorage.setItem("sci-dash-filters",JSON.stringify({v:2,who,range:days}))}catch(e){}
+  const keep=x=>x.learner===who&&(subj==="all"||subjOf(x.chapter)===subj);
+  const usage=ROWS.filter(x=>x.kind==="usage"&&keep(x));
+  const learnerAll=ROWS.filter(x=>x.kind==="learner"&&keep(x)),mainRow=learnerAll.filter(x=>x.chapter===STORE_CH&&x.data).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];
+  const learnerRows=learnerAll.filter(x=>x.chapter>=200);
+  if(mainRow)SETS.filter(c=>c.n<200).forEach(c=>{const d=pickPart(mainRow.data,i=>i[0]===c.n);if(d.items.length)learnerRows.push({...mainRow,chapter:c.n,data:d})});
+  const today=new Date();const dates=[];for(let i=days-1;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);dates.push(ymd(d))}
+  const from=dates[0];
+  // per day per chapter (devices summed)
+  const byDay={};byDayRef=byDay;usage.forEach(x=>{const d=x.data||{};if(!d.date||d.date<from)return;
+    const day=byDay[d.date]||(byDay[d.date]={});const c=day[x.chapter]||(day[x.chapter]={seconds:0,questions:0,correct:0,cards:0,quizzes:0,missed:new Set(),tabs:{},tq:{},flips:0,ls:{},vis:0,sess:[]});
+    c.seconds+=d.seconds||0;c.questions+=d.questions||0;c.correct+=d.correct||0;c.cards+=d.cards||0;c.quizzes+=d.quizzes||0;(d.missed||[]).forEach(w=>c.missed.add(w));addTo(c.tabs,d.tabs);addTo(c.tq,d.tq);c.flips+=d.flips||0;for(const n in (d.ls||{})){const a=d.ls[n]||{},l=c.ls[n]||(c.ls[n]={s:0,q:0,c:0,cards:0});l.s+=a.s||0;l.q+=a.q||0;l.c+=a.c||0;l.cards+=a.cards||0;l.v=(l.v||0)+(a.v||0)}c.vis+=d.vis||0;(d.sess||[]).forEach(z=>z&&z.a&&c.sess.push({a:z.a,b:z.b,act:z.act||0,vis:z.vis||0,subj:subjOf(x.chapter)}))});
+  const dayTot=k=>Object.entries(byDay[k]||{}).reduce((a,[ch,c])=>{a.seconds+=c.seconds;a.q+=c.questions;a.c+=c.correct;a.cards+=c.cards;a[subjOf(+ch)]+=c.seconds;return a},{seconds:0,q:0,c:0,cards:0,en:0,zh:0});
+  // KPIs
+  const tk=ymd(today),T=dayTot(tk);
+  const wk=dates.slice(-7).map(dayTot).reduce((a,b)=>({seconds:a.seconds+b.seconds,q:a.q+b.q,c:a.c+b.c}),{seconds:0,q:0,c:0});
+  const active=dates.filter(k=>dayTot(k).seconds>0||dayTot(k).q>0).length;
+  let streak=0;for(let i=dates.length-1;i>=0;i--){const t=dayTot(dates[i]);if(t.seconds>0||t.q>0)streak++;else if(i===dates.length-1)continue;else break}
+  $("#kpis").innerHTML=[
+    ["Today",fmt(T.seconds),`${T.q} questions · ${pct(T.c,T.q)} right`],
+    ["Last 7 days",fmt(wk.seconds),`${wk.q} questions · ${pct(wk.c,wk.q)} right`],
+    ["Days practised",`${active} / ${days}`,"in the selected period"],
+    ["Current streak",`${streak} day${streak===1?"":"s"}`,"days in a row with practice"]
+  ].map(([l,v,d])=>`<div class="kpi"><span class="lab">${l}</span><span class="val">${v}</span><span class="det">${d}</span></div>`).join("");
+  // chart
+  const series=subj==="all"?["en","zh"]:[subj];
+  $("#legend").innerHTML="";
+  const W=Math.max(($("#chart").clientWidth||600)-2,days*18),H=220,pad={l:36,r:8,t:10,b:28},cw=W-pad.l-pad.r,chh=H-pad.t-pad.b;
+  const vals=dates.map(k=>{const t=dayTot(k);return {k,en:mins(t.en),zh:mins(t.zh)}});
+  const maxV=Math.max(10,...vals.map(v=>series.reduce((a,s)=>a+v[s],0)));
+  const step=maxV<=20?5:maxV<=60?15:maxV<=120?30:60,top=Math.ceil(maxV/step)*step;
+  const y=v=>pad.t+chh-(v/top)*chh,bw=Math.max(4,cw/days*0.62);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Minutes practised per day">`;
+  for(let v=0;v<=top;v+=step)svg+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const every=Math.max(1,Math.ceil(days/Math.floor(cw/42)));
+  vals.forEach((v,i)=>{const cx=pad.l+cw*(i+.5)/days;let base=0;
+    series.forEach(s=>{if(v[s]>0){svg+=`<rect x="${cx-bw/2}" y="${y(base+v[s])}" width="${bw}" height="${y(base)-y(base+v[s])}" fill="var(--${s})" rx="2"><title>${nice(v.k)}: ${v[s]} min</title></rect>`;base+=v[s]}});
+    if(i%every===0||i===days-1){const [,m,d]=v.k.split("-");svg+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${+d}/${+m}</text>`}});
+  svg+=`</svg>`;$("#chart").innerHTML=svg;
+  // time by tab (selected period)
+  const TT={},TQ={};let tsec=0,tcards=0,tflips=0;dates.forEach(k=>Object.entries(byDay[k]||{}).filter(([ch])=>subjOf(+ch)==="en").map(([,c])=>c).forEach(c=>{addTo(TT,c.tabs);addTo(TQ,c.tq);tsec+=c.seconds;tcards+=c.cards;tflips+=c.flips}));
+  const split=TABS.reduce((a,[t])=>a+(TT[t]||0),0),rest=Math.max(0,tsec-split);
+  const rowsT=TABS.filter(([t])=>t!=="progress"||TT[t]).map(([t,lab])=>[lab,TT[t]||0,t==="quiz"||t==="reverse"?`${TQ[t]||0} questions`:t==="learn"?`${tflips} cards flipped to see the meaning · ${tcards} rated (I know it / Still learning)`:""]).concat(rest>=60?[["Not split by tab",rest,"older practice, recorded before the split by tab (3 Nov)"]]:[]);
+  const maxT=Math.max(1,...rowsT.map(r=>r[1]));
+  $("#tabs").innerHTML=(tsec||tflips||tcards||Object.keys(TQ).length)?rowsT.map(([l,v,d])=>`<div class="tb"><span class="tl">${l}</span><span class="tbar"><i style="width:${Math.round(v/maxT*100)}%"></i></span><span class="tv">${fmt(v)}</span><span class="td note">${d}</span></div>`).join(""):`<p class="note">No practice in this period.</p>`;
+  // log
+  const shown=dates.slice().reverse().filter(k=>byDay[k]);
+  $("#log").innerHTML=shown.length?`<table><thead><tr><th>Day / set</th><th class="n">Time</th><th class="n">Questions</th><th class="n">Right</th><th class="n">Cards</th><th>Questions missed</th></tr></thead><tbody>${
+    shown.map(k=>{const t=dayTot(k);return `<tr class="day"><td>${nice(k)}</td><td class="n">${fmt(t.seconds)}</td><td class="n">${t.q}</td><td class="n">${pct(t.c,t.q)}</td><td class="n">${t.cards}</td><td></td></tr>`+sessRow(k)+
+      Object.entries(byDay[k]).sort((a,b)=>a[0]-b[0]).map(([ch,c])=>`<tr><td>${esc(chName(+ch))}${tabLine(c)}</td><td class="n">${fmt(c.seconds)}${c.vis&&c.vis>=c.seconds?`<div class="tabln">${fmt(c.vis)} on screen</div>`:""}</td><td class="n">${c.questions}</td><td class="n ${c.questions?(c.correct/c.questions>=.8?"good":c.correct/c.questions<.5?"badc":""):""}">${pct(c.correct,c.questions)}</td><td class="n">${c.cards}</td><td class="miss">${esc([...c.missed].join(", "))||"–"}</td></tr>`).join("")}).join("")
+  }</tbody></table>`:`<p class="note">No practice in this period.</p>`;
+  // chapter progress (from word-progress records)
+  const allTime={};usage.forEach(x=>{const d=x.data||{};const a=allTime[x.chapter]||(allTime[x.chapter]={seconds:0,q:0});a.seconds+=d.seconds||0;a.q+=d.questions||0});
+  const chs=[...new Set([...learnerRows.map(x=>x.chapter),...Object.keys(allTime).map(Number)])].sort((a,b)=>a-b);
+  const pcRow=ch=>{const lr=learnerRows.filter(x=>x.chapter===ch).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];const items=(lr&&lr.data&&lr.data.items)||[];const tricky=(lr&&lr.data&&lr.data.tricky)||[];
+    const total=NAMES[ch]?NAMES[ch][1]:0;const seen=items.length;const learned=items.filter(it=>(it.o||0)>0&&!tricky.includes(it.k)).length;const a=allTime[ch]||{seconds:0,q:0};
+    const p=total?Math.round(seen/total*100):0;
+    if(ch===TOPIC_CH)return `<div class="pc"><div><b>${esc(chName(ch))}</b><br><span class="note">${fmt(a.seconds)} all time · ${a.q} questions (progress is counted in M1, M2 and M3)</span></div></div>`;
+    return `<div class="pc"><div><b>${esc(chName(ch))}</b><br><span class="note">${seen}${total?" of "+total:""} seen · ${learned} learned · ${tricky.length} tricky · ${fmt(a.seconds)} all time · ${a.q} questions</span></div><div class="note" style="text-align:right">${total?p+"% seen":""}</div><div class="bar"><i style="width:${p}%;background:var(--${subjOf(ch)})"></i></div></div>`};
+  const topicRows=mainRow?TOPICS.map(([t,n])=>{const d=pickPart(mainRow.data,i=>i[1]===t),T=new Set(d.tricky),seen=d.items.length,ok=d.items.filter(i=>(i.o||0)>0&&!T.has(i.k)).length,q=d.items.reduce((a,i)=>a+(i.n||0),0),r=d.items.reduce((a,i)=>a+(i.o||0),0),p=Math.round(seen/n*100);
+    return {seen,h:`<div class="pc"><div><b>${esc(t)}</b><br><span class="note">${seen} of ${n} seen · ${ok} learned · ${T.size} tricky · ${pct(r,q)} right</span></div><div class="note" style="text-align:right">${p}% seen</div><div class="bar"><i style="width:${p}%;background:var(--en)"></i></div></div>`}}).filter(x=>x.seen):[];
+  const topicHTML=topicRows.length?`<details class="dg" data-g="By topic"${DOPEN["By topic"]===false?"":" open"}><summary><b>My Mistakes by topic</b> <span class="note">· ${topicRows.length} of ${TOPICS.length} topics started</span></summary>${topicRows.map(x=>x.h).join("")}</details>`:"";
+  const grpOf=ch=>ch<200?"My Mistakes":"Skills Practice";
+  const G=[];chs.forEach(ch=>{const g=grpOf(ch);let x=G.find(y=>y.g===g);if(!x)G.push(x={g,c:[]});x.c.push(ch)});
+  $("#chapters").innerHTML=chs.length?G.map(x=>{const at=x.c.reduce((s,ch)=>{const v=allTime[ch]||{seconds:0,q:0};return {s:s.s+v.seconds,q:s.q+v.q}},{s:0,q:0});
+    return `<details class="dg" data-g="${esc(x.g)}"${DOPEN[x.g]===false?"":" open"}><summary><b>${esc(x.g)}</b> <span class="note">· ${x.c.length} started · ${fmt(at.s)} · ${at.q} questions</span></summary>${x.c.map(pcRow).join("")}</details>`+(x.g==="My Mistakes"?topicHTML:"")}).join("")
+    :`<p class="note">No sets started yet.</p>`;
+  document.querySelectorAll("details.dg").forEach(d=>d.addEventListener("toggle",()=>{DOPEN[d.dataset.g]=d.open;try{localStorage.setItem("sci-dash-open",JSON.stringify(DOPEN))}catch(e){}}));
+}
+["#who","#range"].forEach(s=>$(s).addEventListener("change",render));
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ROWS.length)render()},200)});
+$("#reload").onclick=load;
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Science Practice</title>
+<script src="login.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: a workbook contents page — name line, then one row per chapter with its progress. */
+:root{
+  --paper:#F6F8FC; --surface:#FFFFFF; --ink:#18233A; --muted:#5B6782; --line:#D6DDEB;
+  --blue:#2350C8; --blue-soft:#E3EAFB; --hl:#FFE066; --good:#1E8A4C; --bad:#C23B3B;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif; --body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{--paper:#0F1626;--surface:#172238;--ink:#E8EDF7;--muted:#9AA6C0;--line:#2B3954;--blue:#7FA2FF;--blue-soft:#1F2D4D;--hl:#8A6F00;--good:#5BD08A;--bad:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:760px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font:800 clamp(30px,6vw,42px)/1.05 var(--display);text-wrap:balance}
+h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit}
+.sub{margin:4px 0 0;color:var(--muted)}
+.who{font-size:15px;color:var(--muted)}
+.who button{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
+.grp{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:0;overflow:hidden}
+.grp+.grp{margin-top:12px}
+.grp summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:"Show ▾";grid-column:2;grid-row:1;font:700 15px/1 var(--display);color:var(--blue)}
+.grp[open] summary::after{content:"Hide ▴"}
+.gname{font:800 23px/1.15 var(--display)}
+.grp summary .meta{grid-column:1/-1}
+.gbar{grid-column:1/-1;height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden;display:block}
+.gbar i{display:block;height:100%;background:var(--blue)}
+.grp .list{padding:0 12px 12px}
+.grp .ch{border-width:1px;padding:10px 12px}
+.list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.ch{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
+.ch:hover{border-color:var(--blue)}
+.num{width:56px;height:50px;border:3px solid var(--ink);display:grid;place-items:center;font:800 26px/1 var(--display)}
+.name{font:700 21px/1.15 var(--display)}
+.meta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{grid-column:2/-1;height:6px;background:var(--blue-soft);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.go{font:700 16px/1 var(--display);color:var(--blue)}
+.tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:0 12px 12px;margin:0;list-style:none}
+.tp{display:flex;flex-direction:column;gap:4px;height:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit}
+.tp:hover{border-color:var(--blue)}
+.tp b{font:700 18px/1.15 var(--display)}
+.tp .gbar{margin-top:auto}
+.note{font-size:13px;color:var(--muted)}
+.note.err{color:var(--bad)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:18px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:700 18px/1 var(--display);background:var(--blue);color:var(--surface);cursor:pointer}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (max-width:480px){.ch{grid-template-columns:56px minmax(0,1fr)}.go{display:none}.num{width:50px;height:46px;font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><mark>Science</mark> Practice</h1>
+    <p class="sub">Questions from your papers, and Skills Practice</p>
+  </header>
+  <div id="who" class="who"></div>
+  <div id="main"></div>
+  <p id="note" class="note"></p>
+</div>
+<script>
+const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
+const CH=[{"n": 101, "g": "M", "label": "M1", "t": "M1 · P6 Prelim 2025", "f": "m01.html", "total": 129, "u": "questions"}, {"n": 102, "g": "M", "label": "M2", "t": "M2 · P6 Prelim 2026", "f": "m02.html", "total": 45, "u": "questions"}, {"n": 103, "g": "M", "label": "M3", "t": "M3 · P5 End-of-Year 2025", "f": "m03.html", "total": 98, "u": "questions"}, {"n": 201, "g": "S", "label": "S1", "t": "S1 · Energy Conversion", "f": "s01.html", "total": 20, "u": "questions"}, {"n": 202, "g": "S", "label": "S2", "t": "S2 · Food Webs & Environment", "f": "s02.html", "total": 20, "u": "questions"}, {"n": 203, "g": "S", "label": "S3", "t": "S3 · Forces", "f": "s03.html", "total": 20, "u": "questions"}, {"n": 204, "g": "S", "label": "S4", "t": "S4 · Fair Tests & Experiments", "f": "s04.html", "total": 20, "u": "questions"}, {"n": 205, "g": "S", "label": "S5", "t": "S5 · Using Data", "f": "s05.html", "total": 20, "u": "questions"}, {"n": 206, "g": "S", "label": "S6", "t": "S6 · Complete Explanations", "f": "s06.html", "total": 20, "u": "questions"}];
+/* My Mistakes pages share one progress record (chapter 101). INFO: question -> [set, topic] */
+const INFO={"Tao Nan P6 Prelim 2025 Q1":[101,"Life cycles"],"Tao Nan P6 Prelim 2025 Q11":[101,"Human systems"],"Tao Nan P6 Prelim 2025 Q12":[101,"Environment"],"Tao Nan P6 Prelim 2025 Q20":[101,"Forces"],"Tao Nan P6 Prelim 2025 Q21":[101,"Water"],"Tao Nan P6 Prelim 2025 Q23":[101,"Electrical systems"],"Tao Nan P6 Prelim 2025 Q26":[101,"Light"],"Tao Nan P6 Prelim 2025 Q29b":[101,"Environment"],"Tao Nan P6 Prelim 2025 Q31c":[101,"Human systems"],"Tao Nan P6 Prelim 2025 Q33b":[101,"Photosynthesis"],"Tao Nan P6 Prelim 2025 Q33c":[101,"Photosynthesis"],"Tao Nan P6 Prelim 2025 Q36b":[101,"Forces"],"Tao Nan P6 Prelim 2025 Q38d":[101,"Heat"],"Tao Nan P6 Prelim 2025 Q39b":[101,"Forces"],"Tao Nan P6 Prelim 2025 Q40d":[101,"Electrical systems"],"Raffles Girls P6 Prelim 2025 Q23":[101,"Magnets"],"Raffles Girls P6 Prelim 2025 Q27":[101,"Heat"],"Raffles Girls P6 Prelim 2025 Q34b":[101,"Matter"],"Raffles Girls P6 Prelim 2025 Q35a":[101,"Water"],"Raffles Girls P6 Prelim 2025 Q36b":[101,"Electrical systems"],"Raffles Girls P6 Prelim 2025 Q38b":[101,"Forces"],"Raffles Girls P6 Prelim 2025 Q41c":[101,"Energy conversion"],"Singapore Chinese Girls P6 Prelim 2025 Q26":[101,"Light"],"Singapore Chinese Girls P6 Prelim 2025 Q27":[101,"Electrical systems"],"Singapore Chinese Girls P6 Prelim 2025 Q33b":[101,"Environment"],"Singapore Chinese Girls P6 Prelim 2025 Q34b":[101,"Heat"],"Singapore Chinese Girls P6 Prelim 2025 Q34c":[101,"Heat"],"Singapore Chinese Girls P6 Prelim 2025 Q35a":[101,"Magnets"],"Singapore Chinese Girls P6 Prelim 2025 Q35b":[101,"Magnets"],"Singapore Chinese Girls P6 Prelim 2025 Q37c":[101,"Energy conversion"],"Singapore Chinese Girls P6 Prelim 2025 Q40b":[101,"Magnets"],"MGS P6 Prelim 2025 Q4":[101,"Life cycles"],"MGS P6 Prelim 2025 Q8":[101,"Reproduction"],"MGS P6 Prelim 2025 Q13":[101,"Environment"],"MGS P6 Prelim 2025 Q20":[101,"Materials"],"MGS P6 Prelim 2025 Q27":[101,"Magnets"],"MGS P6 Prelim 2025 Q31a":[101,"Photosynthesis"],"MGS P6 Prelim 2025 Q33a":[101,"Environment"],"MGS P6 Prelim 2025 Q34b":[101,"Environment"],"MGS P6 Prelim 2025 Q34c":[101,"Heat"],"MGS P6 Prelim 2025 Q35b":[101,"Heat"],"MGS P6 Prelim 2025 Q38c":[101,"Forces"],"Nan Hua P6 Prelim 2025 Q1":[101,"Living & non-living things"],"Nan Hua P6 Prelim 2025 Q8":[101,"Photosynthesis"],"Nan Hua P6 Prelim 2025 Q40b":[101,"Energy conversion"],"Nanyang P6 Prelim 2025 Q4":[101,"Environment"],"Nanyang P6 Prelim 2025 Q18":[101,"Forces"],"Nanyang P6 Prelim 2025 Q30a":[101,"Environment"],"Nanyang P6 Prelim 2025 Q31b":[101,"Environment"],"Nanyang P6 Prelim 2025 Q33b":[101,"Human systems"],"Nanyang P6 Prelim 2025 Q35b":[101,"Energy conversion"],"Nanyang P6 Prelim 2025 Q38b":[101,"Light"],"PLMGS P6 Prelim 2025 Q7":[101,"Environment"],"PLMGS P6 Prelim 2025 Q19":[101,"Energy conversion"],"PLMGS P6 Prelim 2025 Q25":[101,"Heat"],"PLMGS P6 Prelim 2025 Q30b":[101,"Environment"],"PLMGS P6 Prelim 2025 Q32c":[101,"Reproduction"],"PLMGS P6 Prelim 2025 Q33b":[101,"Matter"],"PLMGS P6 Prelim 2025 Q33c":[101,"Photosynthesis"],"PLMGS P6 Prelim 2025 Q34c":[101,"Environment"],"PLMGS P6 Prelim 2025 Q35b":[101,"Water"],"PLMGS P6 Prelim 2025 Q40b":[101,"Forces"],"Anglo-Chinese Junior P6 Prelim 2025 Q12":[101,"Environment"],"Anglo-Chinese Junior P6 Prelim 2025 Q14":[101,"Photosynthesis"],"Anglo-Chinese Junior P6 Prelim 2025 Q30c":[101,"Environment"],"Anglo-Chinese Junior P6 Prelim 2025 Q31b":[101,"Heat"],"Anglo-Chinese Junior P6 Prelim 2025 Q33b":[101,"Light"],"Anglo-Chinese Junior P6 Prelim 2025 Q33c":[101,"Materials"],"Anglo-Chinese Junior P6 Prelim 2025 Q36a":[101,"Energy conversion"],"Anglo-Chinese Junior P6 Prelim 2025 Q37a":[101,"Magnets"],"Anglo-Chinese Junior P6 Prelim 2025 Q37c":[101,"Magnets"],"Anglo-Chinese Junior P6 Prelim 2025 Q39b(i)":[101,"Matter"],"Anglo-Chinese Junior P6 Prelim 2025 Q39b(ii)":[101,"Matter"],"Anglo-Chinese Junior P6 Prelim 2025 Q40b(ii)":[101,"Water"],"Henry Park P6 Prelim 2025 Q5":[101,"Environment"],"Henry Park P6 Prelim 2025 Q24":[101,"Energy conversion"],"Henry Park P6 Prelim 2025 Q37a":[101,"Forces"],"Henry Park P6 Prelim 2025 Q38c":[101,"Energy conversion"],"Henry Park P6 Prelim 2025 Q39a":[101,"Electrical systems"],"Catholic High P6 Prelim 2025 Q4":[101,"Human systems"],"Catholic High P6 Prelim 2025 Q6":[101,"Plant transport"],"Catholic High P6 Prelim 2025 Q10":[101,"Life cycles"],"Catholic High P6 Prelim 2025 Q13":[101,"Environment"],"Catholic High P6 Prelim 2025 Q20":[101,"Matter"],"Catholic High P6 Prelim 2025 Q22":[101,"Light"],"Catholic High P6 Prelim 2025 Q23":[101,"Light"],"Catholic High P6 Prelim 2025 Q29a":[101,"Plant transport"],"Catholic High P6 Prelim 2025 Q30b":[101,"Human systems"],"Catholic High P6 Prelim 2025 Q33a":[101,"Environment"],"Catholic High P6 Prelim 2025 Q36c":[101,"Electrical systems"],"Catholic High P6 Prelim 2025 Q37c":[101,"Water"],"Catholic High P6 Prelim 2025 Q39d":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q3":[101,"Reproduction"],"Ai Tong P6 Prelim 2025 Q6":[101,"Plant transport"],"Ai Tong P6 Prelim 2025 Q12":[101,"Environment"],"Ai Tong P6 Prelim 2025 Q13":[101,"Environment"],"Ai Tong P6 Prelim 2025 Q14":[101,"Photosynthesis"],"Ai Tong P6 Prelim 2025 Q15":[101,"Materials"],"Ai Tong P6 Prelim 2025 Q22":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q26":[101,"Light"],"Ai Tong P6 Prelim 2025 Q30b":[101,"Reproduction"],"Ai Tong P6 Prelim 2025 Q31b":[101,"Human systems"],"Ai Tong P6 Prelim 2025 Q32c":[101,"Heat"],"Ai Tong P6 Prelim 2025 Q33b":[101,"Environment"],"Ai Tong P6 Prelim 2025 Q34b":[101,"Energy conversion"],"Ai Tong P6 Prelim 2025 Q34c":[101,"Energy conversion"],"Ai Tong P6 Prelim 2025 Q35b":[101,"Heat"],"Ai Tong P6 Prelim 2025 Q36a":[101,"Matter"],"Ai Tong P6 Prelim 2025 Q39b":[101,"Photosynthesis"],"Ai Tong P6 Prelim 2025 Q40b":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q40c":[101,"Forces"],"Ai Tong P6 Prelim 2025 Q40d":[101,"Forces"],"Red Swastika P6 Prelim 2025 Q4":[101,"Life cycles"],"Red Swastika P6 Prelim 2025 Q10":[101,"Environment"],"Red Swastika P6 Prelim 2025 Q29c":[101,"Environment"],"Red Swastika P6 Prelim 2025 Q30b":[101,"Reproduction"],"Red Swastika P6 Prelim 2025 Q33a":[101,"Life cycles"],"Red Swastika P6 Prelim 2025 Q34b":[101,"Photosynthesis"],"Red Swastika P6 Prelim 2025 Q39b":[101,"Energy conversion"],"Red Swastika P6 Prelim 2025 Q40c":[101,"Heat"],"MGS P6 Prelim 2025 Q35b (word)":[101,"Science words"],"MGS P6 Prelim 2025 Q37c (word)":[101,"Science words"],"Nan Hua P6 Prelim 2025 Q30b (word)":[101,"Science words"],"PLMGS P6 Prelim 2025 Q32c (word)":[101,"Science words"],"Anglo-Chinese Junior P6 Prelim 2025 Q32b(i) (word)":[101,"Science words"],"Henry Park P6 Prelim 2025 Q38c (word)":[101,"Science words"],"Henry Park P6 Prelim 2025 Q30b (word)":[101,"Science words"],"Ai Tong P6 Prelim 2025 Q33b (word)":[101,"Science words"],"Red Swastika P6 Prelim 2025 Q31c (word)":[101,"Science words"],"CHIJ St Nicholas P6 Prelim 2026 Q8":[102,"Environment"],"CHIJ St Nicholas P6 Prelim 2026 Q10":[102,"Life cycles"],"CHIJ St Nicholas P6 Prelim 2026 Q17":[102,"Matter"],"CHIJ St Nicholas P6 Prelim 2026 Q32a":[102,"Photosynthesis"],"CHIJ St Nicholas P6 Prelim 2026 Q34b":[102,"Environment"],"CHIJ St Nicholas P6 Prelim 2026 Q35b":[102,"Photosynthesis"],"CHIJ St Nicholas P6 Prelim 2026 Q38b":[102,"Heat"],"CHIJ St Nicholas P6 Prelim 2026 Q39b":[102,"Water"],"CHIJ St Nicholas P6 Prelim 2026 Q40b":[102,"Electrical systems"],"CHIJ St Nicholas P6 Prelim 2026 Q41a":[102,"Energy conversion"],"CHIJ St Nicholas P6 Prelim 2026 Q42b":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q1":[102,"Living & non-living things"],"Ai Tong P6 Prelim 2026 Q3":[102,"Reproduction"],"Ai Tong P6 Prelim 2026 Q6":[102,"Plant transport"],"Ai Tong P6 Prelim 2026 Q17":[102,"Water"],"Ai Tong P6 Prelim 2026 Q22":[102,"Electrical systems"],"Ai Tong P6 Prelim 2026 Q23":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q24":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q26":[102,"Light"],"Ai Tong P6 Prelim 2026 Q28":[102,"Energy conversion"],"Ai Tong P6 Prelim 2026 Q34a":[102,"Forces"],"Ai Tong P6 Prelim 2026 Q35a":[102,"Environment"],"Ai Tong P6 Prelim 2026 Q36a":[102,"Matter"],"Ai Tong P6 Prelim 2026 Q37a":[102,"Heat"],"Ai Tong P6 Prelim 2026 Q37c":[102,"Environment"],"Ai Tong P6 Prelim 2026 Q38a":[102,"Energy conversion"],"Anglo-Chinese Junior P6 Prelim 2026 Q8":[102,"Environment"],"Anglo-Chinese Junior P6 Prelim 2026 Q9":[102,"Environment"],"Anglo-Chinese Junior P6 Prelim 2026 Q16":[102,"Electrical systems"],"Anglo-Chinese Junior P6 Prelim 2026 Q31a":[102,"Human systems"],"Anglo-Chinese Junior P6 Prelim 2026 Q31c":[102,"Human systems"],"Anglo-Chinese Junior P6 Prelim 2026 Q32d":[102,"Photosynthesis"],"Anglo-Chinese Junior P6 Prelim 2026 Q33a":[102,"Environment"],"Anglo-Chinese Junior P6 Prelim 2026 Q39b":[102,"Forces"],"Tao Nan P6 Prelim 2026 Q8":[102,"Environment"],"Tao Nan P6 Prelim 2026 Q14":[102,"Environment"],"Tao Nan P6 Prelim 2026 Q21":[102,"Water"],"Tao Nan P6 Prelim 2026 Q30":[102,"Energy conversion"],"Tao Nan P6 Prelim 2026 Q32b":[102,"Reproduction"],"Tao Nan P6 Prelim 2026 Q40c":[102,"Forces"],"Tao Nan P6 Prelim 2026 Q41":[102,"Matter"],"CHIJ St Nicholas P6 Prelim 2026 Q32a (word)":[102,"Science words"],"CHIJ St Nicholas P6 Prelim 2026 Q40b (word)":[102,"Science words"],"Ai Tong P6 Prelim 2026 Q41a (word)":[102,"Science words"],"Anglo-Chinese Junior P6 Prelim 2026 Q35c (word)":[102,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q3":[103,"Reproduction"],"Raffles Girls P5 End-of-Year 2025 Q9":[103,"Plant transport"],"Raffles Girls P5 End-of-Year 2025 Q11":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q20":[103,"Light"],"Raffles Girls P5 End-of-Year 2025 Q25":[103,"Heat"],"Raffles Girls P5 End-of-Year 2025 Q31c":[103,"Reproduction"],"Raffles Girls P5 End-of-Year 2025 Q34a":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q34b":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q35b":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q36b":[103,"Human systems"],"Raffles Girls P5 End-of-Year 2025 Q37b":[103,"Plant transport"],"Raffles Girls P5 End-of-Year 2025 Q38a":[103,"Water"],"Raffles Girls P5 End-of-Year 2025 Q38b":[103,"Water"],"Raffles Girls P5 End-of-Year 2025 Q39b":[103,"Heat"],"Raffles Girls P5 End-of-Year 2025 Q41b":[103,"Magnets"],"Ai Tong P5 End-of-Year 2025 Q11":[103,"Human systems"],"Ai Tong P5 End-of-Year 2025 Q14":[103,"Matter"],"Ai Tong P5 End-of-Year 2025 Q16":[103,"Heat"],"Ai Tong P5 End-of-Year 2025 Q22":[103,"Materials"],"Rulang P5 End-of-Year 2025 Q3":[103,"Reproduction"],"Rulang P5 End-of-Year 2025 Q9":[103,"Water"],"Rulang P5 End-of-Year 2025 Q12":[103,"Environment"],"Rulang P5 End-of-Year 2025 Q31b":[103,"Reproduction"],"Rulang P5 End-of-Year 2025 Q32c":[103,"Reproduction"],"Rulang P5 End-of-Year 2025 Q39b":[103,"Matter"],"Rulang P5 End-of-Year 2025 Q40b":[103,"Light"],"Nan Hua P5 End-of-Year 2025 Q14":[103,"Materials"],"Nan Hua P5 End-of-Year 2025 Q26":[103,"Electrical systems"],"Nan Hua P5 End-of-Year 2025 Q31b":[103,"Plant transport"],"Nan Hua P5 End-of-Year 2025 Q33c":[103,"Life cycles"],"Nan Hua P5 End-of-Year 2025 Q34c":[103,"Plant transport"],"Nan Hua P5 End-of-Year 2025 Q35c":[103,"Human systems"],"Nan Hua P5 End-of-Year 2025 Q38a":[103,"Matter"],"Nan Hua P5 End-of-Year 2025 Q41b":[103,"Matter"],"Red Swastika P5 End-of-Year 2025 Q4":[103,"Plant transport"],"Red Swastika P5 End-of-Year 2025 Q31b":[103,"Human systems"],"Red Swastika P5 End-of-Year 2025 Q32c":[103,"Life cycles"],"Red Swastika P5 End-of-Year 2025 Q32d":[103,"Life cycles"],"Red Swastika P5 End-of-Year 2025 Q33b":[103,"Plant transport"],"Red Swastika P5 End-of-Year 2025 Q35c":[103,"Electrical systems"],"St Hilda’s P5 End-of-Year 2025 Q11":[103,"Reproduction"],"St Hilda’s P5 End-of-Year 2025 Q28":[103,"Electrical systems"],"St Hilda’s P5 End-of-Year 2025 Q29":[103,"Electrical systems"],"St Hilda’s P5 End-of-Year 2025 Q31b":[103,"Human systems"],"St Hilda’s P5 End-of-Year 2025 Q31c":[103,"Human systems"],"St Hilda’s P5 End-of-Year 2025 Q37c":[103,"Water"],"Henry Park P5 End-of-Year 2025 Q2":[103,"Plant transport"],"Henry Park P5 End-of-Year 2025 Q5":[103,"Reproduction"],"Henry Park P5 End-of-Year 2025 Q15":[103,"Environment"],"Henry Park P5 End-of-Year 2025 Q16":[103,"Environment"],"Henry Park P5 End-of-Year 2025 Q17":[103,"Matter"],"Henry Park P5 End-of-Year 2025 Q23":[103,"Light"],"Henry Park P5 End-of-Year 2025 Q28":[103,"Water"],"Henry Park P5 End-of-Year 2025 Q32c":[103,"Reproduction"],"Henry Park P5 End-of-Year 2025 Q33b":[103,"Reproduction"],"Henry Park P5 End-of-Year 2025 Q34c":[103,"Life cycles"],"Henry Park P5 End-of-Year 2025 Q35b":[103,"Heat"],"Henry Park P5 End-of-Year 2025 Q39a":[103,"Water"],"Tao Nan P5 End-of-Year 2025 Q10":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q16":[103,"Water"],"Tao Nan P5 End-of-Year 2025 Q22":[103,"Light"],"Tao Nan P5 End-of-Year 2025 Q32b":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q32c":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q33c":[103,"Reproduction"],"Tao Nan P5 End-of-Year 2025 Q36b":[103,"Water"],"Tao Nan P5 End-of-Year 2025 Q39c":[103,"Heat"],"Tao Nan P5 End-of-Year 2025 Q40a":[103,"Magnets"],"Tao Nan P5 End-of-Year 2025 Q40b":[103,"Electrical systems"],"Nanyang P5 End-of-Year 2025 Q30":[103,"Heat"],"Nanyang P5 End-of-Year 2025 Q31a":[103,"Reproduction"],"Nanyang P5 End-of-Year 2025 Q33b":[103,"Human systems"],"Nanyang P5 End-of-Year 2025 Q36a":[103,"Water"],"Nanyang P5 End-of-Year 2025 Q40b":[103,"Electrical systems"],"Maha Bodhi P5 End-of-Year 2025 Q36b":[103,"Water"],"Maha Bodhi P5 End-of-Year 2025 Q38c":[103,"Matter"],"Maha Bodhi P5 End-of-Year 2025 Q39b":[103,"Light"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q31b":[103,"Materials"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q33c":[103,"Reproduction"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q36b":[103,"Plant transport"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q37c":[103,"Human systems"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q39a":[103,"Heat"],"Raffles Girls P5 End-of-Year 2025 Q31c (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q33c (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q33c (2) (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q35b (word)":[103,"Science words"],"Raffles Girls P5 End-of-Year 2025 Q38d (word)":[103,"Science words"],"Rulang P5 End-of-Year 2025 Q31a (word)":[103,"Science words"],"Rulang P5 End-of-Year 2025 Q39b (word)":[103,"Science words"],"Nan Hua P5 End-of-Year 2025 Q36b (word)":[103,"Science words"],"Nan Hua P5 End-of-Year 2025 Q34d (word)":[103,"Science words"],"St Hilda’s P5 End-of-Year 2025 Q31c (word)":[103,"Science words"],"St Hilda’s P5 End-of-Year 2025 Q33a (word)":[103,"Science words"],"Anglo-Chinese Junior P5 End-of-Year 2025 Q40b (word)":[103,"Science words"],"Henry Park P5 End-of-Year 2025 Q39b (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q19 (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q32a (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q37a (word)":[103,"Science words"],"Tao Nan P5 End-of-Year 2025 Q39c (word)":[103,"Science words"]},STORE_CH=101,TOPIC_CH=110;
+const infoOf=k=>INFO[String(k).split("|")[0]]||null;
+const pickPart=(d,f)=>{const ok=k=>{const i=infoOf(k);return !!i&&f(i)};return {...d,items:(d.items||[]).filter(i=>i&&ok(i.k)),tricky:(d.tricky||[]).filter(ok)}};
+const TOPICS=Object.entries(Object.values(INFO).reduce((a,[,t])=>(a[t]=(a[t]||0)+1,a),{})).sort((a,b)=>a[0]<b[0]?-1:1);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LEARNER=(window.FAMILY||{}).name||"";   // from the Google sign-in (login.js)
+const fmt=s=>{s=Math.round(s||0);if(s<60)return s?s+" sec":"0 min";const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"};
+
+/* the parent asked to hide the My Mistakes list (same questions as Practise by Topic). To show it again: SHOW_M=true */
+const SHOW_M=false;
+const groupOf=c=>c.g==="M"?"My Mistakes":"Skills Practice";
+let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("sci-home-open")||"{}")}catch(e){}
+function row(c,s){
+  const seen=s?s.seen:0,pct=Math.round(seen/c.total*100);
+  const line=s?`${fmt(s.seconds)} · ${s.questions} questions${s.questions?` · ${Math.round(s.correct/s.questions*100)}% right`:""} · ${seen}/${c.total} seen · ${s.tricky} tricky`:`${c.total} ${c.u}`;
+  const short=c.label,name=c.t.replace(/^[MS]\d+ · /,"");
+  return `<li><a class="ch" href="${c.f}"><span class="num"${String(short).length>3?` style="font-size:18px"`:""}>${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
+}
+function topicBox(stats){
+  const M=stats&&stats.main,open="By Topic" in OPEN?OPEN["By Topic"]:true;
+  const s=[...CH.filter(c=>c.g==="M").map(c=>c.n),TOPIC_CH].map(n=>stats&&stats[n]).filter(Boolean).reduce((a,x)=>({s:a.s+x.seconds,q:a.q+x.questions,c:a.c+x.correct}),{s:0,q:0,c:0});
+  const N=Object.keys(INFO).length,all=M?pickPart(M,()=>true):null,sn=all?all.items.length:0,tk=all?all.tricky.length:0;
+  const sum=stats?`${fmt(s.s)}${s.q?` · ${s.q} questions · ${Math.round(s.c/s.q*100)}% right`:""} · ${sn}/${N} seen · ${tk} tricky`:`${N} questions`;
+  return `<details class="grp" data-g="By Topic"${open?" open":""}><summary><span class="gname">Practise by Topic</span><span class="meta">Questions from your papers, one topic at a time.<br>${sum}</span>${stats?`<span class="gbar"><i style="width:${Math.round(sn/N*100)}%"></i></span>`:""}</summary><ul class="tps"><li><a class="tp" href="topic.html"><b>All topics mixed</b><span class="meta">${N} questions, like a real exam</span><span class="gbar"><i style="width:${Math.round(sn/N*100)}%"></i></span></a></li>${TOPICS.map(([t,n])=>{
+    const d=M?pickPart(M,i=>i[1]===t):null,seen=d?d.items.length:0,tr=d?d.tricky.length:0;
+    return `<li><a class="tp" href="topic.html#t=${encodeURIComponent(t)}"><b>${esc(t)}</b><span class="meta">${seen?`${seen} of ${n} seen${tr?` · ${tr} tricky`:""}`:`${n} questions`}</span><span class="gbar"><i style="width:${Math.round(seen/n*100)}%"></i></span></a></li>`}).join("")}</ul></details>`}
+function render(stats){
+  const groups=[];CH.filter(c=>SHOW_M||c.g!=="M").forEach(c=>{const g=groupOf(c);let G=groups.find(x=>x.g===g);if(!G)groups.push(G={g,items:[]});G.items.push(c)});
+  $("#main").innerHTML=reviewBox(stats)+(SHOW_M?"":topicBox(stats))+groups.map(G=>{
+    let sec=0,q=0,cor=0,seen=0,total=0,started=0;
+    G.items.forEach(c=>{const s=stats&&stats[c.n];total+=c.total;if(s){sec+=s.seconds;q+=s.questions;cor+=s.correct;seen+=s.seen;if(s.seen||s.questions)started++}});
+    if(G.g==="My Mistakes"&&stats&&stats[TOPIC_CH]){const s=stats[TOPIC_CH];sec+=s.seconds;q+=s.questions;cor+=s.correct}
+    const open=G.g in OPEN?OPEN[G.g]:true;
+    const unit="sets";
+    const note=G.items[0].g!=="M"?"New questions, not the same as Practise by Topic.":"";
+    const summary=stats?`${G.items.length} ${unit} · ${started} started · ${fmt(sec)}${q?` · ${Math.round(cor/q*100)}% right`:""}`:`${G.items.length} ${unit}`;
+    return `<details class="grp" data-g="${esc(G.g)}"${open?" open":""}><summary><span class="gname">${esc(G.g)}</span><span class="meta">${note?note+"<br>":""}${summary}</span>${stats&&total?`<span class="gbar"><i style="width:${Math.round(seen/total*100)}%"></i></span>`:""}</summary><ul class="list">${G.items.map(c=>row(c,stats&&stats[c.n])).join("")}</ul></details>`+(G.g==="My Mistakes"?topicBox(stats):"")}).join("");
+  document.querySelectorAll("details.grp").forEach(d=>d.addEventListener("toggle",()=>{OPEN[d.dataset.g]=d.open;try{localStorage.setItem("sci-home-open",JSON.stringify(OPEN))}catch(e){}}));
+}
+/* how many learned mistakes are due for another check today (same rule as the practice pages) */
+const REVIEW_FROM=Date.UTC(2026,11,25,16);
+function dueCount(d){const T=new Set(d.tricky||[]),now=Date.now();
+  return (d.items||[]).filter(i=>{if(!i||T.has(i.k))return false;
+    if(i.r)return i.d<=now;
+    if(d.rv||!(i.n>i.o)||i.t<REVIEW_FROM)return false;
+    const x=new Date(i.t);x.setHours(0,0,0,0);x.setDate(x.getDate()+3);return x.getTime()<=now}).length}
+function reviewBox(stats){
+  const M=stats?CH.filter(c=>c.g==="M"&&stats[c.n]).reduce((a,c)=>a+(stats[c.n].due||0),0):0;
+  const L=(M?[{f:"topic.html",t:"Practise by Topic",due:M}]:[]).concat(CH.filter(c=>c.g!=="M"&&stats&&stats[c.n]&&stats[c.n].due).map(c=>({...c,due:stats[c.n].due}))),n=L.reduce((a,c)=>a+c.due,0);
+  if(!n)return "";
+  return `<section class="card" id="review" style="margin-bottom:14px"><b style="font:700 22px/1.2 var(--display)">Review again today: ${n}</b><p style="margin:0">You learned these after getting them wrong. Check that you still remember them.</p><ul class="list">${L.map(c=>`<li><a class="ch" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px" href="${c.f}#review"><span><span class="name">${esc(c.t)}</span></span><span class="go" style="white-space:nowrap;display:inline">${c.due} to review →</span></a></li>`).join("")}</ul></section>`;
+}
+async function load(){
+  render(null);
+  $("#note").textContent="Loading progress…";
+  try{
+    const r=await FAMILY.fetch(`${SUPA.url}/rest/v1/science_progress?kind=in.(usage,learner)&key=not.like.w-*&learner=eq.${encodeURIComponent(LEARNER)}&select=chapter,kind,key,data`);
+    if(!r.ok)throw new Error("error "+r.status);
+    const rows=await r.json(),stats={};
+    rows.forEach(({chapter,kind,key,data})=>{if(!data||(kind==="learner"&&key!=="main"))return;const s=stats[chapter]||(stats[chapter]={seconds:0,questions:0,correct:0,seen:0,tricky:0});
+      if(kind==="usage"){s.seconds+=data.seconds||0;s.questions+=data.questions||0;s.correct+=data.correct||0}
+      else if(kind==="learner"){const put=(n,d)=>{const x=stats[n]||(stats[n]={seconds:0,questions:0,correct:0,seen:0,tricky:0});x.seen=d.items.length;x.tricky=(d.tricky||[]).length;x.due=dueCount(d)};
+        if(chapter===STORE_CH){stats.main=data;CH.filter(c=>c.g==="M").forEach(c=>{const d=pickPart(data,i=>i[0]===c.n);if(d.items.length||d.tricky.length)put(c.n,d)})}
+        else if(chapter>=200)put(chapter,{...data,items:data.items||[]})}});
+    render(stats);
+    $("#note").className="note";$("#note").textContent=rows.length?"Progress is saved online and adds up across all devices.":"No practice saved yet. Pick a set to start.";
+  }catch(e){$("#note").className="note err";$("#note").textContent="Couldn’t load progress right now ("+e.message+"). You can still practise; it will be saved when the connection works."}
+}
+function start(){
+  if(!LEARNER)return;   // login.js shows the sign-in screen
+  $("#who").innerHTML=`Practising as <b>${esc(LEARNER)}</b> · <button id="chg">Switch account</button>${FAMILY.parent?` · <a href="dashboard.html">Science Dashboard</a>`:""}`;
+  $("#chg").onclick=()=>FAMILY.signOut();
+  load();
+}
+start();
+</script>
+</body>
+</html>
