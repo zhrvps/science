@@ -597,7 +597,7 @@ function renderQ(){
          :q.kind==="sub"?`<p class="sentence">${phraseHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt(esc(e.syn))}</p>`
          :q.kind==="homo"?`<p class="sentence">${blankHTML(e)}</p><p class="ask">${CHAPTER.forwardPrompt()} ${sayBtn(e.word)}</p><p class="hint">Tap the speaker to hear the word. All the choices sound the same, so think about the meaning.</p>`
          :`<p class="sentence">${sentenceHTML(e)}</p><p class="ask">${(q.kind==="prefix"?CHAPTER.prefixPrompt:CHAPTER.forwardPrompt)(esc(e.word))} ${sayBtn(e.word)}</p>`}
-    ${isOwn(e)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${e.pick?" pics":q.opts.some(o=>o.length>22)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span>${e.pick?optPic(e,o):`<span>${esc(o)}</span>`}</button>`).join("")}</div>`}
+    ${isOwn(e)?`<div id="wbox" class="wbox"></div>`:`<div class="opts${e.pick?" pics":q.opts.some(o=>o.length>22)?" one":""}">${q.opts.map((o,i)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${"ABCD"[i]}</span>${e.pick?optPic(e,o):`<span>${esc(capOf(e,o))}</span>`}</button>`).join("")}</div>`}
     <div id="fb"></div>
     ${isOwn(e)?"":`<p class="hint">Tip: press 1–4 to answer and Enter for the next question.</p>`}`;
   Q.answered=false;Q.typing=false;if(isF(e))formQ(e);else if(isW(e))writeQ(e);
