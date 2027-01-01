@@ -10,10 +10,11 @@
   /* v = version of the picture (IMGS[name].v): a changed picture is fetched again */
   function get(name){
     if(urls.has(name))return urls.get(name);
-    const url=BASE+name+".webp",key=url+"?v="+((window.PICV&&PICV(name))||"");
+    const v=(window.PICV&&PICV(name))||"",own=/^img\//.test(v);   // own = our own drawing (not a school picture), on the public site
+    const url=own?v:BASE+name+".webp",key=own?v:url+"?v="+v;
     const p=(async()=>{const c=await store(),old=c&&await c.match(key).catch(()=>null);if(old)return URL.createObjectURL(await old.blob());
-      const r=await FAMILY.fetch(url);if(!r.ok)throw new Error("picture "+r.status);
-      const b=await r.blob();if(c)c.put(key,new Response(b,{headers:{"Content-Type":"image/webp"}})).catch(()=>{});
+      const r=await (own?fetch(url):FAMILY.fetch(url));if(!r.ok)throw new Error("picture "+r.status);
+      const b=await r.blob();if(c)c.put(key,new Response(b,{headers:{"Content-Type":own?"image/svg+xml":"image/webp"}})).catch(()=>{});
       return URL.createObjectURL(b)})();
     urls.set(name,p);p.catch(()=>urls.delete(name));return p}
   async function fill(im){

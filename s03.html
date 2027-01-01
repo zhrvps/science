@@ -206,7 +206,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 </div>
 
 <script src="flag.js?v=a179535f"></script>
-<script src="pics.js?v=273c717b"></script>
+<script src="pics.js?v=e3268277"></script>
 <script src="forms.js?v=66bf609b"></script>
 <script>
 const CHAPTER={"num": 203, "key": "sci-s03", "title": "Forces", "label": "Skills Practice", "unit": "questions", "itemWord": "question", "typeFilter": true, "pages": "S3", "round": 20, "mixTricky": 6, "noReverse": true, "listLabel": "Question list", "missHead": "Questions to look at again", "rule": "Gravitational force, friction, elastic spring force and magnetic force. In open-ended questions, write, fill in or draw the answer yourself.", "footer": "New practice questions, one skill at a time.", "pairWord": "", "cardHint": "Think of the answer, then tap to check.", "swapLabel": "", "joiner": "", "rules": {}, "store": {"key": "sci-m01", "num": 101},"forwardPrompt":()=>``,"reversePrompt":()=>``,"relation":()=>``};
@@ -216,7 +216,7 @@ const ENTRIES=[{"w": "Forces 1", "a": "the same", "wm": "Gravitational force dep
 </script>
 <script>
 (function(){
-const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",topic:x.topic||"",bk:x.bk||"",mark:x.mark||null,cer:x.cer||null,kw:x.kw||null,fix:!!x.fix,nowrite:!!x.nowrite,form:x.form||null,oi:x.oi||null,pick:!!x.pick,cap:x.cap||null,askQ:x.ask||""}));
+const ALL = ENTRIES.map((x,i)=>({i,key:x.w+"|"+x.a,word:x.w,syn:x.a,meaning:x.wm,am:x.am,sentence:x.s,note:x.note,type:x.t,g:x.g,fakes:x.fakes||[],bf:new Set(x.bf||[]),br:new Set(x.br||[]),skip:!!x.skip,grp:x.grp||null,sp:x.sp||"",tag:x.tag||"",book:x.book||"",lit:x.lit||"",adj:x.adj||"",nouns:x.nouns||null,noun:x.noun||"",front:x.front||"",o:x.o||null,why:x.why||{},his:x.his||"",st:x.st||"",sec:x.sec||"",src:x.src||"",qn:x.n||"",qk:x.kind||"",psg:x.psg||"",topic:x.topic||"",bk:x.bk||"",mark:x.mark||null,cer:x.cer||null,kw:x.kw||null,fix:!!x.fix,nowrite:!!x.nowrite,form:x.form||null,oi:x.oi||null,pick:!!x.pick,cap:x.cap||null,askQ:x.ask||"",mk:x.mk||0,gid:x.gid||0}));
 let W = ALL.filter(e=>!e.skip), typeSel='',kindSel='';
 const trkN=()=>W.filter(e=>tricky.has(e.key)).length;
 const alts = a=>a.split("/").map(s=>s.trim());
@@ -279,6 +279,8 @@ mig();
 const loadL=()=>{try{const s=JSON.parse(localStorage.getItem(LKEY)||"null");if(s&&s.seen){L=s;tricky=new Set(mine(L.tricky));mig()}}catch(e){}};
 const saveL=()=>{L.tricky=[...tricky];L.updatedAt=Date.now();learnerDirty=true;try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}scheduleSave()};
 const saveTricky=saveL;
+/* the parts (a), (b), (c) of one new question stay together and in order */
+const together=L=>{const out=[];for(const e of L){if(out.includes(e))continue;if(e.gid)out.push(...L.filter(x=>x.gid===e.gid).sort((a,b)=>a.i-b.i));else out.push(e)}return out};
 const unseen=()=>W.filter(e=>!L.seen[e.key]);
 const lastAsked=e=>(L.seen[e.key]&&L.seen[e.key].last)||0;
 function record(word,ok){
@@ -296,14 +298,14 @@ function record(word,ok){
    When new words run out, fill with tricky words, then with the words seen longest ago. */
 function buildRound(){
   const trk=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));
-  const fresh=shuffle(unseen());
+  const fresh=together(shuffle(unseen()));
   const pick=[];const add=list=>{for(const e of list){if(pick.length>=ROUND)break;if(!pick.includes(e))pick.push(e)}};
   add(dueList().slice(0,MIX_TRICKY));
   if(trkN()>MIX_AT)add(trk.slice(0,MIX_TRICKY));
   add(fresh);add(trk);
   add(W.filter(e=>L.seen[e.key]&&!tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b)));
   const nNew=pick.filter(e=>!L.seen[e.key]).length,nTricky=pick.filter(e=>tricky.has(e.key)).length;
-  return {items:shuffle(pick),mix:{nNew,nTricky,nReview:pick.length-nNew-nTricky}};
+  return {items:together(shuffle(pick)),mix:{nNew,nTricky,nReview:pick.length-nNew-nTricky}};
 }
 
 let mode="quiz", setSel="round";
@@ -353,13 +355,13 @@ window.PICV=f=>(IMGS[f]||{}).v;   // for pics.js
 const picHTML=f=>{const p=IMGS[f]||{};return `<button type="button" class="pic" data-pic="${esc(f)}" aria-label="Make the picture bigger"><img data-p="${esc(f)}" width="${p.w||0}" height="${p.h||0}" style="width:${Math.round((p.w||0)/2.4)}px;aspect-ratio:${p.w||1}/${p.h||1}" alt="${esc(p.alt||"Picture from the question")}"></button>`};
 function mcqText(e,hide){return e.sentence.split("\n").filter(s=>!hide||!hide.includes(s)).map(s=>{const m=s.match(/^\[\[(.+)\]\]$/);return m?picHTML(m[1]):`<span class="ln">${esc(s).replace(/_{3,}/g,"<span class=\"blank\">______</span>")}</span>`}).join("")}
 const half=n=>n===0.5?"½":String(n).replace(".5","½");
-function mcqTag(e){return e.src?`${esc(e.src)} · ${e.bk==="W"?"Science word":`Booklet ${esc(e.bk)}`} · Q${esc(e.qn.replace(/ \(.*$/,""))}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="notdone"?` · <b>you did not do this one</b>`:e.st==="blank"?` · <b>you left this empty</b>`:""}`:`<b>New question</b> · ${esc(e.word)}`}
+function mcqTag(e){return e.src?`${esc(e.src)} · ${e.bk==="W"?"Science word":`Booklet ${esc(e.bk)}`} · Q${esc(e.qn.replace(/ \(.*$/,""))}${e.st==="unsure"?` · <b>you circled this one</b>`:e.st==="changed"?` · <b>you changed your answer</b>`:e.st==="notdone"?` · <b>you did not do this one</b>`:e.st==="blank"?` · <b>you left this empty</b>`:""}`:`<b>New question</b> · ${esc(e.word)}${e.mk?` · ${e.mk} mark${e.mk>1?"s":""}`:""}`}
 function mcqPsg(e){return e.psg?`<div class="psg"><b>${e.qk==="vt"?"Read this":"From the passage"}</b>${esc(e.psg)}</div>`:""}
 const capOf=(e,o)=>e.cap&&e.cap[o]||o;
 const optPic=(e,o)=>e.oi&&e.oi[o]?`<img class="opic" src="${esc(e.oi[o])}" alt="${esc(capOf(e,o))}">`:"";
 /* open-ended questions are written, not chosen; questions that the paper asked to fill in or draw (nowrite) have a form, or keep their choices */
 const isW=e=>e.bk==="B"&&!e.nowrite,isF=e=>!!e.form,isOwn=e=>isW(e)||isF(e);   // isF: fill in, tick or draw (forms.js)
-function mcqAsk(e){return isF(e)?`${esc(e.form.ask)}${e.mark?` <span class="mk">[${half(e.mark[1])}]</span>`:""}`:e.askQ?e.askQ:isW(e)?`Write your answer${e.mark?` <span class="mk">[${half(e.mark[1])}]</span>`:""}`:e.bk==="B"?"Which answer would get full marks?":e.bk==="W"?"Which word is correct?":""}
+function mcqAsk(e){return isF(e)?`${esc(e.form.ask)}${e.mark?` <span class="mk">[${half(e.mark[1])}]</span>`:""}`:e.askQ?e.askQ:isW(e)?`Write your answer${e.mark||e.mk?` <span class="mk">[${half(e.mk||e.mark[1])}]</span>`:""}`:e.bk==="B"?"Which answer would get full marks?":e.bk==="W"?"Which word is correct?":""}
 function mcqQ(e){return `<p class="qtag">${mcqTag(e)}</p>${mcqPsg(e)}<div class="sentence sciq">${mcqText(e,isF(e)&&e.form.hide)}</div>${mcqAsk(e)?`<p class="ask">${mcqAsk(e)}</p>`:""}`}
 const PARTS=[["c","Science idea"],["e","Evidence from the question"],["r","Conclusion"]];
 const cerHTML=e=>e.cer?`<div class="cer"><b>How to build a full answer</b>${PARTS.map(([k,l])=>`<p class="cer-${k}"><span>${l}</span>${esc(e.cer[k])}</p>`).join("")}</div>`:"";
@@ -502,9 +504,9 @@ function renderFq(){
 let Q=null;
 function startQuiz(){
   let items,mix=null;
-  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=shuffle(t)}
-  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=shuffle(t)}
-  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=shuffle(t)}
+  if(setSel==="new"){const t=unseen();if(!t.length){emptySet("new");return}items=together(shuffle(t))}
+  else if(setSel==="due"){const t=dueList();if(!t.length){emptySet("due");return}items=together(shuffle(t))}
+  else if(setSel==="tricky"){const t=W.filter(e=>tricky.has(e.key)).sort((a,b)=>lastAsked(a)-lastAsked(b));if(!t.length){emptyTricky();return}items=together(shuffle(t))}
   else{const r=buildRound();items=r.items;mix=r.mix}
   const qs=items.map(makeQ);
   Q={qs,k:0,score:0,missed:[],answered:false,rev:mode==="reverse",mix};
