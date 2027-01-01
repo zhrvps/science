@@ -389,10 +389,11 @@ function mcqFb(o,ok,q,e,graduated,wasTricky,n,all){
 /* open-ended: write, the AI marks it and gives hints, he improves it once, then the full answer. Right = all points on the first try.
    AI marker: Supabase Edge Function science-mark. If it cannot answer, he ticks the points himself. */
 async function aiMark(e,t){
-  const r=await FAMILY.fetch(SUPA.url+"/functions/v1/science-mark",{method:"POST",signal:AbortSignal.timeout(25000),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
-  if(!r.ok)throw new Error("error "+r.status);
-  const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
-  return m}
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),25000);      // not AbortSignal.timeout: the iPad (iOS 14) does not have it
+  try{const r=await FAMILY.fetch(SUPA.url+"/functions/v1/science-mark",{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({k:wkey(e.key),t})});
+    if(!r.ok)throw new Error("error "+r.status);
+    const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
+    return m}finally{clearTimeout(tm)}}
 const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
 function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):p.label?esc(p.label):`Point ${i+1}: ${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
 function writeQ(e){
