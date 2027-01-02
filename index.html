@@ -94,12 +94,15 @@ function row(c,s){
   const short=c.label,name=c.t.replace(/^[MS]\d+ · /,"");
   return `<li><a class="ch" href="${c.f}"><span class="num"${String(short).length>3?` style="font-size:18px"`:""}>${short}</span><span><span class="name">${esc(name)}</span><br><span class="meta">${line}</span></span><span class="go">Practise →</span>${s?`<span class="bar"><i style="width:${pct}%"></i></span>`:""}</a></li>`;
 }
+/* straight to the new exam-style questions, so that nobody has to look for the "Type" box on the practice page */
+function newTile(M){const n=Object.values(INFO).filter(i=>i[3]===-2).length;if(!n)return "";const seen=M?pickPart(M,i=>i[3]===-2).items.length:0;
+  return `<li><a class="tp" href="topic.html#new"><b>New exam-style questions</b><span class="meta">${seen?`${seen} of ${n} seen`:`${n} questions, not from your papers`}</span><span class="gbar"><i style="width:${Math.round(seen/n*100)}%"></i></span></a></li>`}
 function topicBox(stats){
   const M=stats&&stats.main,open="By Topic" in OPEN?OPEN["By Topic"]:true;
   const s=[...CH.map(c=>c.n),TOPIC_CH].map(n=>stats&&stats[n]).filter(Boolean).reduce((a,x)=>({s:a.s+x.seconds,q:a.q+x.questions,c:a.c+x.correct}),{s:0,q:0,c:0});
   const N=Object.keys(INFO).length,all=M?pickPart(M,()=>true):null,sn=all?all.items.length:0,tk=all?all.tricky.length:0;
   const sum=stats?`${fmt(s.s)}${s.q?` · ${s.q} questions · ${Math.round(s.c/s.q*100)}% right`:""} · ${sn}/${N} seen · ${tk} tricky`:`${N} questions`;
-  return `<details class="grp" data-g="By Topic"${open?" open":""}><summary><span class="gname">Practise by Topic</span><span class="meta">Questions from your papers and new questions, one topic at a time.<br>${sum}</span>${stats?`<span class="gbar"><i style="width:${Math.round(sn/N*100)}%"></i></span>`:""}</summary><ul class="tps"><li><a class="tp" href="topic.html"><b>All topics mixed</b><span class="meta">${N} questions, like a real exam</span><span class="gbar"><i style="width:${Math.round(sn/N*100)}%"></i></span></a></li>${TOPICS.map(([t,n])=>{
+  return `<details class="grp" data-g="By Topic"${open?" open":""}><summary><span class="gname">Practise by Topic</span><span class="meta">Questions from your papers and new questions, one topic at a time.<br>${sum}</span>${stats?`<span class="gbar"><i style="width:${Math.round(sn/N*100)}%"></i></span>`:""}</summary><ul class="tps"><li><a class="tp" href="topic.html"><b>All topics mixed</b><span class="meta">${N} questions, like a real exam</span><span class="gbar"><i style="width:${Math.round(sn/N*100)}%"></i></span></a></li>${newTile(M)}${TOPICS.map(([t,n])=>{
     const d=M?pickPart(M,i=>i[1]===t):null,seen=d?d.items.length:0,tr=d?d.tricky.length:0;
     return `<li><a class="tp" href="topic.html#t=${encodeURIComponent(t)}"><b>${esc(t)}</b><span class="meta">${seen?`${seen} of ${n} seen${tr?` · ${tr} tricky`:""}`:`${n} questions`}</span><span class="gbar"><i style="width:${Math.round(seen/n*100)}%"></i></span></a></li>`}).join("")}</ul></details>`}
 function render(stats){

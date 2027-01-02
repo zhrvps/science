@@ -149,6 +149,7 @@ footer{font-size:13px;color:var(--muted);text-align:center}
 .wbox0{display:flex;flex-direction:column;gap:10px} .wbox0:empty{display:none}
 .wbox{border:2px solid var(--blue);border-radius:12px;padding:14px 16px;margin-top:12px;display:flex;flex-direction:column;gap:10px}
 .wbox p{margin:0}
+.wbox .over{color:var(--bad);font-weight:700}
 .wbox textarea{font:inherit;font-size:18px;color:inherit;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 .mytext{white-space:pre-wrap;background:var(--blue-soft);border-radius:8px;padding:10px 12px}
 .model{background:var(--good-soft);border-radius:8px;padding:10px 12px}
@@ -315,6 +316,7 @@ if(location.hash.startsWith("#t=")){let t="";try{t=decodeURIComponent(location.h
 
 const KINDS=[["A","Multiple choice (Booklet A)"],["B","Open-ended, write it (Booklet B)"],["W","Science words"],["N","New questions, not from your papers"]];
 const isKind=(e,k)=>!k||(k==="N"?!e.src:e.bk===k);
+if(location.hash==="#new"&&ALL.some(e=>!e.src)){mode="quiz";kindSel="N";W=ALL.filter(e=>isKind(e,"N"))}   // from the home page
 function fillTypes(){if(!CHAPTER.typeFilter)return;
   const inK=ALL.filter(e=>isKind(e,kindSel)),inT=ALL.filter(e=>!typeSel||e.topic===typeSel),T=[...new Set(ALL.map(e=>e.topic))].sort();
   const opt=(v,l,n,s)=>`<option value="${esc(v)}"${v===s?" selected":""}${n||v===s?"":" disabled"}>${esc(l)} (${n})</option>`;
@@ -398,7 +400,11 @@ async function aiMark(e,t){
     return m}finally{clearTimeout(tm)}}
 const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
 function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):p.label?esc(p.label):`Point ${i+1}: ${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
+/* An exam answer has only 2 or 3 lines. Without a limit, the right words can hide in a very long answer. Limit: 2.5 times the full answer, 50 to 90 words. */
+const wordLimit=e=>Math.min(90,Math.max(50,Math.ceil(e.syn.split(/\s+/).length*2.5/5)*5));
+const wordCount=t=>t.trim()?Math.max(t.trim().split(/\s+/).length,Math.ceil(t.trim().length/10)):0;      // the second part: words written without spaces
 function writeQ(e){
+  const lim=wordLimit(e);
   const box=$("#wbox"),q=Q.qs[Q.k],here=()=>document.body.contains(box)&&Q.qs[Q.k]===q&&!Q.answered;
   box.addEventListener("keydown",ev=>ev.stopPropagation());
   let first=null,busy=false;            // first: the text of the first try, once it is marked
@@ -418,10 +424,12 @@ function writeQ(e){
   let lastM=null;
   const form=(text,m)=>{
     box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}<p>${esc(m.mistake?"":m.tip)}</p><label class="ask" for="wtext">Change your answer</label>`:""}
-      <textarea id="wtext" rows="5" maxlength="1200" aria-label="Your answer" placeholder="Write in full sentences, like in the exam">${esc(text)}</textarea><p class="hint" id="wmsg" role="status"></p>
+      <textarea id="wtext" rows="5" maxlength="1200" aria-label="Your answer" placeholder="Write in full sentences, like in the exam">${esc(text)}</textarea><p class="hint" id="wcount"></p><p class="hint" id="wmsg" role="status"></p>
       <div class="row"><button class="btn" type="button" id="wdone">${m?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
-    $("#wtext").oninput=()=>{Q.typing=true};$("#wskip").onclick=giveUp;
+    const count=()=>{const n=wordCount($("#wtext").value);$("#wcount").textContent=`${n} of ${lim} words${n>lim?". Too long. Keep only what answers the question.":""}`;$("#wcount").classList.toggle("over",n>lim);if(n<=lim&&/too long/.test($("#wmsg").textContent))$("#wmsg").textContent=""};count();
+    $("#wtext").oninput=()=>{Q.typing=true;count()};$("#wskip").onclick=giveUp;
     $("#wdone").onclick=async()=>{if(busy)return;const x=$("#wtext").value.trim();if(!x){$("#wtext").focus();return}
+      if(wordCount(x)>lim){$("#wmsg").textContent=`Your answer is too long, so it is not marked yet. Use ${lim} words or fewer.`;$("#wtext").focus();return}
       if(x===first){$("#wmsg").textContent="Change your answer first. Use the hints.";$("#wtext").focus();return}
       busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wdone").textContent="Marking…";
       let r=null;try{r=PREVIEW?null:await aiMark(e,x)}catch(err){}
