@@ -411,7 +411,7 @@ function writeQ(e){
   const lim=wordLimit(e);
   const box=$("#wbox"),q=Q.qs[Q.k],here=()=>document.body.contains(box)&&Q.qs[Q.k]===q&&!Q.answered;
   box.addEventListener("keydown",ev=>ev.stopPropagation());
-  let first=null,busy=false;            // first: the text of the first try, once it is marked
+  let first=null,busy=false,idk=false;  // first: the text of the first try, once it is marked. idk: he asked for hints before he wrote anything; he still gets two tries
   const mine=text=>`<p class="ask">Your answer</p><p class="mytext">${esc(text)}</p>`,full=`<p class="ask">Full answer</p><p class="model">${esc(e.syn)}</p>`;
   const self=(text,off)=>{const at=Date.now(),T=()=>[...box.querySelectorAll("input:checked")].map(x=>+x.value),save=()=>text&&saveWritten(e,{at,t:text,ticks:T()});
     box.innerHTML=`${text?mine(text):""}${full}
@@ -420,14 +420,14 @@ function writeQ(e){
         <div class="row"><button class="btn" type="button" id="wfin">Done ticking</button></div>`:kwHTML(e)}`;
     if(!text){answer(null,0);return}
     save();
-    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;box.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
+    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;box.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null&&!idk?e.syn:null,n,all)}};
   const done=(text,m)=>{const n=m.points.filter(p=>p.r==="yes").length,all=n===e.kw.length;
     box.innerHTML=`${mine(text)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${full}<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`;
-    answer(all&&first===null?e.syn:null,n,all)};
-  const giveUp=async()=>{if(busy)return;if(first!==null){if(lastM.idk)self("");else done(first,lastM);return}
+    answer(all&&first===null&&!idk?e.syn:null,n,all)};
+  const giveUp=async()=>{if(busy)return;if(first!==null||idk){if(lastM.idk)self("");else done(first,lastM);return}
     const t=$("#wtext").value;busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wskip").textContent="Getting hints…";
     const m=await aiHints(e);busy=false;if(!here())return;if(!m){self("");return}
-    first="";lastM=m;form(t,m);box.scrollIntoView({block:"nearest"})};
+    idk=true;lastM=m;form(t,m);box.scrollIntoView({block:"nearest"})};
   let lastM=null;
   const form=(text,m)=>{
     box.innerHTML=`${m?`<p class="ask">${m.idk?"Here are some hints. Try it now":m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}<p>${esc(m.mistake?"":m.tip)}</p><label class="ask" for="wtext">${m.idk?"Write your answer":"Change your answer"}</label>`:""}
@@ -442,7 +442,7 @@ function writeQ(e){
       let r=null;try{r=PREVIEW?null:await aiMark(e,x)}catch(err){}
       busy=false;if(!here())return;
       if(!r){self(x,true);return}
-      saveWritten(e,{at:Date.now(),t:x,ticks:r.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),ai:{r:r.points.map(p=>p.r),n:r.points.map(p=>p.note),m:r.mistake||""},try:first===null?1:2});
+      saveWritten(e,{at:Date.now(),t:x,ticks:r.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),ai:{r:r.points.map(p=>p.r),n:r.points.map(p=>p.note),m:r.mistake||""},try:first===null&&!idk?1:2});
       if(first!==null||r.points.every(p=>p.r==="yes")){done(x,r);return}
       first=x;lastM=r;form(x,r);box.scrollIntoView({block:"nearest"})}};
   form("",null);
@@ -453,23 +453,23 @@ function formQ(e){
   box.addEventListener("keydown",ev=>{ev.stopPropagation();if(ev.key==="Enter"&&ev.target.matches(".fin")){ev.preventDefault();$("#wdone")&&$("#wdone").click()}});
   box.addEventListener("pointerdown",()=>{Q.typing=true});box.addEventListener("input",()=>{Q.typing=true});
   box.innerHTML=`<div id="whint" class="wbox0"></div><div id="wform"></div><p class="hint" id="wmsg" role="status"></p><div class="row" id="wrow"><button class="btn" type="button" id="wdone">Check my answer</button><button class="btn ghost" type="button" id="wskip">I don’t know</button></div>`;
-  const ui=FORMS[f.type]($("#wform"),f);let first=null,last=null,busy=false;
+  const ui=FORMS[f.type]($("#wform"),f);let first=null,last=null,busy=false,idk=false;
   const full=`<p class="ask">Full answer</p><p class="model">${esc(capOf(e,e.syn))}</p>`;
   const end=(m,off)=>{const n=m?m.points.filter(p=>p.r==="yes").length:0,all=!!m&&n===e.kw.length;ui.lock(!all);$("#wrow").remove();$("#wmsg").remove();$("#whint").innerHTML="";
     const d=document.createElement("div");d.className="wbox0";d.innerHTML=`${m?`<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}`:""}${full}${m&&f.type==="table"?`<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`:""}${m?"":kwHTML(e)}`;box.appendChild(d);
-    answer(all&&first===null?e.syn:null,n,all)};
+    answer(all&&first===null&&!idk?e.syn:null,n,all)};
   const self=v=>{ui.lock();$("#wrow").remove();$("#whint").innerHTML="";const at=Date.now(),T=()=>[...box.querySelectorAll(".chk input:checked")].map(x=>+x.value),save=()=>saveWritten(e,{at,t:v.text,ticks:T()});save();
     const d=document.createElement("div");d.className="wbox0";d.innerHTML=`${full}<p class="hint">The AI marker is not available now, so check your answer yourself.</p><p><b>Tick each part that you got right.</b></p>${e.kw.map((k,i)=>`<label class="chk"><input type="checkbox" value="${i}"> <span>${esc(k)}</span></label>`).join("")}<div class="row"><button class="btn" type="button" id="wfin">Done ticking</button></div>`;box.appendChild(d);
-    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;d.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
-  $("#wskip").onclick=async()=>{if(busy)return;if(first!==null||f.once){end(last);return}
+    $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;d.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null&&!idk?e.syn:null,n,all)}};
+  $("#wskip").onclick=async()=>{if(busy)return;if(first!==null||idk||f.once){end(last);return}
     busy=true;Q.typing=true;$("#wdone").disabled=$("#wskip").disabled=true;$("#wskip").textContent="Getting hints…";const m=await aiHints(e);busy=false;if(!here())return;if(!m){end(null);return}
-    first="";$("#wmsg").textContent="";$("#wdone").disabled=$("#wskip").disabled=false;$("#wskip").textContent="Show the full answer";$("#whint").innerHTML=`<p class="ask">Here are some hints. Try it now</p>${aiPoints(e,m,false)}`;box.scrollIntoView({block:"nearest"})};
+    idk=true;$("#wmsg").textContent="";$("#wdone").disabled=$("#wskip").disabled=false;$("#wskip").textContent="Show the full answer";$("#whint").innerHTML=`<p class="ask">Here are some hints. Try it now</p>${aiPoints(e,m,false)}`;box.scrollIntoView({block:"nearest"})};
   $("#wdone").onclick=async()=>{if(busy)return;const v=ui.get(),msg=t=>{$("#wmsg").textContent=t};if(v.missing)return msg(v.missing);
     if((v.key||v.text)===first)return msg("Change your answer first. Use the hints.");
     let m;Q.typing=true;
     if(v.res)m={points:v.res,mistake:"",tip:""};
     else{busy=true;$("#wdone").disabled=true;$("#wdone").textContent="Marking…";msg("");m=null;try{m=PREVIEW?null:await aiMark(e,v.text)}catch(x){}busy=false;if(!here())return;if(!m){self(v);return}}
-    const t=first===null?1:2;saveWritten(e,{at:Date.now(),t:v.text,ticks:m.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),try:t,...(v.res?{auto:1}:{ai:{r:m.points.map(p=>p.r),n:m.points.map(p=>p.note),m:m.mistake||""}})});
+    const t=first===null?1:2;saveWritten(e,{at:Date.now(),t:v.text,ticks:m.points.flatMap((p,i)=>p.r==="yes"?[i]:[]),try:idk?2:t,...(v.res?{auto:1}:{ai:{r:m.points.map(p=>p.r),n:m.points.map(p=>p.note),m:m.mistake||""}})});
     if(t===2||f.once||m.points.every(p=>p.r==="yes")){end(m);return}
     first=v.key||v.text;last=m;msg("");ui.mark(m.points);$("#wdone").disabled=false;$("#wdone").textContent="Check again";$("#wskip").textContent="Show the full answer";
     $("#whint").innerHTML=`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,{points:m.points},false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}`;box.scrollIntoView({block:"nearest"})};
