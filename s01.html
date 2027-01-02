@@ -317,6 +317,7 @@ if(location.hash.startsWith("#t=")){let t="";try{t=decodeURIComponent(location.h
 const KINDS=[["A","Multiple choice (Booklet A)"],["B","Open-ended, write it (Booklet B)"],["W","Science words"],["N","New questions, not from your papers"]];
 const isKind=(e,k)=>!k||(k==="N"?!e.src:e.bk===k);
 if(location.hash==="#new"&&ALL.some(e=>!e.src)){mode="quiz";kindSel="N";W=ALL.filter(e=>isKind(e,"N"))}   // from the home page
+if(location.hash.startsWith("#q=")){let q="";try{q=decodeURIComponent(location.hash.slice(3))}catch(e){}const one=ALL.filter(e=>e.word===q);if(one.length){mode="quiz";W=one}}   // a link to one question: topic.html#q=Exam%20practice%2072(b)
 function fillTypes(){if(!CHAPTER.typeFilter)return;
   const inK=ALL.filter(e=>isKind(e,kindSel)),inT=ALL.filter(e=>!typeSel||e.topic===typeSel),T=[...new Set(ALL.map(e=>e.topic))].sort();
   const opt=(v,l,n,s)=>`<option value="${esc(v)}"${v===s?" selected":""}${n||v===s?"":" disabled"}>${esc(l)} (${n})</option>`;
@@ -398,8 +399,11 @@ async function aiMark(e,t){
     if(!r.ok)throw new Error("error "+r.status);
     const m=await r.json();if(!Array.isArray(m.points)||m.points.length!==e.kw.length)throw new Error("points");
     return m}finally{clearTimeout(tm)}}
+/* "I don’t know" the first time: the AI gives one hint for each point, and he can try. Nothing is counted as written. No AI: null, and the full answer is shown. */
+async function aiHints(e){if(PREVIEW)return null;
+  try{const m=await aiMark(e,"I don't know.");return {points:m.points.map(p=>({r:"no",label:"",note:p.note})),mistake:"",tip:"Now write what you can. One part is better than nothing.",idk:1}}catch(x){return null}}
 const AIR={yes:["✓","Good"],partly:["~","Partly there"],no:["✗","Missing"]};
-function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):p.label?esc(p.label):`Point ${i+1}: ${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
+function aiPoints(e,m,open){return `<ul class="aip">${m.points.map((p,i)=>`<li class="${p.r}"><span class="ic" aria-hidden="true">${p.label===""?"💡":AIR[p.r][0]}</span><span><b>${open?esc(e.kw[i]):p.label===""?`Hint ${i+1}`:p.label?esc(p.label):`Point ${i+1}: ${AIR[p.r][1]}`}</b><br>${esc(p.note)}</span></li>`).join("")}</ul>`}
 /* An exam answer has only 2 or 3 lines. Without a limit, the right words can hide in a very long answer. Limit: 2.5 times the full answer, 50 to 90 words. */
 const wordLimit=e=>Math.min(90,Math.max(50,Math.ceil(e.syn.split(/\s+/).length*2.5/5)*5));
 const wordCount=t=>t.trim()?Math.max(t.trim().split(/\s+/).length,Math.ceil(t.trim().length/10)):0;      // the second part: words written without spaces
@@ -420,12 +424,15 @@ function writeQ(e){
   const done=(text,m)=>{const n=m.points.filter(p=>p.r==="yes").length,all=n===e.kw.length;
     box.innerHTML=`${mine(text)}<p class="ask">Marking</p>${aiPoints(e,m,true)}${m.mistake?`<p class="slip"><b>Check this:</b> ${esc(m.mistake)}</p>`:""}${full}<p class="hint">An AI marked this, and it can make mistakes. If the marking looks wrong, flag it below.</p>`;
     answer(all&&first===null?e.syn:null,n,all)};
-  const giveUp=()=>{if(busy)return;if(first===null)self("");else done(first,lastM)};
+  const giveUp=async()=>{if(busy)return;if(first!==null){if(lastM.idk)self("");else done(first,lastM);return}
+    const t=$("#wtext").value;busy=true;Q.typing=true;box.querySelectorAll("button,textarea").forEach(z=>z.disabled=true);$("#wskip").textContent="Getting hints…";
+    const m=await aiHints(e);busy=false;if(!here())return;if(!m){self("");return}
+    first="";lastM=m;form(t,m);box.scrollIntoView({block:"nearest"})};
   let lastM=null;
   const form=(text,m)=>{
-    box.innerHTML=`${m?`<p class="ask">${m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}<p>${esc(m.mistake?"":m.tip)}</p><label class="ask" for="wtext">Change your answer</label>`:""}
+    box.innerHTML=`${m?`<p class="ask">${m.idk?"Here are some hints. Try it now":m.points.some(p=>p.r!=="no")?"Good start. Make it better":"Try again with these hints"}</p>${aiPoints(e,m,false)}${m.mistake?`<p class="slip"><b>Something in your answer is wrong or mixed up.</b> Read it again slowly.</p>`:""}<p>${esc(m.mistake?"":m.tip)}</p><label class="ask" for="wtext">${m.idk?"Write your answer":"Change your answer"}</label>`:""}
       <textarea id="wtext" rows="5" maxlength="1200" aria-label="Your answer" placeholder="Write in full sentences, like in the exam">${esc(text)}</textarea><p class="hint" id="wcount"></p><p class="hint" id="wmsg" role="status"></p>
-      <div class="row"><button class="btn" type="button" id="wdone">${m?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
+      <div class="row"><button class="btn" type="button" id="wdone">${m&&!m.idk?"Check again":"Check my answer"}</button><button class="btn ghost" type="button" id="wskip">${m?"Show the full answer":"I don’t know"}</button></div>`;
     const count=()=>{const n=wordCount($("#wtext").value);$("#wcount").textContent=`${n} of ${lim} words${n>lim?". Too long. Keep only what answers the question.":""}`;$("#wcount").classList.toggle("over",n>lim);if(n<=lim&&/too long/.test($("#wmsg").textContent))$("#wmsg").textContent=""};count();
     $("#wtext").oninput=()=>{Q.typing=true;count()};$("#wskip").onclick=giveUp;
     $("#wdone").onclick=async()=>{if(busy)return;const x=$("#wtext").value.trim();if(!x){$("#wtext").focus();return}
@@ -454,7 +461,9 @@ function formQ(e){
   const self=v=>{ui.lock();$("#wrow").remove();$("#whint").innerHTML="";const at=Date.now(),T=()=>[...box.querySelectorAll(".chk input:checked")].map(x=>+x.value),save=()=>saveWritten(e,{at,t:v.text,ticks:T()});save();
     const d=document.createElement("div");d.className="wbox0";d.innerHTML=`${full}<p class="hint">The AI marker is not available now, so check your answer yourself.</p><p><b>Tick each part that you got right.</b></p>${e.kw.map((k,i)=>`<label class="chk"><input type="checkbox" value="${i}"> <span>${esc(k)}</span></label>`).join("")}<div class="row"><button class="btn" type="button" id="wfin">Done ticking</button></div>`;box.appendChild(d);
     $("#wfin").onclick=()=>{if(Q.answered)return;save();const n=T().length,all=n===e.kw.length;d.querySelectorAll("input").forEach(c=>c.disabled=true);$("#wfin").parentElement.remove();answer(all&&first===null?e.syn:null,n,all)}};
-  $("#wskip").onclick=()=>{if(!busy)end(last)};
+  $("#wskip").onclick=async()=>{if(busy)return;if(first!==null||f.once){end(last);return}
+    busy=true;Q.typing=true;$("#wdone").disabled=$("#wskip").disabled=true;$("#wskip").textContent="Getting hints…";const m=await aiHints(e);busy=false;if(!here())return;if(!m){end(null);return}
+    first="";$("#wmsg").textContent="";$("#wdone").disabled=$("#wskip").disabled=false;$("#wskip").textContent="Show the full answer";$("#whint").innerHTML=`<p class="ask">Here are some hints. Try it now</p>${aiPoints(e,m,false)}`;box.scrollIntoView({block:"nearest"})};
   $("#wdone").onclick=async()=>{if(busy)return;const v=ui.get(),msg=t=>{$("#wmsg").textContent=t};if(v.missing)return msg(v.missing);
     if((v.key||v.text)===first)return msg("Change your answer first. Use the hints.");
     let m;Q.typing=true;
